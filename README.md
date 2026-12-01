@@ -8,6 +8,7 @@ Raw IoT sensor feeds (gaps, flatlined probes, unit drift, mixed timestamps) brea
 ## Architecture & Docs
 - [docs/FRIDAY_PLAN.md](./docs/FRIDAY_PLAN.md) — Locked Friday Battle Plan (v3), AgroNIT/DigiAgro data profile (Watermark `kPa` + BME280 + optional yield), and unknown-data contingencies.
 - [docs/MOBILE_UI_PLAN.md](./docs/MOBILE_UI_PLAN.md) — Mobile-First Farmer App (`/mobile`) + Synced DS2 X-Ray Stage View (`/`) and 3 prototype concepts to explore.
+- [docs/SCIENCE_AND_PRESENTATION.md](./docs/SCIENCE_AND_PRESENTATION.md) — Peer-reviewed preprocessing methods (ISMN, WMO, Shock/Watermark, FAO-56, Larissa Hargreaves, Greek RDI, Biggs-Northover/Magarey) and evidence-backed 3-layer visual presentation grammar.
 - `contracts/` — Shared Pydantic v2 schemas (frozen Thursday) → generated TS types + golden fixtures.
 - `mock_sandbox/` — Local FastAPI DS2 sandbox mock with seeded Thessaly/AgroNIT faults + `faults.json` ground truth + chaos switches.
 - `services/ds2_ingest/` — Adaptive DS2 client, `schema_map.yaml` (`scale/offset/invert`), Parquet snapshots, and DCAT cleaned dataset export.
