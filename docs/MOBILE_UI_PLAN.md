@@ -1,67 +1,48 @@
 # Mobile-First UI & Stage Presentation Plan (`frontend/`)
 
-> **Owner:** Person B (Codex) — built Wed–Thu against frozen TypeScript types (`frontend/src/types/contracts.ts`) and golden fixtures (`contracts/fixtures/*.json`), with zero dependency on Friday's live DS2 sandbox.
+> **Owner:** Person B (Codex only) — **~12 focused deliverables** built Wed–Thu against frozen TypeScript types (`frontend/src/types/contracts.ts`, frozen **Wed 14:00**) and validated golden fixtures (`contracts/fixtures/*.json`, covering BOTH `fault` and `trust_certificate` hero stories).
 
 ---
 
-## 1. Core UX Thesis
-1. **Farmers are in the field, not at a desk** — and they do not read large blocks of text.
-2. **Judges watch a 4-minute 1080p screen share** — they never read backend Python; they experience our preprocessing, sensor-fault detection, and DS2 API integration *through the UI*.
-3. **Zero Prose Rule:** Every farmer card enforces `headline <= 8 words`, 3 fixed visual KPIs, 1-tap actions, and pre-rendered **8-second Greek/English audio (`🔊`)**—no scrolling chat essay walls.
+## 1. Locked Design Decision (Zero Route Bloat)
+- **Visual Direction Locked:** **Concept 1 — "Sunlight Field App"** (warm off-white outdoor-readable canvas, earthy slate ink, high-contrast status colors paired with redundant shapes `✓ / ⚠ / ✕`, `>= 18px` body text at 1080p so it survives 720p Zoom compression).
+- **Only 2 Routes (No `/desktop`, No `/proto/*`):**
+  1. **`/mobile`** — Stripped-down responsive mobile web field view (`390×844` layout, `>= 48px` thumb targets, zero charts/jargon/prose — no offline service-worker/PWA installability required).
+  2. **`/`** — **2-State Keynote Stage View** using click controls only: **Stage** (Phone frame left ~36% rendering the *actual live `/mobile` component*, with X-Ray panel right ~64% collapsible within Stage) and **Closing** (clean summary slide).
 
 ---
 
-## 2. One Codebase, Two Views (Live Phone + Synced DS2 X-Ray)
+## 2. The 2 Stage States (Clean 3:30 Run-of-Show)
 
-Build **one React + Vite + Tailwind + shadcn/ui + Recharts (TypeScript)** app exposing two routes over the exact same components:
-
-| Route | Purpose | Layout |
+| State | Screen Layout | Exact Elements Shown |
 | :--- | :--- | :--- |
-| **`/mobile`** | **Real Farmer Field PWA** (usable on a real phone / scannable QR code) | Full-screen `390×844` mobile layout. High-contrast outdoor-readable warm light palette, `>= 48px` thumb targets, instant `EN \| ΕΛ` switch (`στρέμματα` in Greek), prominent bottom-thumb **🔊 Listen (8s)** button. |
-| **`/`** | **4-Minute Jury Stage View** (1080p desktop screen share) | **Left (~38%):** Interactive phone frame rendering the *actual live `/mobile` component*.<br>**Right (~62%):** **Synced DS2 & Preprocessing X-Ray**—clicking a parcel, audio button, or slider on the phone immediately updates the right panel with `[Raw DS2]` ↔ `[Cleaned]` chart, `DINS` scorecard, What-If simulator, compact "Ask the Agronomist" chips, and 1-click **DS2 Proof**. |
-
-*(Also include a 1-click button in the stage header to pop full-screen Mobile or show a QR code to `/mobile`.)*
+| **State 1 — Stage (`/` with collapsible X-Ray)** | **0:00–0:40:** X-Ray collapsed → Phone Spotlight.<br>**0:40–3:05:** X-Ray expanded → Phone stays visible left (~36%) while X-Ray opens right (~64%). *(Crossfade `<=300ms`; click controls only.)* | **Left (`/mobile`):** Demo Clock date badge (announced in first 10s to prevent December seasonality confusion!), parcel pills, Verdict (`WATER` / `CHECK_SENSOR` / `NO_WATER`), Tension Reserve Tank gauge, A–D Trust Shield (`✓ / ⚠ / ✕`), Prevented-Mistake ROI pill, `EN \| ΕΛ` toggle, **🔊 Listen** button with **live EN captions (driven by media playback time, transcript stays visible if playback fails) + animated waveform**.<br>**Right (X-Ray):** `[Raw]` ↔ `[Cleaned]` Recharts overlay (2 visual states: verified blue vs. flagged red `✕` + grey raw trace + 1 static on-curve callout; syncs Person A's precomputed raw/cleaned verdict pair on phone), clickable `fact_id` popovers, **1 discrete 3-stop `mm` slider** (instant lookup on Person A's precomputed grid + **read-only `assumptions` chip**), **"Ask the Agronomist"** box (3 starter chips + live free-text `POST /api/ask` tool-planner showing live tool trace), and **DS2 Proof** section. |
+| **State 2 — Closing** | **3:05–3:30:** Clean fullscreen summary slide. | 3 crisp verified stats supplied by Person A (incl. context token count *"LLM sees N tokens; every number traces to a `fact_id`"*), reuse pitch (*"QC & data-product service for any DS2 sensor dataspace — farmer app is consumer #1"*), and optional **small static QR + short URL** (*"scan after"*) ONLY if static Cloudflare Pages `/mobile` build is deployed by Thu 18:00 (NO live `cloudflared` tunnel!). |
 
 ---
 
-## 3. Three Mobile Concepts to Prototype & Compare (Wed)
+## 3. Exact Person B Deliverable Checklist (~12 Items Total)
 
-All 3 consume the exact same frozen `ActionCard` + `KPIValue` fixtures, so we can compare them side-by-side at 1080p (e.g. `/proto/1`, `/proto/2`, `/proto/3`) and refine the winner directly into production `frontend/`:
+### Frontend (`frontend/` — React + Vite + Tailwind + shadcn/ui + Recharts)
+1. **`/mobile` (Concept 1 Sunlight):** Parcel switcher, Demo Clock date pill, Verdict banner, 3 fixed KPIs (`water_tank` tension reserve, `sensor_trust` A–D shield, `water_savings` with pinned read-only baseline), `EN | ΕΛ` toggle.
+2. **Audio Player (`🔊`):** Reads Person A's `media_manifest.json` (4 cached MP3s: hero + backup × EN/EL, bound by `parcel_id`, `locale`, `card_skeleton_hash`, `sha256`, `caption_en`); drives **live EN captions + waveform** from playback time and keeps EN transcript visible if playback fails.
+3. **`/` 2-State Stage Shell:** Interactive phone frame + collapsible X-Ray panel (State 1: Stage) + State 2: Closing slide toggle via click controls.
+4. **Raw vs. Cleaned Chart:** Single Recharts toggle (2 states: verified vs. flagged red `✕` + grey raw trace) + 1 static on-curve callout + synced raw/cleaned verdict pair from Person A. Supports both `fault` and `trust_certificate` hero stories via config flag (with a real-observation line for `trust_certificate`).
+5. **Inline `fact_id` Popovers:** Clicking any metric reveals the 2–3 underlying `GroundedFact` rows & timestamps.
+6. **3-Stop Discrete `mm` Slider:** Looks up Person A's precomputed grid in snapshot JSON (`<5ms`, zero network lag, no continuous-drag Zoom smear) + **read-only** `assumptions` chip (`drip/sprinkler, area_ha, €/m³`).
+7. **Live "Ask the Agronomist" Panel:** Free-text input + 3 starter chips calling `POST /api/ask` → displays live tool-call trace (max 1 allowlisted tool from `get_farm_status` / `get_parcel_diagnostics` / `simulate_irrigation_plan`), `<=40`-word grounded reply citing `fact_ids[]`, and explicit refusal/clarification/timeout states.
+8. **DS2 Proof Section:** Snapshot manifest pill (`hash`, `fetched_at`, `data_span_days`, `cadence`, `DATA_SOURCE`), 3 distinct honest badges (**`DS2-LIVE`** shown only after a successful live call, **`DS2-PATTERN`**, **`METHOD-REF`** — max 2 citations visible), **"Verify Live DS2"** button (`comparable | not_comparable | unavailable` with overlap count & timestamps), static DCAT JSON-LD file link, and Person A's held-out regression / clean-data false-event stat.
+9. **Closing Slide:** 3 stats + reuse pitch + optional static QR/URL (*"scan after"*, only if deployed by Thu 18:00).
 
-### Concept 1 — "Sunlight Field App" *(Tactile Weather-App Aesthetic)*
-- **Vibe:** Crisp, calm utility app built for bright Thessaly sunlight (warm off-white canvas, slate ink, emerald/amber/crimson verdict banners).
-- **Layout (top → bottom):** Parcel pill switcher → Huge Verdict Banner (`WATER TOMORROW 06:00` / `CHECK PROBE #3` / `NO WATER NEEDED`) → Tactile animated **Water Tank %** gauge with refill line → **Sensor Trust** & **Water/€ Savings** pills (with visible baseline: *"vs. fixed 3-day schedule"*) → Bottom thumb bar with **🔊 Listen (8s)** audio waveform player.
-
-### Concept 2 — "Viber / WhatsApp Morning Briefing" *(Zero-Learning-Curve Messaging)*
-- **Vibe:** Mirrors the messaging apps Greek growers already open at 6:00 AM.
-- **Layout:** Clean daily briefing card arriving like a message, featuring a playable **▶ 0:08 Greek voice-note bubble**, compact visual Water Tank attachment + prevented-mistake ROI line, and **3 one-tap reply chips** (`Πότισε 06:00`, `Γιατί;`, `Τι αν δεν βρέξει;`) calling our 3 deterministic tools.
-
-### Concept 3 — "One-Thumb Parcel Wallet" *(High-Contrast Card Stack)*
-- **Vibe:** Apple-Wallet / glanceable vertical card deck sorted by urgency—zero menus or tabs.
-- **Layout:** Each parcel card encodes reserve level via visual fill + crisp status edge so the 1 urgent field stands out in 1 second. Tapping expands/flips the card to reveal the Raw→Cleaned sparkline, What-If slider, and 1-tap `fact_ids[]` "Ask why" chips.
-
----
-
-## 4. Required Components (Shared Across All Concepts)
-
-1. **3 Fixed Core KPIs** *(sorted by `urgency_rank`; `stress_radar` conditional stretch only if VPD/RH exists)*:
-   - `water_tank` (visual tank gauge + countdown; cleanly labels FAO-56 ET₀ fallback if moisture sensor missing)
-   - `sensor_trust` (`DINS` Grade A–D shield; clearly flags Grade D excluded probes)
-   - `water_savings` (mm / m³ per στρέμμα + € saved from slider/config, baseline pinned visibly)
-2. **Pre-Rendered Audio Player (`🔊`):** Plays cached MP3 (`audio_url`) verified against current card text hash; hides cleanly if matching clip unavailable (no live browser STT/Web Speech mic fragility).
-3. **Raw vs. Cleaned Recharts Toggle:** Single parcel chart toggling raw DS2 points (red `×` spikes & shaded flatline/outage bands) against the cleaned curve.
-4. **What-If Irrigation & `€/m³` Slider:** Instant `<50ms` deterministic recalc via `POST /simulate` (marked hypothetical when irrigation logs are absent).
-5. **Compact "Ask the Agronomist" Bar:** 3 one-click chips + free text routed strictly to Person A's 3 deterministic tools (`<=40`-word reply citing `fact_ids[]`, tool trace visible in DS2 Proof).
-6. **DS2 Proof Panel / Drawer:**
-   - Snapshot manifest header pill (`cached_snapshot` vs `live`, hash, timestamp, row counts, Demo Clock `Latest telemetry: <date>`).
-   - **1-Click "Verify Live DS2"** button (`HTTP 200 • ms • dataset_id`, 10s cap).
-   - Strict `REAL` vs `ALIGNED` badges (never mislabel local implementations as live DS2 modules).
-   - Sensor QC summary (real Thessaly fault OR "Verified Trust Certificate") + labelled **"Fault Stress-Test"** P/R toggle.
-   - 1-Click **Cleaned DS2 Data Product Download** (Parquet/CSV + inspectable DCAT-AP JSON-LD).
+### Thin FastAPI Wrapper (`services/agent_api/`) — Canonical `/api/*` Route Table Frozen Wed 14:00
+10. **Snapshot Read Endpoints:** `GET /api/status` (manifest, `CapabilityReport`, hero ID/narrative, closing & proof stats), `GET /api/parcels`, `GET /api/parcels/{id}` (parcel card, raw/cleaned series & verdict pair, 3-stop slider grid, `assumptions`, `facts`, `media_manifest` slice).
+11. **Live Agent & Live DS2 Endpoints:** `POST /api/ask` (1 bounded LLM tool-planner call, max 1 allowlisted tool, 3s deadline, arg validation against active snapshot & 3 stops, direct tool-output number rendering) and `POST /api/ds2/verify-live` (pure pass-through to Person A's `verify_live()`, which owns the 1-retry / timeout / circuit breaker and UTC-window QC diff).
+12. **Static Serving:** Serves the 4 cached MP3s (`/api/audio/*`) and Person A's static DCAT-AP JSON-LD + clean Parquet (`/api/ds2/dcat.jsonld`, `/api/ds2/clean.parquet`).
 
 ---
 
-## 5. High-ROI Polish vs. Explicit Traps to Skip
-
-- **DO polish:** High-contrast outdoor typography, generous whitespace, 1080p legibility, smooth 60fps slider updates, clean unavailable-metric states (driven by `CapabilityReport`), `DATA_SOURCE=fixtures|snapshot|live` switch.
-- **DO NOT build:** Login/auth screens, onboarding wizards, dark/light theme toggles, heavy GIS maps (Leaflet/Mapbox), drag-and-drop KPI customizers, SSE streaming, or raw JSON dumps on the main canvas.
+## 4. Explicitly Cut (Do NOT Build)
+- `/proto/1–3` and `/desktop` separate route.
+- 4 hotkeys (`1/2/3/Q`) and 15-second animated Before/After reveal.
+- Live `cloudflared` tunnel QR or "scan now" ask.
+- `€/m³` continuous slider, live token-benchmark card, 20-dot quantile strip, mobile hatching, `stress_radar`, SSE streaming, GIS maps, login/auth, or dark/light toggle.
