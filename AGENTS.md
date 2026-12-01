@@ -10,12 +10,13 @@ The agent cleans messy sensor telemetry into a trustworthy `obs_long` data produ
 1. **Preprocessing First — Deterministic Skeleton, LLM Phrasing Only:**
    - All hygiene, sensor trust scoring, agronomic calculations, verdicts (`NO_WATER | CHECK_SENSOR | WATER`), numeric params (`when`, `mm`, `hours`, `eur`), and `fact_ids[]` are produced deterministically in Python + DuckDB (`services/preprocess/`).
    - The runtime LLM NEVER receives raw IoT dumps and NEVER invents numbers or verdicts—it ONLY phrases `headline_en/el` and `spoken_brief_en/el` from the deterministic `ActionCard` skeleton, with a deterministic template string fallback.
-2. **Zero Wall-of-Text UX + Zero-Risk Audio:**
+2. **Zero Wall-of-Text Mobile-First UX + Zero-Risk Audio:**
+   - Center the product around a **real mobile-first Farmer Field App (`/mobile`)** rendered live inside a phone frame on the 1080p stage view (`/`) alongside a synced **DS2 & Preprocessing X-Ray** panel (see [docs/MOBILE_UI_PLAN.md](docs/MOBILE_UI_PLAN.md)).
    - Every parcel surfaces **3 fixed core KPIs** (`water_tank`, `sensor_trust`, `water_savings`), sorted by `urgency_rank` (`stress_radar` is conditional stretch if VPD/RH exists).
    - `headline <= 8 words`; `spoken_brief` validated by character duration (~8s audio, stricter char limit for Greek).
    - Audio uses **pre-rendered cached TTS MP3s** per card (no live browser STT/Web Speech mic fragility).
    - Plain JSON HTTP endpoints (no SSE streaming needed for <=25-word cards).
-   - Technical proof lives behind a 1-click **"DS2 Proof"** drawer, never as inline prose.
+   - Technical proof lives in the synced X-Ray / 1-click **"DS2 Proof"** drawer, never as inline farmer prose.
 3. **`obs_long` Firewall & Thursday Output-Contract Freeze:**
    - Output `contracts/` (`Observation`, `QCFlag`, `SensorScorecard`, `CapabilityReport`, `KPIValue`, `GroundedFact`, `ActionCard`, `Provenance`) are single-source-of-truth Pydantic v2 models frozen on **Thursday**, auto-generating JSON Schema + TypeScript types + golden fixtures (`contracts/fixtures/*.json`).
    - Friday sandbox schema changes ONLY touch `services/ds2_ingest/` adapters + `schema_map.yaml` mapping into `obs_long`.
