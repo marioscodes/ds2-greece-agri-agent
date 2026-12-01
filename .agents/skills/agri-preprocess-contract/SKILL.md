@@ -1,44 +1,33 @@
 ---
 name: agri-preprocess-contract
-description: Deterministic data hygiene, sensor quality scoring (DINS-aligned), agronomic KPI formulas (CUR/DDT-aligned), and L0/L1 DuckDB context packaging rules for the DS2 Greece precision agriculture pilot.
+description: Lean deterministic preprocessing rules for obs_long, QCFlag bitmask, SensorScorecard, Hargreaves + Open-Meteo ET0, 3 core KPIs, and ActionCard skeleton generation.
 ---
 
-# Agronomic Preprocessing Contract Skill
+# Agronomic Preprocessing Contract Skill (v2 — Lean)
 
-## When to Use
-Use this skill whenever editing `services/preprocess/`, `contracts/`, or writing DuckDB SQL views and agronomic calculations.
+## `obs_long` Canonical Firewall
+All raw DS2 feeds normalize into `obs_long(ts_utc, parcel_id, sensor_id, variable, value, unit, source_dataset_id, qc_flags)`. Everything downstream reads ONLY `obs_long`.
 
-## Canonical Units & Time Conventions
-- **Timestamps:** Store normalized `timestamp_utc` (`TIMESTAMPTZ`) and expose `Europe/Athens` (`EET/EEST`) in user-facing briefs.
-- **Units (SI Canonical):**
-  - Soil moisture: `%` (volumetric water content, `0–100`) — convert fractions (`0.0–1.0`) by `* 100`.
-  - Temperature (air / soil): `°C`
-  - Relative humidity: `%` (`0–100`)
-  - Electrical conductivity (EC): `mS/cm` (convert `µS/cm` by `/ 1000`)
-  - Solar radiation: `W/m²` (or daily `MJ/m²/day`)
-  - Irrigation / rainfall: `mm` (or `L/m²`)
-  - Crop yield: `kg/ha` (convert `t/ha` by `* 1000`)
+## Canonical Units & Time
+- Store `ts_utc` (`TIMESTAMPTZ`), display `Europe/Athens`.
+- Soil moisture: `% VWC` (`0–100`); Temp: `°C`; Humidity: `%`; Irrigation/Rain: `mm` (`1 mm = 1 m³/στρέμμα`); Cost: `€` strictly from user slider or config price (never LLM-invented).
 
-## Stage 1: Sensor Hygiene & Quality Scorecard (`DINS`-Aligned)
-Every plot + sensor stream must be checked for:
-1. **Deduplication & Uniform Grid:** Deduplicate `(plot_id, sensor_id, timestamp_utc)` and resample to clean hourly + daily views.
-2. **Physical Plausibility Bounds:** Soil moisture `[0, 100]`, Air temp `[-20, 55]°C`, Soil temp `[-5, 50]°C`, Humidity `[0, 100]%`, Solar radiation `[0, 1400] W/m²`, EC `[0, 20] mS/cm`.
-3. **Fault Classification:**
-   - `flatline`: zero variance over >= 6 consecutive expected intervals (excluding nighttime zero solar radiation).
-   - `spike`: step jump exceeding physical rate-of-change threshold (distinguish real irrigation pulses from single-tick soil moisture glitches by checking post-jump decay!).
-   - `gap_short` (`<= 3h`, linear interpolation allowed with flag) vs. `gap_outage` (`> 3h`, NEVER interpolate — mark missing).
-4. **Trust Score (`0–100`):** Computed deterministically per plot/sensor and surfaced in `SensorQualityScorecard`.
+## Deterministic Hygiene (`QCFlag` IntFlag Bitmask)
+Keep fault detection high-precision and avoid fragile invented physics thresholds:
+1. `OUT_OF_RANGE`: physical plausibility bounds (`sm [0, 100]`, `air_temp [-20, 55]`, `rh [0, 100]`, `rain [0, 150]`).
+2. `FLATLINE`: zero variance over `>= 6h` (air) or `>= 18h` (soil), excluding `rain == 0` / nighttime solar `== 0`.
+3. `SPIKE` vs. real wetting: post-jump persistence check (snaps back within 1–2 ticks = `SPIKE`; persists = real wetting/irrigation).
+4. `GAP_SHORT` (`<= 3h`, linear impute allowed with flag) vs. `GAP_OUTAGE` (`> 24h`, never interpolate).
+5. `SensorScorecard`: `grade` (`A–D`), `score` (`0–100`), `top_issue`, `excluded_from_advice: bool` (`True` for Grade D).
 
-## Stage 2: Graceful Agronomic KPIs (`CUR/DDT`-Aligned)
-Compute KPIs **only when required inputs exist** (capability-gated, never crash on missing columns):
-- **Moisture Dry-Down & Days-to-Stress:** Linear slope of non-irrigated moisture loss (`%/day`) + estimated hours/days to crop refill threshold.
-- **VPD (Vapor Pressure Deficit, kPa):** From `air_temp_c` + `rel_humidity_pct`.
-- **GDD (Growing Degree Days):** Daily `max(0, (Tmax + Tmin)/2 - Tbase)` (e.g., `15.5°C` for cotton, `5°C` for wheat).
-- **$ET_0$ Approximation:** Hargreaves (needs only `Tmin, Tmax, latitude`) or Priestley-Taylor / FAO-56 simplified when radiation + humidity are available.
-- **Irrigation Efficiency / Over-Irrigation Flag:** Irrigation applied while soil moisture already above field capacity, or moisture rise mismatching irrigation volume.
-- **Parcel Comparison:** Z-score / rank of each plot vs. farm median on moisture, stress, and yield.
+## 3 Fixed Core KPIs + 3 Deterministic Tools
+- **Core KPIs:** `water_tank`, `sensor_trust`, `water_savings` (cards sorted by `urgency_rank`; `stress_radar` conditional stretch only if VPD/RH exists).
+- **ET₀:** Hargreaves from `Tmin/Tmax` + labelled external Open-Meteo `et0_fao_evapotranspiration` cross-check.
+- **3 L1 Tools (exposed in `services/preprocess/tools.py`, NO SQL tool):**
+  1. `get_farm_status()`
+  2. `get_parcel_diagnostics(parcel_id)`
+  3. `simulate_irrigation_plan(parcel_id, planned_mm, eur_per_m3)`
+- **ActionCard Rules Engine:** Deterministically produces `verdict` (`NO_WATER | CHECK_SENSOR | WATER`), `params` (`when`, `mm`, `hours`, `eur`), and `fact_ids[]`. LLM only fills `headline_en/el` and `spoken_brief_en/el` (validated by char length for Greek ~8s audio), with template fallback.
 
-## Stage 3: 3-Tier Context Packaging
-- **L0 Executive Brief (`data/l0_briefs.json`):** `<= 500` tokens per plot (status, top 3 findings, sensor caveats, DS2 dataset IDs).
-- **L1 DuckDB Views (`data/agri.duckdb`):** `v_hourly_clean`, `v_daily_kpis`, `v_sensor_quality`, `v_anomalies`, `v_ds2_lineage`.
-- **L2 Domain Pack (`contracts/agronomy_kb.json`):** Thessaly crop thresholds + EN/EL glossary (`CLM`-aligned).
+## Cleaned Data Product Output
+Export cleaned `obs_long`, `qc_flags`, and `SensorScorecard` as a downloadable Parquet/CSV + DCAT-style JSON descriptor (and publish back to DS2 if sandbox supports it).

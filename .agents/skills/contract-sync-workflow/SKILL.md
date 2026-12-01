@@ -1,27 +1,30 @@
 ---
 name: contract-sync-workflow
-description: Coordinate parallel development across Person A (Herdr + Claude Code / agy / Codex) and Person B (Codex only) without merge conflicts or schema drift.
+description: Coordinate parallel development across Person A (Herdr max 2 lanes + Claude Code / agy / Codex) and Person B (Codex only) using Thursday output-contract freeze, generated TS types, golden fixtures, and Parquet + make db handoff.
 ---
 
-# Contract Sync & Parallel Workflow Skill
+# Contract Sync & Parallel Workflow Skill (v2)
 
-## Ownership Boundaries
-- **Person A owns:** `mock_sandbox/`, `services/ds2_ingest/`, `services/preprocess/`, `evals/`.
-- **Person B owns:** `services/agent_api/`, `frontend/`.
-- **Shared (`contracts/`):** Schema changes require passing `pytest tests/test_contracts.py` and a short commit message prefixed with `contract:`.
+## Ownership Boundaries (Rebalanced)
+- **Person A owns:** `contracts/` (lead), `mock_sandbox/`, `services/ds2_ingest/`, `services/preprocess/` (including the 3 deterministic L1 tools, rules engine, and verifier), `evals/`.
+- **Person B (Codex only) owns:** `services/agent_api/` (thin FastAPI wrapper + 1 LLM phrasing call + cached TTS), `frontend/`.
 
-## Herdr Multi-Worktree Rules (Person A)
-- Run each parallel agent in its own git worktree (`herdr worktree create --branch feat/<name> --no-focus`) so agents never stomp on each other's working tree.
-- Never run `git merge` inside worker worktrees; merge completed branches from the main orchestrator workspace after `pytest` passes.
+## Output-Contract Freeze & Codegen Rule
+- Output contracts (`Observation`, `QCFlag`, `SensorScorecard`, `CapabilityReport`, `KPIValue`, `GroundedFact`, `ActionCard`, `Provenance`) freeze on **Thursday**.
+- Every Pydantic v2 contract change MUST regenerate JSON Schema, TypeScript types (`frontend/src/types/contracts.ts`), and validated `contracts/fixtures/*.json`, and pass `pytest tests/test_contracts.py`.
+- Person B NEVER hand-writes contract types; on Friday, schema surprises are absorbed solely in `services/ds2_ingest/` adapters mapping into `obs_long`.
 
-## Teammate Sync Protocol (Person B — Codex Only)
-1. Before starting a new Codex task: `git fetch origin && git rebase origin/main`.
-2. Regenerate local DuckDB + L0 briefs from the latest contract/snapshot via `./scripts/refresh_local_db.sh`.
-3. Keep PRs/branches scoped strictly to `services/agent_api/` or `frontend/`.
-4. Never edit `services/preprocess/` or `services/ds2_ingest/` directly — if a new metric or DuckDB column is needed, request it in `contracts/` first.
+## Parquet + `make db` Handoff (No Binary `.duckdb` Sharing)
+- Never share or commit `.duckdb` binaries.
+- Person A commits/ships compact Parquet snapshots (`data/snapshots/*.parquet`); Person B runs `make db` to rebuild DuckDB identically in <2 seconds.
+
+## Herdr Rules (Person A — Max 2 Active Friday Lanes)
+- On Friday, run at most **2 active worker worktrees** (`wt-ingest` + `wt-preprocess`) plus the main orchestrator + 1 runtime shell pane, so human diff review never becomes the bottleneck.
 
 ## Friday Sync Checkpoints (EET)
-- **12:30 EET:** Contract Freeze after live DS2 sandbox schema inspection.
-- **14:30 EET:** Integration Merge #1 (live DuckDB + live agent API + UI).
-- **16:30 EET:** Integration Merge #2 (differentiator features + EN/EL polish).
-- **17:00 EET:** Feature Freeze (bugfixes, QA, and demo rehearsal only).
+- **11:00 – 12:15:** Sandbox recon + map live DS2 endpoints into `obs_long` via `schema_map.yaml`.
+- **12:15:** First live Parquet snapshot (`make db` green); Person B verifies live cards render with zero contract changes.
+- **14:30:** Integration Merge #1 (live DS2 proof drawer + cleaned dataset DCAT export + cached TTS audio).
+- **16:30:** Integration Merge #2 (polish + fault-detection precision/recall badge + 10-item golden Q&A eval).
+- **17:00:** Feature Freeze + capture fresh verified Friday demo snapshot.
+- **17:30 – 18:15:** Rehearse 4-min demo + record backup video by 18:00 + re-run golden Q&A at 18:15.
