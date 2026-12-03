@@ -30,6 +30,7 @@ data/cache/
 **/*.duckdb.wal
 data/*.parquet
 charts/*.tgz
+dist/charts/
 
 # OS & Editor
 .DS_Store

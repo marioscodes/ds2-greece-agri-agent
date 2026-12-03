@@ -15,21 +15,23 @@ description: Coordinate parallel development across Person A (Herdr max 2 lanes 
 - Enforce freeze mechanically via `make contract-check` (plain diff on `contracts.ts` + `pytest tests/test_contracts.py`).
 - Store UTC everywhere; use `Europe/Athens` for UI display and pre-dawn (`[03:00, 05:00)`) grouping; pin Python in `.python-version` and DuckDB in `uv.lock`.
 
-## Parquet + `handoff_manifest.json` + `make accept-handoff`
-- Never commit or share `.duckdb` binaries (always build DuckDB to `/tmp/agri.duckdb`).
-- Person A runs `make handoff` → ships `data/snapshots/latest/` containing `obs_long.parquet`, `slider_grid.json`, `dcat.jsonld`, `audio/*.mp3` (4 decoded clips) + `media_manifest.json`, regenerated `contracts/fixtures/live_golden.json`, and `handoff_manifest.json` (checksums for EVERY bundle artifact, `CONTRACT_VERSION`, `dataset_id`, `data_span_days`, `cadence`, `fetched_at`, expected hero ID, verdict, and narrative).
-- Person B runs `git pull && make accept-handoff` (checksums every bundle artifact, validates `make db`, contract check, all 4 audio/hash/caption entries, and hero ID/verdict/narrative before activation). Failures go back to A while B stays on the last passing bundle.
+## Parquet + 2-Stage Friday Handoff (`make handoff-data` → `make handoff-release`)
+- Never commit or share `.duckdb` binaries (always build `/tmp/agri.duckdb` once at startup via 1 Uvicorn worker; independent cursors per request).
+- **Stage 1 (Fri 12:15 — Data & Provenance):** Person A runs `make handoff-data` (`obs_long.parquet` + provenance + `CapabilityReport`); Person B runs `git pull && make accept-data` (`make db` + contract check + real parcel IDs/Demo Clock render).
+- **Story Lock (Fri 13:30):** After `scripts/hunt_real_faults.py`, lock hero parcel, verdict, and narrative (`fault` vs `trust_certificate`).
+- **Stage 2 (Fri 14:45 — Full Release Bundle):** Person A runs `make handoff-release` writing `data/snapshots/latest/` (`obs_long.parquet`, `bundle_state.json`, `slider_grid.json`, `dcat.jsonld`, `audio/*.mp3` + `media_manifest.json`, and `handoff_manifest.json` with immutable `bundle_version` and SHA-256 of every payload file excluding manifest's own digest). Person B runs `git pull && make accept-handoff` before activating (else retains last passing bundle).
 
 ## Herdr Rules (Person A — Max 2 Active Friday Lanes)
 - Run at most **2 active worker worktrees** (`wt-ingest` + `wt-preprocess`) plus `orchestrator` + `runtime` shell pane. Only `wt-ingest` edits `services/ds2_ingest/schema_map.yaml`.
 
 ## Friday Sync Checkpoints (EET — Hard Submission 18:30 EET / 17:30 CET)
-- **11:20:** Mentor escalation (auth/endpoints + exact **DS2 Marketplace Helm chart upload & IDT env specs** + publish-back check).
-- **11:45:** Stop catalog exploration; pick 1 primary Greek feed.
-- **12:15:** First Parquet handoff (`make handoff`) OR clean cut to rehearsed Hybrid bundle by 12:30.
-- **12:30–12:45:** Story Lock (1 hero parcel, 1 decision, 1 source record, `fault` vs `trust_certificate` flag, Demo Clock date).
-- **14:45:** Integration Merge (live `POST /api/ask` + zero-key fallback + live `POST /api/ds2/verify-live` QC diff + 4 live MP3s).
-- **15:30:** **HARD CODE FREEZE** + `make freeze-demo` (promote atomically ONLY when localized copy, captions, MP3 checksums, hero story & golden Q&A all pass).
-- **15:30–16:15:** Build final `linux/amd64` Docker image → public GHCR push → `helm lint && helm package` → **publish Helm Chart on DS2 Portal Marketplace by 16:15 EET (+15 bonus pts)**.
-- **16:15–17:45:** Record & edit modular 5-scene **4-minute video** (target 3:45, `<4:00`).
-- **17:45–18:30:** Upload MP4 to Google Drive / WeTransfer (verify public link!), verify Marketplace chart, submit before **18:30 EET (17:30 CET)**.
+- **Thu 18:00–20:00 (Go/No-Go):** Second person cold-starts Docker image with zero keys, opens 1 parcel, checks verdict, asks fresh Greek question, records 20s clip; rehearse `export_to_hackathon_repo.sh` into disposable clone.
+- **Fri 11:20:** Mentor escalation (auth/endpoints + **DS2 Marketplace upload/account** + IDT ingress prefix + pilot-data redistribution permission + publish-back check).
+- **Fri 12:15:** Stage 1 Data & Provenance handoff (`make handoff-data` / `make accept-data`).
+- **Fri 13:30:** Story Lock (after `hunt_real_faults.py`).
+- **Fri 14:45:** Stage 2 Full Release Bundle (`make handoff-release` / `make accept-handoff`); B begins video capture as soon as story passes.
+- **Fri 15:30:** **HARD CODE FREEZE** + final evals.
+- **Fri 15:30–16:15:** Final `linux/amd64` Docker image → public GHCR push → Chart Acceptance Test (root + stripped prefix, zero keys, restart) → `.tgz` in `dist/charts/` + `release_manifest.json` → **upload to DS2 Portal Marketplace by 16:15 EET**.
+- **Fri 17:00:** Playable MP4 exported (`<= 3:50`, `<4:00`).
+- **Fri 17:30:** Verified Google Drive / WeTransfer upload (incognito playback confirmed) + clean repo pushed.
+- **Fri 18:00:** Final submission complete (30-min buffer before 17:30 CET / 18:30 EET cutoff).

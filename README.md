@@ -6,7 +6,7 @@ A **preprocessing-first AI agent** built on top of the **DS2 (DataSpace, DataSha
 Raw IoT sensor feeds (gaps, flatlined probes, unit drift, mixed timestamps) break naive LLM wrappers. This project places a **deterministic Python + DuckDB preprocessing & data-quality layer** (`DS2-PATTERN`) between the DS2 data space APIs and a fast, grounded runtime AI agent—translating raw telemetry into plain-word, verifiable actions in **English & Greek**.
 
 ## Architecture & Docs
-- [docs/FRIDAY_PLAN.md](./docs/FRIDAY_PLAN.md) — Locked Friday Battle Plan (v5 — **4-Minute Video + +15pt DS2 Marketplace Helm Chart Bonus**, hard deadline **17:30 CET / 18:30 EET**).
+- [docs/FRIDAY_PLAN.md](./docs/FRIDAY_PLAN.md) — Locked Friday Battle Plan (v6 — **Astra-Audited Critical Path: 4-Min Video + +15pt Marketplace Helm Bonus**, hard deadline **17:30 CET / 18:30 EET**).
 - [docs/MOBILE_UI_PLAN.md](./docs/MOBILE_UI_PLAN.md) — Concept 1 (*Sunlight Field App*) `/mobile` mobile web view + `/` Phone & collapsible X-Ray Split (~10 focused deliverables for Person B).
 - [docs/SCIENCE_AND_PRESENTATION.md](./docs/SCIENCE_AND_PRESENTATION.md) — Red-team-hardened preprocessing methods (time-indexed Hampel, received-uplink stuck/outage check, Watermark tension reserve, span-gated Larissa Hargreaves + Open-Meteo, Playán sprinkler/drip rules) and 3-badge (`DS2-LIVE` / `DS2-PATTERN` / `METHOD-REF`) visual grammar.
 - `contracts/` *(planned)* — Shared Pydantic v2 domain + `/api/*` schemas (frozen **Thu 14:30 EET**) → committed `contracts.ts` + `fault` & `trust_certificate` golden fixtures.
