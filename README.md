@@ -6,15 +6,16 @@ A **preprocessing-first AI agent** built on top of the **DS2 (DataSpace, DataSha
 Raw IoT sensor feeds (gaps, flatlined probes, unit drift, mixed timestamps) break naive LLM wrappers. This project places a **deterministic Python + DuckDB preprocessing & data-quality layer** (`DS2-PATTERN`) between the DS2 data space APIs and a fast, grounded runtime AI agent—translating raw telemetry into plain-word, verifiable actions in **English & Greek**.
 
 ## Architecture & Docs
-- [docs/FRIDAY_PLAN.md](./docs/FRIDAY_PLAN.md) — Locked Friday Battle Plan (v4 — Red-Team Hardened), AgroNIT/DigiAgro data profile (Watermark `kPa` + BME280 + optional yield), Wed 14:00 contract freeze, and 3:30 2-state live demo run-of-show.
-- [docs/MOBILE_UI_PLAN.md](./docs/MOBILE_UI_PLAN.md) — Concept 1 (*Sunlight Field App*) `/mobile` mobile web view + `/` 2-State Stage & Closing Slide (~12 focused deliverables for Person B).
+- [docs/FRIDAY_PLAN.md](./docs/FRIDAY_PLAN.md) — Locked Friday Battle Plan (v5 — **4-Minute Video + +15pt DS2 Marketplace Helm Chart Bonus**, hard deadline **17:30 CET / 18:30 EET**).
+- [docs/MOBILE_UI_PLAN.md](./docs/MOBILE_UI_PLAN.md) — Concept 1 (*Sunlight Field App*) `/mobile` mobile web view + `/` Phone & collapsible X-Ray Split (~10 focused deliverables for Person B).
 - [docs/SCIENCE_AND_PRESENTATION.md](./docs/SCIENCE_AND_PRESENTATION.md) — Red-team-hardened preprocessing methods (time-indexed Hampel, received-uplink stuck/outage check, Watermark tension reserve, span-gated Larissa Hargreaves + Open-Meteo, Playán sprinkler/drip rules) and 3-badge (`DS2-LIVE` / `DS2-PATTERN` / `METHOD-REF`) visual grammar.
-- `contracts/` *(planned)* — Shared Pydantic v2 domain + `/api/*` schemas (frozen **Wed 14:00**) → committed `contracts.ts` + `fault` & `trust_certificate` golden fixtures.
+- `contracts/` *(planned)* — Shared Pydantic v2 domain + `/api/*` schemas (frozen **Thu 14:30 EET**) → committed `contracts.ts` + `fault` & `trust_certificate` golden fixtures.
 - `mock_sandbox/` *(planned)* — Local FastAPI DS2 sandbox mock with seeded Thessaly/AgroNIT faults + held-out `faults.json` + chaos switches.
 - `services/ds2_ingest/` *(planned)* — Adaptive DS2 client, `services/ds2_ingest/schema_map.yaml` (`scale/offset/invert`), `verify_live()` QC diff, Parquet snapshots, and static DCAT-AP JSON-LD export.
 - `services/preprocess/` *(planned)* — DuckDB hygiene (`obs_long`, `QCFlag`, `SensorScorecard`), gated Hargreaves + Open-Meteo, 3 deterministic tools, precomputed 3-stop `mm` slider grid, rules engine, verifier, and 4 cache-locked MP3s + `media_manifest.json`.
-- `services/agent_api/` *(planned)* — Thin FastAPI wrapper calling `services/preprocess/`, live `POST /api/ask` 3-tool planner, pass-through `POST /api/ds2/verify-live`, and static `/api/audio/*` + `/api/ds2/*` serving.
-- `frontend/` *(planned)* — React + Vite + Tailwind + shadcn/ui + Recharts (TypeScript): `/mobile` (Concept 1) + `/` 2-state Stage & Closing Slide.
+- `services/agent_api/` *(planned)* — Thin FastAPI wrapper serving `/healthz`, `/api/*`, live `POST /api/ask` (with zero-key deterministic fallback for IDT deploy), pass-through `POST /api/ds2/verify-live`, static `/api/audio/*` + `/api/ds2/*`, and built `frontend/dist` SPA.
+- `frontend/` *(planned)* — React + Vite + Tailwind + shadcn/ui + Recharts (TypeScript): `/mobile` (Concept 1) + `/` Phone + collapsible X-Ray Split Stage.
+- `charts/agrisense-ds2/` + `Dockerfile` *(planned)* — Single-container `linux/amd64` non-root image + Helm v3 chart for DS2 Portal Marketplace / IDT Kubernetes deployment (+15 bonus pts).
 - `evals/` *(planned)* — Held-out 1-to-1 event-level fault regression, clean-data false-event rate, and 10-item golden Q&A grounding verification.
 
 ## Parallel Team Workflow
