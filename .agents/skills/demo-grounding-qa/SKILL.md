@@ -10,8 +10,8 @@ description: Pre-submission verification checklist covering held-out event-level
 1. **Held-Out Fault Regression & Clean-Data False-Event Rate (No Circular P/R):**
    - Freeze QC thresholds at a commit SHA *before* holdout; match events **one-to-one by `(sensor, type, overlap)`** on a held-out synthetic seed (varying magnitudes/durations + irrigation-lookalike hard negatives) and report **precision/recall with raw counts**.
    - On real Friday data, report **independently adjudicated false events per observed clean probe-day**.
-2. **10-Item Golden Q&A & Live Tool-Planner Grounding Check:**
-   - Run `evals/run_grounding_eval.py` across 10 realistic queries (EN/EL + 1 off-topic refusal check) in BOTH `llm` mode AND `deterministic_fallback` (no LLM API key!) mode.
+2. **20-Item Diverse Multi-Question Q&A & Live Tool-Planner Grounding Check (20 pts Rubric + +10 IDT Bonus):**
+   - Run `evals/run_grounding_eval.py` across **20+ diverse unseen queries** (EN + EL: farm overview, specific parcel by ID/name/crop, faulty sensor explanation, arbitrary `0–100 mm` irrigation simulation, parcel comparison, missing-data parcel, nonexistent parcel, and off-topic refusal) in **BOTH** `llm` mode AND `deterministic_fallback` (zero LLM API key!) mode.
    - Assert: every numeric value in `ActionCard` and `POST /api/ask` traces to a `GroundedFact` (`fact_ids[]`), max 1 allowlisted tool call, zero invented numbers, off-topic prompt cleanly refused, `POST /api/ask` latency `< 3.0s`.
 3. **3 Honest Attribution Badges Check:**
    - Verify UI uses strictly **`DS2-LIVE`** (shown only after a successful live call, naming exact endpoint & component), **`DS2-PATTERN`** (local companion), and **`METHOD-REF`** (max 2 citations visible). Never overload `ALIGNED`.

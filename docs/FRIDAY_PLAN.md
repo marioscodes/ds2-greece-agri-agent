@@ -1,9 +1,11 @@
 # DS2 Greece Hackathon — Final Locked Friday Battle Plan (v5 — 4-Min Video + +15pt Marketplace Helm Bonus)
 
 > **Event:** DS2 Hackathon (*"Make the Pilot Data Make Sense"*) — **Friday, Dec 4, 2026**, 11:00–18:30 EET (**Hard Submission Deadline: 17:30 CET = 18:30 EET**).
-> **Deliverables Due by 17:30 CET (18:30 EET):**
-> 1. **4-Minute Recorded Video** (target **3:45**, strict `<4:00`; uploaded to Google Drive / WeTransfer with public-view link — no live demo, no live Q&A).
-> 2. **+15 Bonus Points (DS2 Portal Marketplace / IDT):** **+5 pts** for publishing our Helm Chart (`charts/agrisense-ds2/`) on the DS2 Marketplace by 17:30 CET + **+10 pts** if our deployed agent actually works when organizers deploy it on IDT Kubernetes!
+> **Official Scoring Rubric (115 Points Total):**
+> - **Usefulness for DS2 use cases:** **40 pts** (farmer-usable plain-word mobile view + real preprocessing + reusable cleaned DS2 DCAT data product)
+> - **The 4-minute demo video:** **40 pts** (1080p60 modular 5-scene edit, cold open, burned-in EN captions over Greek audio; uploaded to Google Drive / WeTransfer by 17:30 CET)
+> - **Technical quality — works reliably on more than the one question in the video:** **20 pts** (robust bilingual EN/EL `POST /api/ask` across 20+ diverse queries, parcel/crop/mm resolution, graceful off-topic refusal, deterministic grounding)
+> - **DS2 Marketplace / IDT Bonus:** **+15 pts** (**+5 pts** Helm chart on DS2 Marketplace by 17:30 CET + **+10 pts** agent works reliably once organizers deploy it on IDT Kubernetes)
 
 ---
 
