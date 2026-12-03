@@ -27,10 +27,14 @@
 8. **DS2 Proof Section:** Snapshot manifest pill (`hash`, `fetched_at`, `data_span_days`, `cadence`, `DATA_SOURCE`), 3 distinct honest badges (**`DS2-LIVE`** shown only after a successful live call, **`DS2-PATTERN`**, **`METHOD-REF`** — max 2 citations visible), **"Verify Live DS2"** button (`comparable | not_comparable | unavailable` with overlap count & timestamps), static DCAT JSON-LD file link, and Person A's held-out regression / clean-data false-event stat.
 
 ### Thin FastAPI Wrapper (`services/agent_api/`) — Canonical `/api/*` Route Table Frozen Thu 14:30 EET
-9. **Health, Snapshot & Static Endpoints:** `GET /healthz` (Kubernetes liveness/readiness), `GET /api/status`, `GET /api/parcels`, `GET /api/parcels/{id}`, static `/api/audio/*`, `/api/ds2/dcat.jsonld`, `/api/ds2/clean.parquet`, AND static SPA serving of `frontend/dist` (fallback to `index.html` for `/` and `/mobile` when running in Docker/IDT!).
+9. **Health, Snapshot & Static Endpoints:** `GET /healthz` (Kubernetes liveness/readiness), `GET /docs` (OpenAPI/Swagger), `GET /api/status`, `GET /api/parcels`, `GET /api/parcels/{id}`, static `/api/audio/{filename}`, `/api/ds2/dcat.jsonld`, `/api/ds2/clean.parquet`, AND static SPA serving of `frontend/dist` (fallback to `index.html` for `/` and `/mobile` when running in Docker/IDT!).
 10. **Live Agent & Live DS2 Endpoints:**
-    - `POST /api/ask`: 1 bounded LLM tool-planner call (max 1 allowlisted tool, 3s deadline, arg validation against active snapshot & 3 stops, direct tool-output number rendering) + **mandatory zero-API-key deterministic intent fallback** so the container works 100% when organizers deploy the Helm chart on IDT without private LLM keys!
+    - `POST /api/ask`: 1 bounded LLM tool-planner call (max 1 allowlisted tool, 3s deadline, resolves parcels by ID/name/crop in EN or EL, accepts any valid `planned_mm` in `[0, 100]`, direct tool-output number rendering) + **mandatory bilingual zero-API-key deterministic intent/entity fallback** so the container works reliably across arbitrary questions when organizers deploy the Helm chart on IDT without private LLM keys!
     - `POST /api/ds2/verify-live`: Pure pass-through to Person A's `verify_live()` (which owns the 1-retry / timeout / circuit breaker and UTC-window QC diff).
+
+### Canonical Snapshot Bundle Path (`SNAPSHOT_DIR=data/snapshots/latest`)
+Person A writes (and `make accept-handoff` checksums) all bundle artifacts under `data/snapshots/latest/`:
+- `obs_long.parquet` · `handoff_manifest.json` · `slider_grid.json` · `dcat.jsonld` · `media_manifest.json` · `audio/*.mp3` (4 clips)
 
 ---
 

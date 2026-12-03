@@ -31,10 +31,10 @@ Drop Savitzky-Golay and uncalibrated magic drop rates. Run QC **before** any gap
   3. `water_savings`: Hargreaves `ET0` + Open-Meteo comparison **ONLY on `>=7` matched valid days with positive denominators AND `median(ET0_OM) >= 2.0 mm/d`**. `mm` is NEVER derived from Tank%; compute signed arithmetic savings from `(baseline_mm - planned_mm)` over the same area & horizon (`m³ = Δmm·10·ha`, `€ = m³·tariff`) using read-only `assumptions.yaml`. Night-evap bonus gated strictly on `irrigation_type == sprinkler`.
 - **3 L1 Tools (owned by Person A in `services/preprocess/tools.py`, NO SQL tool):**
   1. `get_farm_status()`
-  2. `get_parcel_diagnostics(parcel_id)`
-  3. `simulate_irrigation_plan(parcel_id, planned_mm, tariff_eur_m3=None)`
-- **Precomputed Bundle Artifacts:** Bake 3-stop `mm` slider grid, raw/cleaned verdict pair, proof/closing stats, and `media_manifest.json` (4 cache-locked MP3s + SHA-256 checksums + EN captions) into snapshot bundle for zero-latency UI lookup.
+  2. `get_parcel_diagnostics(parcel_id)` (supports resolving by ID, name, or crop in EN/EL)
+  3. `simulate_irrigation_plan(parcel_id, planned_mm, tariff_eur_m3=None)` (accepts any valid `0 <= planned_mm <= 100` for `POST /api/ask`)
+- **Precomputed Bundle Artifacts (`data/snapshots/latest/`):** Bake 3-stop `mm` slider grid (`slider_grid.json`), raw/cleaned verdict pair, proof stats, and `media_manifest.json` (4 cache-locked MP3s under `audio/` + SHA-256 checksums + EN captions) into snapshot bundle for zero-latency UI lookup.
 - **ActionCard Skeleton + Cache-Locked Phrasing:** Rules engine produces `verdict` (`NO_WATER | CHECK_SENSOR | WATER`), `params`, `fact_ids[]`, `card_skeleton_hash`. Pre-phrase `headline_en/el` & `spoken_brief_en/el` (with deterministic template fallback) locked by `card_skeleton_hash`; promote only when localized copy, captions, and MP3 checksums match `media_manifest.json`.
 
 ## Cleaned Data Product Output
-Write static `clean.parquet` + `dcat.jsonld` (DCAT-AP) into snapshot bundle (publish back to DS2 only if mentors confirm write API by 14:30 Friday; else label `"publish-ready, not published"`).
+Write static `obs_long.parquet` + `dcat.jsonld` (DCAT-AP) into `data/snapshots/latest/` (publish back to DS2 only if mentors confirm write API by 14:00 Friday; else label `"publish-ready, not published"`).

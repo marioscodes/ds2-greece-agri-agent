@@ -16,7 +16,7 @@ Raw IoT sensor feeds (gaps, flatlined probes, unit drift, mixed timestamps) brea
 - `services/agent_api/` *(planned)* — Thin FastAPI wrapper serving `/healthz`, `/api/*`, live `POST /api/ask` (with zero-key deterministic fallback for IDT deploy), pass-through `POST /api/ds2/verify-live`, static `/api/audio/*` + `/api/ds2/*`, and built `frontend/dist` SPA.
 - `frontend/` *(planned)* — React + Vite + Tailwind + shadcn/ui + Recharts (TypeScript): `/mobile` (Concept 1) + `/` Phone + collapsible X-Ray Split Stage.
 - `charts/agrisense-ds2/` + `Dockerfile` *(planned)* — Single-container `linux/amd64` non-root image + Helm v3 chart for DS2 Portal Marketplace / IDT Kubernetes deployment (+15 bonus pts).
-- `evals/` *(planned)* — Held-out 1-to-1 event-level fault regression, clean-data false-event rate, and 10-item golden Q&A grounding verification.
+- `evals/` *(planned)* — Held-out 1-to-1 event-level fault regression, clean-data false-event rate, and 20-item diverse EN/EL Q&A grounding verification (LLM + zero-key fallback).
 
 ## Parallel Team Workflow
 See [AGENTS.md](./AGENTS.md) and `.agents/skills/` for ownership boundaries, Herdr multi-worktree orchestration, and Codex sync rules.

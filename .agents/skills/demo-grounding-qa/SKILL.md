@@ -1,6 +1,6 @@
 ---
 name: demo-grounding-qa
-description: Pre-submission verification checklist covering held-out event-level fault regression, clean-data false-event rate, 10-item golden Q&A, live DS2 QC diff, zero-key IDT container smoke test, Helm chart lint, and 4-minute video quality checks.
+description: Pre-submission verification checklist covering held-out event-level fault regression, clean-data false-event rate, 20-item diverse EN/EL Q&A, live DS2 QC diff, zero-key IDT container smoke test, Helm chart lint, and 4-minute video quality checks.
 ---
 
 # Demo Grounding, Container Deploy & Video QA Skill (v3)

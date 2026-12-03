@@ -34,7 +34,7 @@
 | **Arithmetic Savings & Read-Only `assumptions.yaml` Chip** | Sotiropoulos et al. (2010, Greek peach); Playán et al. (2005, *Agric. Water Manag.* 76:139) | `mm` comes **strictly from the 3-stop discrete slider** (precomputed grid in snapshot). Compute signed savings from `(baseline_mm - planned_mm)` over the same area & horizon (`m³ = Δmm · 10 · area_ha`; `€ = m³ · tariff`). Unmeasured inputs (`area_ha`, `irrigation_type`, `tariff_eur_m3`, `calendar_baseline`) live in `assumptions.yaml` and render as one **read-only** chip. Gate Playán night-evap bonus (`15.4% → 8.5%`) strictly on `irrigation_type == sprinkler`. | Headline savings honestly as arithmetic (*"m³ avoided vs. declared schedule"*), never fake precision. |
 | **FAO-56 Water Balance Fallback** | Allen et al. (1998, FAO-56 Ch. 8) | Initialize with declared starting depletion, `TAW`, and `Kc`; compute `Dr,i = Dr,i-1 - P_eff - I + ETc + DP` (clipped `[0, TAW]`) using Open-Meteo rain + `ET0` when soil probe is missing or Grade D, displayed as dashed *"Estimated reserve (no sensor)"*. | Ensures graceful degradation even on weather-only feeds. |
 
-*(Optional stretch only if Friday feed has rich yield / RH / leaf-wetness after 14:00 go/no-go: Biggs & Northover 1988 peach/cherry brown rot, Magarey 2005 with explicit wetness input only, Pereira et al. 2012 `WP`/`IWP` for `n >= 5` peers within crop/season.)*
+*(Optional stretch only if Friday feed has rich yield / RH / leaf-wetness before 14:00: Biggs & Northover 1988 peach/cherry brown rot, Magarey 2005 with explicit wetness input only, Pereira et al. 2012 `WP`/`IWP` for `n >= 5` peers within crop/season.)*
 
 ---
 
@@ -42,19 +42,19 @@
 
 Grounded in **Padilla et al. (2018)** *(fast mobile vs. slow X-Ray split)*, **Franconeri et al. (2021)** *(position/length encoding)*, **Crameri et al. (2020)** *(redundant shape + hue for glare/CVD)*, **Miller (2019)** *(contrastive Raw-vs-Cleaned explanations)*, and **Ajani et al. (2022)** *(decluttered direct-annotated charts)*.
 
-### 1. Simplified Visual Grammar (Survives Sunlight & 720p Zoom)
-- **Mobile (`/mobile`):** **3 clear states only** — `✓` (Verified / OK), `⚠` (Caution / Estimated), `✕` (Flagged / Probe Excluded) paired with high-contrast hue + `A–D` Trust Shield. *(Cut mobile hatching and 20-dot quantile strip — both blur into grey mush at 720p!)*
+### 1. Simplified Visual Grammar (Survives Sunlight & 1080p/720p Video Compression)
+- **Mobile (`/mobile`):** **3 clear states only** — `✓` (Verified / OK), `⚠` (Caution / Estimated), `✕` (Flagged / Probe Excluded) paired with high-contrast hue + `A–D` Trust Shield. *(Cut mobile hatching and 20-dot quantile strip — both blur into grey mush under video compression!)*
 - **X-Ray Chart (`/` right panel):** **2 clear trace states** — Verified solid blue curve vs. Flagged grey raw trace + red `✕` markers + **1 static direct callout** on the curve (*"Probe #3 flat 31h → excluded"*). Keep hatching strictly for the X-Ray imputed-gap band if present.
-- **Audio + Captions:** Play 8s Greek MP3 with **live English captions (bound to playback time, transcript stays visible on playback failure) + visible waveform** on the phone.
+- **Audio + Captions:** Play 6–8s Greek MP3 with **live English captions (bound to playback time, transcript stays visible on playback failure) + burned-in video subtitles + visible waveform** on the phone.
 
 ### 2. Three Distinct Attribution Badges (Never Overload `ALIGNED`)
 1. **`DS2-LIVE`** — Real DS2 endpoint actually called (shown only after a successful live call, naming exact component & URL path + UTC-window QC diff).
 2. **`DS2-PATTERN`** — Local consumer-side companion implementing a DS2 architectural pattern (e.g., consumer QC gate, DCAT-AP descriptor).
-3. **`METHOD-REF`** — Peer-reviewed method reference (show **at most 2 citations** on screen; keep *"Thresholds are indicative and in YAML — calibrated with AgroNIT in production"* ready for Q&A).
+3. **`METHOD-REF`** — Peer-reviewed method reference (show **at most 2 citations** on screen; state clearly in voiceover: *"Thresholds are indicative and in YAML — calibrated with AgroNIT in production"*).
 
 ---
 
 ## Part C: Non-Circular Evaluation Discipline
 1. **Lead With Real Data:** Run `scripts/hunt_real_faults.py` on Friday's feed by 13:30 and report **independently adjudicated false events per observed clean probe-day** (the metric domain experts actually trust).
 2. **Held-Out Regression Test (Not Circular Accuracy):** Freeze QC thresholds at a commit SHA *before* holdout; match events **one-to-one by `(sensor, type, overlap)`** on a held-out seed (varying magnitudes/durations + irrigation-lookalike hard negatives) and report **precision/recall with raw counts**, labelled: *"synthetic regression, held-out seed, thresholds frozen @ `<sha>`"*.
-3. **Honest Context-Size Metric:** Never show a strawman "200× raw JSON" multiplier card. Report plainly on the closing slide: *"LLM sees N tokens; every number traces to a `fact_id`."*
+3. **Honest Context-Size Metric:** Never show a strawman "200× raw JSON" multiplier card. Report plainly on the video's edited closing card: *"LLM sees N tokens; every number traces to a `fact_id`."*

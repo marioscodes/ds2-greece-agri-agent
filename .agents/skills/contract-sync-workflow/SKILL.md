@@ -16,8 +16,8 @@ description: Coordinate parallel development across Person A (Herdr max 2 lanes 
 - Store UTC everywhere; use `Europe/Athens` for UI display and pre-dawn (`[03:00, 05:00)`) grouping; pin Python in `.python-version` and DuckDB in `uv.lock`.
 
 ## Parquet + `handoff_manifest.json` + `make accept-handoff`
-- Never commit or share `.duckdb` binaries.
-- Person A runs `make handoff` → ships `snapshots/latest/*.parquet`, slider grid, static DCAT, 4 decoded MP3s + `media_manifest.json`, regenerated `live_golden.json`, and `handoff_manifest.json` (checksums for EVERY bundle artifact, `CONTRACT_VERSION`, `dataset_id`, `data_span_days`, `cadence`, `fetched_at`, expected hero ID, verdict, and narrative).
+- Never commit or share `.duckdb` binaries (always build DuckDB to `/tmp/agri.duckdb`).
+- Person A runs `make handoff` → ships `data/snapshots/latest/` containing `obs_long.parquet`, `slider_grid.json`, `dcat.jsonld`, `audio/*.mp3` (4 decoded clips) + `media_manifest.json`, regenerated `contracts/fixtures/live_golden.json`, and `handoff_manifest.json` (checksums for EVERY bundle artifact, `CONTRACT_VERSION`, `dataset_id`, `data_span_days`, `cadence`, `fetched_at`, expected hero ID, verdict, and narrative).
 - Person B runs `git pull && make accept-handoff` (checksums every bundle artifact, validates `make db`, contract check, all 4 audio/hash/caption entries, and hero ID/verdict/narrative before activation). Failures go back to A while B stays on the last passing bundle.
 
 ## Herdr Rules (Person A — Max 2 Active Friday Lanes)

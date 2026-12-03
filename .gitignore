@@ -23,12 +23,13 @@ frontend/.vite/
 .env.*
 !.env.example
 
-# Raw / generated runtime data (keep schemas & tiny fixtures only)
+# Raw / generated runtime data (data/snapshots/latest/ is tracked for verified handoff bundles)
 data/raw/
 data/cache/
-data/*.duckdb
-data/*.duckdb.wal
+**/*.duckdb
+**/*.duckdb.wal
 data/*.parquet
+charts/*.tgz
 
 # OS & Editor
 .DS_Store
