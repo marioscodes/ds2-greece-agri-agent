@@ -17,37 +17,84 @@ TOOL_NAMES = get_args(ToolName)
 MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
 
-async def gemini_tool(question: str, api_key: str, model: str) -> ToolName:
+ROUTE_TIMEOUT = 1.6
+TOTAL_BUDGET = 3.0
+NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def _model_ok(model: str) -> None:
     if not re.fullmatch(r"[a-zA-Z0-9._-]+", model):
         raise ValueError("Invalid Gemini model ID")
-    schema = {"type": "object", "properties": {"tool": {"type": "string", "enum": list(TOOL_NAMES)}},
-              "required": ["tool"]}
-    config = {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 96}
+
+
+async def _generate(api_key: str, model: str, system: str, text: str, schema: dict, timeout: float) -> dict:
+    _model_ok(model)
+    config = {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 256}
     if model.startswith("gemini-2.5-flash"):
         config["thinkingConfig"] = {"thinkingBudget": 0}
-    prompt = (
-        "Classify the English or Greek agricultural question. "
-        "Use get_farm_status for farm-wide status or parcel comparisons, "
-        "get_parcel_diagnostics for a parcel verdict or sensor, "
-        "or simulate_irrigation_plan for a proposed irrigation dose. Return only the tool name in JSON."
-    )
-    async with httpx.AsyncClient(timeout=PLANNER_TIMEOUT) as client:
+    async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(
             f"{MODEL_URL}/{model}:generateContent",
             headers={"x-goog-api-key": api_key},
             json={
-                "systemInstruction": {"parts": [{"text": prompt}]},
-                "contents": [{"role": "user", "parts": [{"text": question}]}],
+                "systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": [{"text": text}]}],
                 "generationConfig": config,
             },
         )
         response.raise_for_status()
     parts = response.json()["candidates"][0]["content"]["parts"]
-    choice = json.loads("".join(part["text"] for part in parts if not part.get("thought")))
+    return json.loads("".join(part["text"] for part in parts if not part.get("thought")))
+
+
+def _parcel_menu() -> list[tuple[str, str]]:
+    from services.preprocess import tools
+    return [(p.parcel_id, f"{p.parcel_id}: {p.crop_en} / {p.crop_el}") for p in tools.load_bundle().parcels]
+
+
+async def gemini_tool(question: str, api_key: str, model: str):
+    """Pick one allowlisted tool and, if named, the field. Returns (tool, parcel_id | None)."""
+    menu = _parcel_menu()
+    schema = {"type": "object", "properties": {
+        "tool": {"type": "string", "enum": list(TOOL_NAMES)},
+        "parcel": {"type": "string", "enum": [pid for pid, _ in menu] + ["none"]},
+    }, "required": ["tool"]}
+    prompt = (
+        "Classify the English or Greek question from a farmer. "
+        "Use get_farm_status for farm-wide status, which field needs attention first, or comparisons; "
+        "get_parcel_diagnostics for one field's advice, watering need, soil or sensor; "
+        "simulate_irrigation_plan for a proposed watering dose in mm. "
+        "Also return the field the question is about (by crop or code), or none. Fields: "
+        + "; ".join(label for _, label in menu)
+    )
+    choice = await _generate(api_key, model, prompt, question, schema, ROUTE_TIMEOUT)
     selected = choice["tool"]
     if selected not in TOOL_NAMES:
         raise ValueError("Planner returned an unapproved tool")
-    return selected
+    parcel = choice.get("parcel")
+    return selected, (parcel if parcel and parcel != "none" and parcel in {pid for pid, _ in menu} else None)
+
+
+def _numbers(text: str) -> set[str]:
+    return {n.replace(",", ".").rstrip("0").rstrip(".") or "0" for n in NUMBER.findall(text)}
+
+
+async def gemini_phrase(question: str, answer_text: str, locale: str, api_key: str, model: str, timeout: float) -> str:
+    """Reword a checked answer for a farmer. Every number must already be in the checked answer."""
+    language = "Greek" if locale == "el" else "English"
+    system = (
+        f"You are a friendly field agronomist talking to a farmer in {language}. Rewrite the CHECKED ANSWER so it "
+        "directly answers the QUESTION in plain, warm words, at most 3 short sentences. Use only information in the "
+        "CHECKED ANSWER. Copy every number exactly; never add, round or compute numbers. Avoid jargon: say 'soil "
+        "dryness' not 'tension', 'probe' or 'sensor' not gateway ids, 'field' not 'parcel'. Keep field codes like "
+        "O11.1. Return JSON {\"answer\": text}."
+    )
+    schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+    out = await _generate(api_key, model, system, f"QUESTION: {question}\nCHECKED ANSWER: {answer_text}", schema, timeout)
+    text = str(out["answer"]).strip()
+    if not text or len(text) > 600 or not _numbers(text) <= _numbers(answer_text):
+        raise ValueError("Phrasing failed the number guard")
+    return text
 
 
 async def answer(request: AskRequest) -> AskResponse:
@@ -55,17 +102,20 @@ async def answer(request: AskRequest) -> AskResponse:
     expected = question_tool(normalize(request.question))
     key = os.getenv("LLM_API_KEY", "").strip()
     provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+    model = os.getenv("LLM_MODEL_MAIN") or "gemini-2.5-flash"
     reason: FallbackReason | None = "no_key" if not key else None
     accepted = False
-    if key and expected:
+    tool_choice = parcel_choice = None
+    if key:
         if provider != "gemini":
             reason = "provider_error"
         else:
             try:
                 async with asyncio.timeout(PLANNER_TIMEOUT):
-                    selected = await gemini_tool(request.question, key, os.getenv("LLM_MODEL_MAIN") or "gemini-2.5-flash")
-                # The local intent guard prevents a model choice from changing the requested operation.
-                accepted = selected == expected
+                    picked = await gemini_tool(request.question, key, model)
+                tool_choice, parcel_choice = picked if isinstance(picked, tuple) else (picked, None)
+                # The local intent guard prevents a model choice from changing a recognised operation.
+                accepted = expected is None or tool_choice == expected
                 if not accepted:
                     reason = "invalid_args"
             except (TimeoutError, httpx.TimeoutException):
@@ -76,8 +126,22 @@ async def answer(request: AskRequest) -> AskResponse:
                 reason = "provider_error"
             except (ValueError, KeyError, TypeError, IndexError):
                 reason = "invalid_args"
-    result = answer_question(request)
+    result = answer_question(
+        request,
+        tool_override=tool_choice if accepted else None,
+        parcel_override=parcel_choice if accepted else None,
+    )
     used_model = accepted and result.tool_call is not None
+    if used_model and result.status == "answered":
+        remaining = TOTAL_BUDGET - (perf_counter() - started)
+        if remaining > 0.5:
+            try:
+                async with asyncio.timeout(remaining):
+                    phrased = await gemini_phrase(request.question, result.answer_text, result.locale, key, model,
+                                                  remaining)
+                result = result.model_copy(update={"answer_text": phrased})
+            except Exception:  # keep the checked deterministic wording
+                pass
     return result.model_copy(update={
         "planner_mode": "llm" if used_model else "deterministic_fallback",
         "fallback_reason": None if used_model else reason,

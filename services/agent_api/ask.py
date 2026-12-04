@@ -76,7 +76,8 @@ def signed(value: float, locale: Locale) -> str:
     return ("+" if value > 0 else "") + decimal(value, locale)
 
 
-def answer_question(request: AskRequest) -> AskResponse:
+def answer_question(request: AskRequest, tool_override: ToolName | None = None,
+                    parcel_override: str | None = None) -> AskResponse:
     start = perf_counter()
     question = tools.normalize(request.question)
     locale: Locale = request.locale or ("el" if re.search("[α-ω]", question) else "en")
@@ -102,6 +103,8 @@ def answer_question(request: AskRequest) -> AskResponse:
 
     dose = DOSE.search(question)
     tool = question_tool(question)
+    if tool is None and tool_override and not REFUSE.search(question):
+        tool = tool_override
     if tool is None:
         return response(
             "refusal",
@@ -127,6 +130,8 @@ def answer_question(request: AskRequest) -> AskResponse:
             call=ToolCall(name="get_farm_status", args={}, ok=True, elapsed_ms=elapsed),
         )
 
+    if len(matches) != 1 and parcel_override and not unknown_code:
+        matches = [p for p in all_parcels if p.parcel_id == parcel_override] or matches
     if not matches and request.parcel_id and not unknown_code and not NAMED_TARGET.search(question):
         matches = [p for p in all_parcels if p.parcel_id == request.parcel_id]
     if unknown_code or len(matches) != 1:
