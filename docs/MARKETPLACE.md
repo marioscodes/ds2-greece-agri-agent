@@ -1,48 +1,43 @@
-# DS2 Marketplace & IDT Kubernetes Checklist (+5 / +10 Bonus)
+# DS2 Marketplace and IDT deployment
 
-## 1. Prerequisites
-- [ ] Run `./scripts/release.sh 0.1.0` to build `linux/amd64` image, package `dist/charts/agrisense-ds2-0.1.0.tgz`, and write `dist/charts/release_manifest.json`.
-- [ ] Push `ghcr.io/marioscodes/agrisense-ds2:0.1.0` (and `:<git-sha>`) and set GitHub Packages visibility to **Public** (anonymous pull).
-- [ ] Confirm chart values for IDT deploy (`charts/agrisense-ds2/values.yaml`):
-  - `image.tag`: pinned release version (e.g. `"0.1.0"`, never `latest`).
-  - `existingSecret`: optional K8s `Secret` with `LLM_API_KEY`, `LLM_PROVIDER`, `DS2_BASE_URL`, `DS2_TOKEN_*` (leave `""` for zero-key snapshot mode).
-  - `ingress.enabled=true`, `ingress.host`, `ingress.path` (e.g. `/agrisense`), and matching `env.APP_BASE_PATH="/agrisense"`.
+The container image is `ghcr.io/marioscodes/agrisense-ds2`. The Helm chart is `agrisense-ds2`, in `charts/agrisense-ds2/`. Run the following from `main`.
 
-## 2. Zero-Key Cold-Install Smoke Test (`FRIDAY_PLAN §2.4`)
+## Runtime configuration
+
+- `DATA_SOURCE` and `SNAPSHOT_DIR` are configured under the chart's `env` section for snapshot mode.
+- `DS2_TOKEN_SOIL_WEATHER` is optional and enables the AgroNIT live comparison.
+- `LLM_PROVIDER`, `LLM_API_KEY`, and `LLM_MODEL_MAIN` are optional planner settings. Ask uses deterministic fallback without an LLM key.
+- Set `existingSecret` to the name of a Kubernetes Secret in the release namespace to inject optional settings.
+
+## Package and smoke-test
+
+1. Confirm the bundled AgroNIT snapshot is cleared for public redistribution.
+2. Build the image and package the chart at the release version.
+
+   ```bash
+   docker build --platform linux/amd64 -t ghcr.io/marioscodes/agrisense-ds2:0.1.0 .
+   helm lint charts/agrisense-ds2
+   helm package charts/agrisense-ds2 --destination dist/charts
+   ```
+
+3. Push the versioned image, make the GHCR package public, and verify a credential-free pull and startup.
+
+   ```bash
+   docker pull --platform linux/amd64 ghcr.io/marioscodes/agrisense-ds2:0.1.0
+   docker run --rm --platform linux/amd64 --read-only --tmpfs /tmp -p 8000:8000 ghcr.io/marioscodes/agrisense-ds2:0.1.0
+   ```
+
+4. Check `/healthz`, open `/mobile`, play the O11.1 audio brief, and send a Greek question through Ask.
+
+## Marketplace and IDT
+
+Upload `dist/charts/agrisense-ds2-0.1.0.tgz` to the DS2 Marketplace. For a snapshot deployment on the IDT cluster, install the same package and pin the image tag.
+
 ```bash
-IMG=ghcr.io/marioscodes/agrisense-ds2:0.1.0
-# Anonymous pull (verify public GHCR) + read-only cold boot with 512Mi limit, zero keys
-docker pull --platform linux/amd64 "$IMG"
-docker run -d --name agrisense-cold --read-only --tmpfs /tmp --memory 512m -p 8000:8000 "$IMG"
-# Restart check + root probes (/healthz, /mobile, audio MP3, fresh Greek /api/ask)
-docker restart agrisense-cold && sleep 3
-curl -fsS http://127.0.0.1:8000/healthz
-curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/mobile
-curl -fsSI http://127.0.0.1:8000/api/audio/O11.1_el.mp3
-curl -fsS -X POST http://127.0.0.1:8000/api/ask -H 'Content-Type: application/json' \
-  -d '{"question":"Τι συμβαίνει στο αγροτεμάχιο O11.1;"}'
-docker rm -f agrisense-cold
-# Stripped-prefix boot check (mirrors Ingress path /agrisense)
-docker run -d --name agrisense-pfx --read-only --tmpfs /tmp --memory 512m \
-  -e APP_BASE_PATH=/agrisense -p 8001:8000 "$IMG" && sleep 3
-curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8001/mobile
-docker rm -f agrisense-pfx
+helm upgrade --install agrisense-ds2 dist/charts/agrisense-ds2-0.1.0.tgz \
+  --namespace agrisense --create-namespace --set image.tag=0.1.0
+kubectl -n agrisense rollout status deployment/agrisense-ds2
+kubectl -n agrisense port-forward service/agrisense-ds2 8000:8000
 ```
 
-## 3. Marketplace Upload (+5) & IDT Deploy (+10)
-- [ ] Upload `dist/charts/agrisense-ds2-0.1.0.tgz` to the DS2 Marketplace portal (attach `release_manifest.json` metadata) before **17:30 CET**.
-- [ ] Cold-install on IDT Kubernetes (zero-key default, or add `--set existingSecret=<name>`):
-```bash
-helm upgrade --install agrisense dist/charts/agrisense-ds2-0.1.0.tgz \
-  --namespace agrisense --create-namespace \
-  --set image.tag=0.1.0 \
-  --set ingress.enabled=true --set ingress.host=<idt-host> \
-  --set ingress.path=/agrisense --set env.APP_BASE_PATH=/agrisense
-kubectl -n agrisense rollout status deploy/agrisense-agrisense-ds2 --timeout=120s
-```
-- [ ] Verify `/healthz`, `/mobile`, audio playback, and a fresh Greek `/api/ask` through the IDT Ingress URL.
-
-## 4. Open Questions for Mentors
-1. **Portal credentials:** Which DS2 Marketplace account/URL and upload workflow apply, and what is the approval cutoff before 17:30 CET?
-2. **IDT ingress convention:** Should we expose at root `/` or a stripped prefix (`/agrisense`), and which `ingress.className` / TLS annotations does IDT require?
-3. **Pilot data redistribution:** Are we cleared to bake the AgroNIT Thessaly snapshot (`bundle_state.json` + `obs_long.parquet`) inside a public GHCR image, or must it be mounted at deploy time?
+Repeat the smoke checks through the forwarded port. For public access, configure the chart's Ingress with the host and routing settings supplied by IDT.

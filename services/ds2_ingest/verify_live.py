@@ -113,7 +113,8 @@ def _verify_agronit(checked_at) -> VerifyLiveResponse:
             ds2_component=agronit.COMPONENT, endpoint_path=agronit.ENDPOINT,
             window_start_utc=start, window_end_utc=end, overlap_count=len(overlap), flags_agree=agree,
             message_en=(f"Live DS2 returned {len(rows)} readings for {hero}; {same_value}/{len(overlap)} overlapping "
-                        f"values identical to the snapshot." if overlap else
+                        f"values identical to the snapshot. Sensor-fault flags compared; the irrigation-based air-gap check "
+                        f"needs the irrigation log and is not re-run on this 48 h window." if overlap else
                         f"Live DS2 answered for {hero} but no readings overlap the snapshot window."),
             checked_at_utc=checked_at)
     except Exception as exc:  # plain timeout / HTTP / snapshot / parse error -> honest "unavailable"
