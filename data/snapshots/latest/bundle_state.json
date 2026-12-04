@@ -148,7 +148,26 @@
      "P1.WM-3.grade"
     ],
     "card_skeleton_hash": "95b41c9f866d71cd",
-    "audio": []
+    "audio": [
+     {
+      "parcel_id": "P1",
+      "locale": "el",
+      "final_spoken_text": "Ο αισθητήρας 3 είναι κολλημένος 31 ώρες. Ελέγξτε τον πριν ποτίσετε.",
+      "caption_en": "Probe 3 has been frozen for 31 hours. Check it before you water.",
+      "duration_s": 5.98,
+      "audio_path": "api/audio/P1_el.mp3",
+      "sha256": "a85843b45a39ef628f09287b8db25b661434f47a06f03145af01264208074286"
+     },
+     {
+      "parcel_id": "P1",
+      "locale": "en",
+      "final_spoken_text": "Probe 3 has been frozen for 31 hours. Check it before you water.",
+      "caption_en": "Probe 3 has been frozen for 31 hours. Check it before you water.",
+      "duration_s": 5.8,
+      "audio_path": "api/audio/P1_en.mp3",
+      "sha256": "a9027a3f6803bf56d3e9f3e46c185871db6388cedf754c1909b61b99c8fda2cc"
+     }
+    ]
    },
    "verdict_pair": {
     "raw": "NO_WATER",
@@ -6066,7 +6085,26 @@
      "P2.WM-1.grade"
     ],
     "card_skeleton_hash": "d64a537d391d721d",
-    "audio": []
+    "audio": [
+     {
+      "parcel_id": "P2",
+      "locale": "el",
+      "final_spoken_text": "Το χώμα στεγνώνει. Ποτίστε 25 χιλιοστά πριν ξημερώσει, στις 5 το πρωί.",
+      "caption_en": "Soil is drying. Water 25 millimetres before dawn, at 5 a.m.",
+      "duration_s": 6.48,
+      "audio_path": "api/audio/P2_el.mp3",
+      "sha256": "02a6d7b605d6b215f5ff412fc572781f32e1ffce78798519f1a083c10b0e7bfc"
+     },
+     {
+      "parcel_id": "P2",
+      "locale": "en",
+      "final_spoken_text": "Soil is drying. Water 25 millimetres before dawn, at 5 a.m.",
+      "caption_en": "Soil is drying. Water 25 millimetres before dawn, at 5 a.m.",
+      "duration_s": 6.5,
+      "audio_path": "api/audio/P2_en.mp3",
+      "sha256": "f9544eb7b2e3ee76890d8cd4eff09348f29a9f0ae1a6d3f4d2b222c0484f6e0b"
+     }
+    ]
    },
    "verdict_pair": {
     "raw": "WATER",
