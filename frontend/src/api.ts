@@ -1,4 +1,4 @@
-import type { AskRequest, AskResponse, Parcel, ParcelsResponse, StatusResponse } from "./types/contracts";
+import type { AskRequest, AskResponse, Parcel, ParcelsResponse, StatusResponse, VerifyLiveResponse } from "./types/contracts";
 
 const base = new URL(window.location.href);
 base.pathname = base.pathname.replace(/\/mobile\/?$/, "/").replace(/\/?$/, "/");
@@ -33,4 +33,5 @@ export const api = {
     body: JSON.stringify(question),
     signal,
   }),
+  verify: (signal: AbortSignal) => request<VerifyLiveResponse>("ds2/verify-live", { method: "POST", signal }),
 };

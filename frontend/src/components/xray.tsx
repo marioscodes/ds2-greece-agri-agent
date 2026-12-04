@@ -3,15 +3,16 @@ import { TriangleAlert } from "lucide-react";
 import { advancedDetailsCopy, factValue, localDate, verdictCopy, type Lens } from "../presentation";
 import type { GroundedFact, Locale, Parcel, ParcelSummary, StatusResponse } from "../types/contracts";
 import { AskPanel } from "./ask";
+import { ProofPanel } from "./proof";
 import { Badge, Button, Card } from "./ui";
 
 const EvidenceChart = lazy(() => import("./evidence-chart"));
-const tabs = ["evidence", "ask"] as const;
+const tabs = ["evidence", "ask", "verify"] as const;
 export type XRayTab = (typeof tabs)[number];
 
 const words = {
   en: {
-    evidence: "Sensor evidence", ask: "Ask the agronomist", sections: "Advanced details sections",
+    evidence: "Sensor evidence", ask: "Ask the agronomist", verify: "DS2 verification", sections: "Advanced details sections",
     fixture: "Synthetic walkthrough data", snapshot: "Historical pilot data · Thessaly, Greece",
     soil_tension: "Soil tension", soil_moisture: "Soil moisture", readings: "Sensor readings", probe: "Probe",
     drier: "higher means drier", lens: "Evidence view", raw: "Raw", cleaned: "Cleaned",
@@ -23,7 +24,7 @@ const words = {
     derived: "derived", assumption: "assumption", reference: "reference",
   },
   el: {
-    evidence: "Στοιχεία αισθητήρα", ask: "Ρώτησε τον γεωπόνο", sections: "Ενότητες αναλυτικών στοιχείων",
+    evidence: "Στοιχεία αισθητήρα", ask: "Ρώτησε τον γεωπόνο", verify: "Επαλήθευση DS2", sections: "Ενότητες αναλυτικών στοιχείων",
     fixture: "Συνθετικά δεδομένα επίδειξης", snapshot: "Ιστορικά δεδομένα πιλοτικού έργου · Θεσσαλία",
     soil_tension: "Τάση νερού στο έδαφος", soil_moisture: "Υγρασία εδάφους", readings: "Μετρήσεις αισθητήρα",
     probe: "Αισθητήρας", drier: "μεγαλύτερη τιμή σημαίνει πιο ξηρό έδαφος", lens: "Προβολή μετρήσεων",
@@ -155,6 +156,8 @@ export function XRayPanel({ open, parcel, status, lens, onLens, locale = "en", s
         </nav>}
         {stage?.tab === "ask"
           ? <AskPanel key={parcel.parcel_id} parcel={parcel} parcels={stage.parcels} locale={locale} />
+          : stage?.tab === "verify"
+          ? <ProofPanel status={status} locale={locale} />
           : <Evidence parcel={parcel} lens={lens} status={status} locale={locale} onLens={onLens} />}
       </>}
     </section>

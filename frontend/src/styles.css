@@ -173,3 +173,21 @@ body { margin: 0; min-width: 0; }
   .ask-form { gap: 8px; }
   .ask-form button { min-width: 72px; padding-inline: 12px; }
 }
+
+/* DS2 verification + provenance (restored from 75038ba proof panel) */
+.proof-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.proof-links a { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--color-line); border-radius: 9px; padding: 0 12px; background: #fff; color: var(--color-pine); font-size: 15px; font-weight: 650; }
+.proof-links a:hover { background: var(--color-sage-pale); }
+.verification-result { display: grid; gap: 5px; margin-top: 10px; color: var(--color-slate-ink); overflow-wrap: anywhere; }
+.verification-result h4 { color: var(--color-pine); font-weight: 750; font-size: 21px; }
+.proof-fields { display: grid; gap: 7px; }
+.proof-fields > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; min-height: 37px; border-radius: 6px; background: var(--color-sage-pale); font-size: 16px; }
+.proof-fields dt { color: var(--color-slate-ink); }
+.proof-fields dd { text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+.proof-subhead { margin-top: 14px; color: var(--color-muted); font-size: 12px; font-weight: 750; text-transform: uppercase; }
+.proof-datasets { display: grid; gap: 6px; margin-top: 6px; }
+.proof-datasets li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border-radius: 6px; background: var(--color-sage-pale); font-size: 15px; }
+@media (max-width: 540px) {
+  .proof-fields > div, .proof-datasets li { align-items: baseline; flex-wrap: wrap; gap: 3px; }
+  .proof-fields dd { text-align: left; }
+}
