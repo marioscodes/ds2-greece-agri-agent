@@ -1,0 +1,69 @@
+/* X-Ray panel (lane: xray). Tokens per design_direction.md */
+.xray-panel { --xr-bg: #F6F7F5; --xr-card: #fff; --xr-line: #E3E8E4; --xr-text: #17221C; --xr-muted: #5C6B62; --xr-brand: #1F5C45; }
+.xray-panel .xray-card { background: var(--xr-card); border: 1px solid var(--xr-line); border-radius: 14px; box-shadow: none; padding: 20px; color: var(--xr-text); }
+.xray-panel .panel-title { font-size: 22px; font-weight: 700; line-height: 1.2; }
+.xray-panel .panel-copy { font-size: 14px; color: var(--xr-muted); margin-top: 2px; }
+.xray-panel .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.xr-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--xr-muted); margin: 0; }
+.xray-panel .segmented-control button { min-height: 44px; }
+.xray-panel .segmented-control button[aria-pressed="true"] { background: var(--xr-brand); color: #fff; }
+.xray-panel .segmented-control button[aria-pressed="false"] { background: #fff; border: 1px solid var(--xr-line); color: var(--xr-text); }
+.xray-panel .verdict-pair > div { border-radius: 10px; min-height: 44px; }
+.xray-panel .verdict-pair strong { font-size: 18px; font-weight: 700; }
+.xray-panel .verdict-pair .pair-raw { background: #F6F7F5; color: var(--xr-muted); }
+.xray-panel .verdict-pair .verdict-check_sensor { background: #FFF4D6; color: #5A3B00; }
+.xray-panel .verdict-pair .verdict-water { background: #E6F0FB; color: #0B3566; }
+.xray-panel .verdict-pair .verdict-no_water { background: #E8F5EC; color: #123D26; }
+.xray-panel .xray-card, .xray-panel .xray-card > * + * { }
+.xray-panel > * + * { margin-top: 16px; }
+.xray-panel .xray-card > * + * { margin-top: 12px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--xr-bg); font-size: 12px; font-weight: 600; color: var(--xr-muted); }
+.chart-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.chart-legend i.red { background: #C53030; }
+.xray-panel .xray-chart { height: clamp(170px, 22dvh, 260px); }
+.evidence-figure { display: grid; gap: 8px; margin: 0; }
+.evidence-figure figcaption { font-size: 12px; color: var(--xr-muted); padding-left: 4px; margin-top: 0; }
+.xray-panel .chart-callout { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: #FFF4D6; color: #5A3B00; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.xray-panel .chart-callout svg { flex: none; margin-top: 1px; color: #B7791F; }
+.xr-reasons { background: var(--xr-card); border: 1px solid var(--xr-line); border-radius: 14px; padding: 16px 20px; }
+.reason-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.reason-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--xr-line); font-size: 16px; }
+.reason-list li:first-child { border-top: 0; padding-top: 4px; }
+.reason-list li span { min-width: 0; overflow-wrap: anywhere; }
+.reason-list li strong { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xr-details { background: var(--xr-card); border: 1px solid var(--xr-line); border-radius: 14px; }
+.xr-details summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; padding: 0 20px; font-weight: 600; color: var(--xr-brand); list-style: none; }
+.xr-details summary::-webkit-details-marker { display: none; }
+.xr-details summary::after { content: "▾"; margin-left: auto; transition: transform .15s; }
+.xr-details[open] summary::after { transform: rotate(180deg); }
+.xr-details-body { display: grid; gap: 16px; padding: 4px 20px 20px; }
+.xr-details .fact-controls button { white-space: normal; text-align: left; line-height: 1.3; font-size: 14px; min-height: 44px; }
+.xr-details .fact-detail { display: flex; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 10px; background: var(--xr-bg); font-size: 14px; }
+.xr-details .shared-probe { margin: 0; padding: 12px; border-radius: 10px; background: var(--xr-bg); font-size: 14px; color: var(--xr-muted); }
+.xr-scorecards { display: grid; gap: 8px; }
+.scorecard-table { font-size: 14px; }
+.scorecard-table thead th { white-space: nowrap; background: var(--xr-bg); font-weight: 600; color: var(--xr-muted); }
+.scorecard-table td:nth-child(3) { font-variant-numeric: tabular-nums; }
+.scorecard-table td:nth-child(4), .scorecard-table td:nth-child(5) { min-width: 128px; }
+.scorecard-table .flag-count { display: flex; justify-content: space-between; gap: 12px; }
+.scorecard-table .flag-count b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* DS2 verification */
+.xr-verify-head { display: grid; gap: 4px; }
+.xr-verify-head p { margin: 0; color: var(--xr-muted); font-size: 14px; }
+.xr-verify-btn { display: flex; width: 100%; min-height: 52px; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; background: var(--xr-brand); color: #fff; border-radius: 12px; }
+.xr-result { display: grid; gap: 10px; padding: 16px; border-radius: 12px; background: #E8F5EC; color: #123D26; }
+.xr-result .xr-ok { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.xr-result h4 { font-size: 16px; font-weight: 600; line-height: 1.4; margin: 0; }
+.xr-result p { margin: 0; font-size: 14px; }
+.xr-result.fail { background: #FFF4D6; color: #5A3B00; }
+.xr-datasets { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.xr-datasets li { display: grid; gap: 4px; padding: 12px; border-radius: 10px; background: var(--xr-bg); font-size: 14px; overflow-wrap: anywhere; }
+.xr-datasets li strong { font-size: 16px; font-weight: 600; }
+.xr-datasets li p { margin: 0; color: var(--xr-muted); }
+@media (max-width: 640px) {
+  .xray-panel .xray-card { padding: 16px; }
+  .xr-reasons { padding: 12px 16px; }
+  .xr-details summary { padding: 0 16px; } .xr-details-body { padding: 4px 16px 16px; }
+  .xray-panel .xray-chart { height: clamp(220px, 60vw, 280px); }
+}

@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { api } from "./api";
-import { AskPanel } from "./components/ask";
+import { AgronomistChat } from "./components/ask";
 import { FieldView, type FieldProps } from "./components/field";
 import { Stage } from "./components/stage";
 import { Button } from "./components/ui";
 import { XRayPanel } from "./components/xray";
-import { advancedDetailsCopy, type Lens } from "./presentation";
+import { advancedDetailsCopy, defaultEvidenceLens, productName, type Lens } from "./presentation";
 import type { Locale, Parcel, ParcelSummary, StatusResponse } from "./types/contracts";
 import "./styles.css";
 
@@ -15,24 +15,27 @@ const url = new URL(window.location.href);
 const mobile = /\/mobile\/?$/.test(url.pathname);
 const initialParcel = url.searchParams.get("parcel");
 const initialLocale: Locale = url.searchParams.get("lang") === "el" ? "el" : "en";
+const loading = {
+  en: { pending: "Loading the field snapshot…", error: "The parcel snapshot is unavailable.", retry: "Try again" },
+  el: { pending: "Φόρτωση δεδομένων αγρού…", error: "Τα δεδομένα αγρού δεν είναι διαθέσιμα.", retry: "Δοκιμάστε ξανά" },
+};
 
 function MobileField({ status, ...field }: Omit<FieldProps, "lens" | "embedded"> & { status: StatusResponse }) {
   const [open, setOpen] = useState(false);
-  const [lens, setLens] = useState<Lens>("cleaned");
+  const [lens, setLens] = useState<Lens>();
   const Chevron = open ? ChevronUp : ChevronDown;
 
   return (
     <main className="mobile-route">
-      <FieldView {...field} lens="cleaned" onParcel={id => { setLens("cleaned"); field.onParcel(id); }}
+      <FieldView {...field} lens="cleaned" onParcel={id => { setLens(undefined); field.onParcel(id); }}
         beforeTranscript={<>
           <Button className="mobile-evidence-toggle" variant="outline" aria-expanded={open} aria-controls="xray"
             onClick={() => setOpen(value => !value)}>
             {advancedDetailsCopy[field.locale]}<Chevron size={19} aria-hidden="true" />
           </Button>
-          <XRayPanel open={open} parcel={field.parcel} status={status} lens={lens} onLens={setLens} locale={field.locale} />
-        </>}
-        afterTranscript={<AskPanel key={field.parcel.parcel_id} parcel={field.parcel} parcels={field.parcels}
-          locale={field.locale} standalone />} />
+          <XRayPanel open={open} parcel={field.parcel} status={status} lens={lens ?? defaultEvidenceLens(field.parcel)}
+            onLens={setLens} locale={field.locale} />
+        </>} />
     </main>
   );
 }
@@ -75,7 +78,7 @@ function App() {
     };
   }, [revision]);
 
-  useEffect(() => { document.documentElement.lang = mobile ? locale : "en"; }, [locale]);
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
 
   async function selectParcel(id: string) {
     selection.current?.abort();
@@ -102,9 +105,9 @@ function App() {
 
   if (!status || !parcel) return (
     <main className="loading-view" aria-live="polite">
-      <h1>Greench</h1>
-      <p>{error ? "The parcel snapshot is unavailable." : "Loading the field snapshot…"}</p>
-      {error && <Button onClick={() => { setError(false); retry(value => value + 1); }}>Try again</Button>}
+      <h1>{productName}</h1>
+      <p>{error ? loading[locale].error : loading[locale].pending}</p>
+      {error && <Button onClick={() => { setError(false); retry(value => value + 1); }}>{loading[locale].retry}</Button>}
     </main>
   );
 
@@ -113,8 +116,10 @@ function App() {
     demoClock: status.manifest.demo_clock_utc, parcelError: error,
     synthetic: status.manifest.data_source === "fixtures",
   };
-  if (mobile) return <MobileField {...field} status={status} />;
-  return <Stage {...field} status={status} />;
+  return <>
+    {mobile ? <MobileField {...field} status={status} /> : <Stage {...field} status={status} />}
+    <AgronomistChat key={parcel.parcel_id} parcel={parcel} parcels={parcels} locale={locale} desktop={!mobile} />
+  </>;
 }
 
 createRoot(document.getElementById("root")!).render(<App />);

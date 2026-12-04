@@ -1,37 +1,35 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { MessageCircle, X } from "lucide-react";
 import { api } from "../api";
+import { factValue } from "../presentation";
 import type { AskResponse, Locale, Parcel, ParcelSummary } from "../types/contracts";
 import { Badge, Button, Card } from "./ui";
 
 const words = {
   en: {
-    title: "Ask the agronomist", description: "Ask in English or Greek about a field, sensor, or irrigation plan.",
+    title: "Ask the agronomist", close: "Close chat", description: "Ask in English or Greek about a field, sensor, or irrigation plan.",
     label: "Question for the agronomist", placeholder: "Type a question", ask: "Ask",
     checking: "Checking the parcel data…", short: "Shorten the question, then try again.",
     timeout: "The request timed out. Try again.", unavailable: "The agronomist service is unavailable. Try again.", retry: "Retry",
     answered: "Answer", clarification: "Clarification", refusal: "Question outside scope", error: "Check your question",
-    llm: "LLM planner", fallback: "Deterministic fallback", trace: "Tool trace", facts: "Supporting facts",
+    llm: "LLM planner", fallback: "Deterministic fallback", trace: "Tool used", details: "Details", tools: { get_farm_status: "Farm overview", get_parcel_diagnostics: "Parcel sensor check", simulate_irrigation_plan: "Irrigation plan simulation" }, facts: "Supporting facts",
     real: "real", assumed: "assumed", synthetic: "synthetic",
-    starters: [
-      ["Why check this sensor?", "What do the sensors say about this parcel?", "en"],
-      ["Δοκίμασε 25,5 mm", "Τι αλλάζει με 25,5 mm σε αυτό το αγροτεμάχιο;", "el"],
-      ["Which fields need attention?", "Which fields need attention?", "en"],
-    ],
+    verdict: { CHECK_SENSOR: "Why check this sensor?", WATER: "Why water tonight?", NO_WATER: "Why no water today?" },
+    diagnosis: "What do the sensors say about this parcel?", dose: "Try 25.5 mm",
+    simulation: "What would I save with 25.5 mm on this parcel?", farm: "Which fields need attention?",
   },
   el: {
-    title: "Ρώτησε τον γεωπόνο", description: "Ρώτησε στα ελληνικά ή στα αγγλικά για ένα αγροτεμάχιο, έναν αισθητήρα ή το πότισμα.",
+    title: "Ρώτησε τον γεωπόνο", close: "Κλείσιμο συνομιλίας", description: "Ρώτησε στα ελληνικά ή στα αγγλικά για ένα αγροτεμάχιο, έναν αισθητήρα ή το πότισμα.",
     label: "Ερώτηση προς τον γεωπόνο", placeholder: "Η ερώτησή σου", ask: "Ρώτησε",
     checking: "Έλεγχος των στοιχείων του αγροτεμαχίου…", short: "Συντόμευσε την ερώτηση και δοκίμασε ξανά.",
     timeout: "Ο χρόνος αναμονής έληξε. Δοκίμασε ξανά.", unavailable: "Η υπηρεσία δεν είναι διαθέσιμη. Δοκίμασε ξανά.",
     retry: "Δοκίμασε ξανά", answered: "Απάντηση", clarification: "Διευκρίνιση", refusal: "Ερώτηση εκτός θέματος",
     error: "Έλεγξε την ερώτησή σου", llm: "Σχεδιασμός με LLM", fallback: "Απάντηση βάσει κανόνων",
-    trace: "Εργαλείο που χρησιμοποιήθηκε", facts: "Στοιχεία τεκμηρίωσης",
+    trace: "Εργαλείο που χρησιμοποιήθηκε", details: "Λεπτομέρειες", tools: { get_farm_status: "Επισκόπηση αγρού", get_parcel_diagnostics: "Έλεγχος αισθητήρων", simulate_irrigation_plan: "Προσομοίωση ποτίσματος" }, facts: "Στοιχεία τεκμηρίωσης",
     real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "συνθετικό",
-    starters: [
-      ["Γιατί θέλει έλεγχο ο αισθητήρας;", "Τι λένε οι αισθητήρες για αυτό το αγροτεμάχιο;", "el"],
-      ["Δοκίμασε 25,5 mm", "Τι αλλάζει με 25,5 mm σε αυτό το αγροτεμάχιο;", "el"],
-      ["Ποια χωράφια θέλουν προσοχή;", "Ποια αγροτεμάχια θέλουν προσοχή;", "el"],
-    ],
+    verdict: { CHECK_SENSOR: "Γιατί θέλει έλεγχο ο αισθητήρας;", WATER: "Γιατί χρειάζεται πότισμα απόψε;", NO_WATER: "Γιατί δεν χρειάζεται πότισμα σήμερα;" },
+    diagnosis: "Τι λένε οι αισθητήρες για αυτό το αγροτεμάχιο;", dose: "Δοκίμασε 25,5 mm",
+    simulation: "Τι αλλάζει με 25,5 mm σε αυτό το αγροτεμάχιο;", farm: "Ποια αγροτεμάχια θέλουν προσοχή;",
   },
 } as const;
 
@@ -52,24 +50,118 @@ function scopeParcelReferences(question: string, candidates: Parcel[], parcelId:
     .map(name => name.split(/\s+/u).map(word => Array.from(word, character =>
       /\p{L}/u.test(character) ? character + "\\p{M}*" : character.replace(/[.*+?^\x24{}()|[\]\\]/g, "\\$&"),
     ).join("")).join("\\s+"));
-  if (!alternatives.length) return question;
+  alternatives.push("[a-z]\\d+(?:\\.\\d+)*");
   const word = "[\\p{L}\\p{M}\\p{N}_]";
   const references = new RegExp("(?<!" + word + ")(?:" + alternatives.join("|") + ")(?!" + word + ")", "giu");
-  return question.normalize("NFD").replace(references, () => parcelId).normalize("NFC");
+  let replaced = false;
+  const scoped = question.normalize("NFD").replace(references, () => {
+    replaced = true;
+    return parcelId;
+  }).normalize("NFC");
+  return replaced ? scoped : scoped + " " + parcelId;
 }
 
-export function AskPanel({ parcel, parcels, locale, standalone }: {
-  parcel: Parcel; parcels: ParcelSummary[]; locale: Locale; standalone?: boolean;
-}) {
+type AskProps = { parcel: Parcel; parcels: ParcelSummary[]; locale: Locale };
+
+export const ASK_EVENT = "agrisense:ask";
+export function openAsk() { window.dispatchEvent(new Event(ASK_EVENT)); }
+
+export function AskButton({ locale }: { locale: Locale }) {
+  return <Button className="ask-entry" variant="quiet" lang={locale} aria-label={locale === "el" ? "Ρώτησε τον γεωπόνο" : "Ask the agronomist"} aria-haspopup="dialog" aria-controls="agronomist-chat"
+    onClick={openAsk}><MessageCircle size={18} aria-hidden="true" /><span>{locale === "el" ? "Ρώτησε" : "Ask"}</span></Button>;
+}
+
+export function AgronomistChat(props: AskProps & { desktop: boolean }) {
+  const { locale } = props;
   const copy = words[locale];
-  const Heading = standalone ? "h2" : "h3";
+  const [open, setOpen] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  const openChat = useCallback((entry: "tap" | "swipe") => {
+    const panel = dialog.current;
+    if (!panel || panel.open) return;
+    panel.dataset.entry = entry;
+    panel.showModal();
+    setOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const listeners = new AbortController();
+    let start: Touch | undefined;
+
+    function trackStart(event: TouchEvent) {
+      start = undefined;
+      if (dialog.current?.open || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const onLauncher = event.target instanceof Node && launcher.current?.contains(event.target);
+      if (onLauncher || touch.clientX >= document.documentElement.clientWidth - 32) start = touch;
+    }
+
+    function trackEnd(event: TouchEvent) {
+      const initial = start;
+      start = undefined;
+      if (!initial || event.touches.length !== 0 || dialog.current?.open) return;
+      const touch = Array.from(event.changedTouches).find(item => item.identifier === initial.identifier);
+      if (!touch) return;
+      const distance = initial.clientX - touch.clientX;
+      const vertical = Math.abs(initial.clientY - touch.clientY);
+      if (distance < 56 || distance < vertical * 1.5) return;
+      openChat("swipe");
+    }
+
+    const { signal } = listeners;
+    window.addEventListener("touchstart", trackStart, { passive: true, signal });
+    window.addEventListener("touchend", trackEnd, { passive: true, signal });
+    window.addEventListener("touchcancel", () => { start = undefined; }, { passive: true, signal });
+    const onAsk = () => openChat("tap");
+    window.addEventListener(ASK_EVENT, onAsk, { signal });
+    return () => listeners.abort();
+  }, [openChat]);
+
+  return <>
+    <Button ref={launcher} className="ask-launcher" lang={locale} aria-label={copy.title} aria-haspopup="dialog"
+      aria-controls="agronomist-chat" aria-expanded={open} onClick={() => openChat("tap")}>
+      <MessageCircle size={21} aria-hidden="true" /><span>{copy.title}</span>
+    </Button>
+    <dialog ref={dialog} id="agronomist-chat" className="ask-dialog" lang={locale} aria-labelledby="ask-heading"
+      onClose={() => {
+        setOpen(false);
+        launcher.current?.focus({ preventScroll: true });
+      }}
+      onClick={event => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}>
+      <header className="ask-dialog-header">
+        <h2 id="ask-heading">{copy.title}</h2>
+        <Button className="ask-close" variant="quiet" aria-label={copy.close} onClick={() => dialog.current?.close()}>
+          <X size={21} aria-hidden="true" />
+        </Button>
+      </header>
+      <AskPanel {...props} />
+    </dialog>
+  </>;
+}
+
+function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: boolean }) {
+  const copy = words[locale];
+  const starters = [
+    [copy.verdict[parcel.card.verdict], copy.diagnosis, locale],
+    [copy.dose, copy.simulation, locale],
+    [copy.farm, copy.farm, locale],
+    ...(desktop && locale === "en" ? [["ΕΛ · " + words.el.dose, words.el.simulation, "el"]] : []),
+  ];
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AskResponse>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<"short" | "timeout" | "unavailable">();
   const request = useRef<AbortController | null>(null);
   const lastSubmission = useRef<AskSubmission | null>(null);
+  const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    if (pending || answer || error) feedback.current?.scrollIntoView({ block: "nearest" });
+  }, [pending, answer, error]);
 
   async function ask(submission: AskSubmission) {
     const text = submission.question.trim();
@@ -133,12 +225,11 @@ export function AskPanel({ parcel, parcels, locale, standalone }: {
     });
   }
 
-  return <section className="ask-panel" aria-labelledby="ask-heading">
-    <Card className="xray-card">
-      <Heading id="ask-heading" className="panel-title">{copy.title}</Heading>
+  return <div className="ask-dialog-body">
+    <div className="ask-composer">
       <p className="panel-copy">{copy.description}</p>
       <div className="starter-chips">
-        {copy.starters.map(([label, prompt, lang]) =>
+        {starters.map(([label, prompt, lang]) =>
           <Button key={label} lang={lang} variant="quiet" disabled={pending} onClick={() => { void ask({ question: prompt }); }}>{label}</Button>)}
       </div>
       <form className="ask-form" onSubmit={submit}>
@@ -147,8 +238,8 @@ export function AskPanel({ parcel, parcels, locale, standalone }: {
           onChange={event => setQuestion(event.target.value)} maxLength={500} required />
         <Button type="submit" disabled={!question.trim() || pending}>{copy.ask}</Button>
       </form>
-    </Card>
-    <div className="ask-feedback" aria-live="polite">
+    </div>
+    <div ref={feedback} className="ask-feedback" aria-live="polite">
       {pending && <p className="stage-note">{copy.checking}</p>}
       {error && <Card className="xray-card"><p>{copy[error]}</p><Button variant="outline" onClick={() => {
         if (lastSubmission.current) void ask(lastSubmission.current);
@@ -164,22 +255,25 @@ export function AskPanel({ parcel, parcels, locale, standalone }: {
             <Button key={option} lang={answer.locale} variant="quiet" onClick={() => chooseParcel(option, answer)}>{option}</Button>
           )}
         </div>}
-        {answer.tool_call && <div className="tool-trace">
-          <h4>{copy.trace}</h4>
-          <p><code>{answer.tool_call.name}</code></p>
-          {Object.keys(answer.tool_call.args).length > 0 && <p className="tool-args">
-            {Object.entries(answer.tool_call.args).map(([name, value]) => name + " = " + JSON.stringify(value)).join(" · ")}
-          </p>}
-        </div>}
-        <p className="panel-copy">{Math.round(answer.elapsed_ms)} ms{answer.fallback_reason && <> · <span lang="en">{answer.fallback_reason.replaceAll("_", " ")}</span></>}</p>
-        {answer.fact_ids.length > 0 && <div className="answer-facts">
-          <h4>{copy.facts}</h4>
-          <ul>{answer.fact_ids.map(id => {
-            const fact = answer.facts.find(item => item.fact_id === id);
-            return <li key={id}><code>{id}</code>{fact && <span> · {copy[fact.origin]}</span>}</li>;
-          })}</ul>
-        </div>}
+        <details className="ask-details">
+          <summary>{copy.details}</summary>
+          {answer.tool_call && <div className="tool-trace">
+            <h4>{copy.trace}</h4>
+            <p>{copy.tools[answer.tool_call.name as keyof typeof copy.tools] ?? answer.tool_call.name} <code title={answer.tool_call.name}>{answer.tool_call.name}</code></p>
+            {Object.keys(answer.tool_call.args).length > 0 && <p className="tool-args">
+              {Object.entries(answer.tool_call.args).map(([name, value]) => name + " = " + JSON.stringify(value)).join(" · ")}
+            </p>}
+          </div>}
+          <p className="panel-copy">{Math.round(answer.elapsed_ms)} ms{answer.fallback_reason && <> · <span lang="en">{answer.fallback_reason.replaceAll("_", " ")}</span></>}</p>
+          {answer.fact_ids.length > 0 && <div className="answer-facts">
+            <h4>{copy.facts}</h4>
+            <ul>{(answer.facts.length ? answer.facts : answer.fact_ids.flatMap(id => parcel.facts.filter(fact => fact.fact_id === id))).map(fact => <li key={fact.fact_id} title={fact.fact_id}>
+              <span className="fact-label">{locale === "el" ? fact.label_el : fact.label_en}</span>
+              <strong>{factValue(fact, locale)}</strong> <span className="fact-origin">{copy[fact.origin]}</span>
+            </li>)}</ul>
+          </div>}
+        </details>
       </Card>}
     </div>
-  </section>;
+  </div>;
 }
