@@ -275,8 +275,14 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         facts.append(F(f"{tag}.grade", "derived", f"Sensor trust grade ({sid} {var})",
                        f"Βαθμός αξιοπιστίας ({sid} {var})", s.card.grade, None, clock))
         if var != "soil_tension" and not is_primary_vwc and s.latest:
-            facts.append(F(f"{tag}.latest", "observed", f"Latest {var} ({sid})", f"Τελευταία τιμή {var} ({sid})",
-                           s.latest["value"], s.latest["unit"], s.latest["ts_utc"]))
+            last = s.last_valid  # never surface a rejected reading (e.g. the -1000 "no data" code) as "latest"
+            facts.append(F(f"{tag}.latest", "observed", f"Latest valid {var} ({sid})",
+                           f"Τελευταία έγκυρη τιμή {var} ({sid})", last["value"] if last else None,
+                           s.latest["unit"], last["ts_utc"] if last else None))
+        rejected = s.card.flag_counts.get("OUT_OF_RANGE", 0)
+        if rejected:
+            facts.append(F(f"{tag}.rejected_count", "derived", f"Readings rejected as out of range ({var})",
+                           f"Μετρήσεις εκτός ορίων που απορρίφθηκαν ({var})", rejected, None, clock))
         for e in sorted(s.events, key=lambda e: e.end, reverse=True):  # most recent event wins
             if e.flag == "AIR_GAP":
                 facts.append(F(f"{tag}.air_gap_hours", "derived", "Hours pinned at dry ceiling after irrigation",
