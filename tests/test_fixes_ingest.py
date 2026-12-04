@@ -382,3 +382,17 @@ def test_makefile_audio_rebuilds_bundle_with_history():
     assert "scripts/make_audio.py" in audio_section
     assert "services.preprocess.build_bundle" in audio_section
     assert "--history data/raw/history_O11.1.json" in audio_section
+
+
+def test_verify_live_skips_when_fixtures_served(monkeypatch, tmp_path):
+    """Issue #7: never report a live comparison against data the UI is not showing."""
+    from services.ds2_ingest import verify_live as vl
+    monkeypatch.setattr(vl, "SNAPSHOT", None)
+    monkeypatch.setattr("services.ds2_ingest.client.load_env", lambda: None)
+    monkeypatch.setenv("DATA_SOURCE", "fixtures")
+    r = vl.verify_live()
+    assert r.call_status == "unavailable" and r.overlap_count == 0 and r.flags_agree is None
+    monkeypatch.setenv("DATA_SOURCE", "snapshot")
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))  # custom dir without a parquet
+    assert vl._snapshot() == tmp_path / "obs_long.parquet"
+    assert vl.verify_live().call_status == "unavailable"

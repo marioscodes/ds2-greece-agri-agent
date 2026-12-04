@@ -62,7 +62,10 @@ def test_map_flat_localizes_and_quarantines_dst(tmp_path, caplog):
     assert "Quarantined 2 rows" in caplog.text
 
 
-def test_verify_live_unreachable(monkeypatch):
+def test_verify_live_unreachable(monkeypatch, tmp_path):
+    from services.ds2_ingest import verify_live as _vl
+    monkeypatch.setattr(_vl, "SNAPSHOT", tmp_path / "obs_long.parquet")  # pretend a snapshot is served
+
     def unreachable(request):
         raise httpx.ConnectError("simulated connection failure", request=request)
 

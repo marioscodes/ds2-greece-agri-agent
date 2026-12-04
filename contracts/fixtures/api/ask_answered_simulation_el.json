@@ -32,7 +32,7 @@
       "parcel_id": "P2",
       "kind": "derived",
       "label_en": "Water difference vs calendar",
-      "label_el": "Διαφορά νερού έναντι ημερολογίου",
+      "label_el": "Διαφορά νερού έναντι σταθερού προγράμματος",
       "value": 190.0,
       "unit": "m3",
       "ts_utc": null,
@@ -44,7 +44,7 @@
       "parcel_id": "P2",
       "kind": "derived",
       "label_en": "Cost difference vs calendar",
-      "label_el": "Διαφορά κόστους έναντι ημερολογίου",
+      "label_el": "Διαφορά κόστους έναντι σταθερού προγράμματος",
       "value": 28.5,
       "unit": "EUR",
       "ts_utc": null,
@@ -62,13 +62,52 @@
       "ts_utc": null,
       "origin": "synthetic",
       "badge": "DS2-PATTERN"
+    },
+    {
+      "fact_id": "P2.sim.25_5.baseline_mm",
+      "parcel_id": "P2",
+      "kind": "assumption",
+      "label_en": "Calendar schedule dose (config default)",
+      "label_el": "Δόση σταθερού προγράμματος (προεπιλεγμένη ρύθμιση)",
+      "value": 35.0,
+      "unit": "mm",
+      "ts_utc": null,
+      "origin": "assumed",
+      "badge": "DS2-PATTERN"
+    },
+    {
+      "fact_id": "P2.sim.25_5.area_ha",
+      "parcel_id": "P2",
+      "kind": "assumption",
+      "label_en": "Parcel area",
+      "label_el": "Έκταση αγροτεμαχίου",
+      "value": 2.0,
+      "unit": "ha",
+      "ts_utc": null,
+      "origin": "assumed",
+      "badge": "DS2-PATTERN"
+    },
+    {
+      "fact_id": "P2.sim.25_5.horizon_days",
+      "parcel_id": "P2",
+      "kind": "assumption",
+      "label_en": "Scenario horizon",
+      "label_el": "Χρονικός ορίζοντας σεναρίου",
+      "value": 7.0,
+      "unit": "days",
+      "ts_utc": null,
+      "origin": "assumed",
+      "badge": "DS2-PATTERN"
     }
   ],
   "fact_ids": [
     "P2.sim.25_5.planned_mm",
     "P2.sim.25_5.delta_m3",
     "P2.sim.25_5.delta_eur",
-    "P2.sim.25_5.hours"
+    "P2.sim.25_5.hours",
+    "P2.sim.25_5.baseline_mm",
+    "P2.sim.25_5.area_ha",
+    "P2.sim.25_5.horizon_days"
   ],
   "clarification_options": [],
   "elapsed_ms": 12.4
