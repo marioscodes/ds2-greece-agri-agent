@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowUpRight } from "lucide-react";
-import { api, pageUrl } from "./api";
-import { FieldView } from "./components/field";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { api } from "./api";
+import { AskPanel } from "./components/ask";
+import { FieldView, type FieldProps } from "./components/field";
 import { Stage } from "./components/stage";
 import { Button } from "./components/ui";
+import { XRayPanel } from "./components/xray";
+import type { Lens } from "./presentation";
 import type { Locale, Parcel, ParcelSummary, StatusResponse } from "./types/contracts";
 import "./styles.css";
 
@@ -12,6 +15,33 @@ const url = new URL(window.location.href);
 const mobile = /\/mobile\/?$/.test(url.pathname);
 const initialParcel = url.searchParams.get("parcel");
 const initialLocale: Locale = url.searchParams.get("lang") === "el" ? "el" : "en";
+
+const mobileXRayLabel = {
+  en: { show: "X-Ray · View sensor details", hide: "Hide X-Ray" },
+  el: { show: "X-Ray · Στοιχεία αισθητήρα", hide: "Απόκρυψη X-Ray" },
+};
+
+function MobileField({ status, ...field }: Omit<FieldProps, "lens" | "embedded"> & { status: StatusResponse }) {
+  const [open, setOpen] = useState(false);
+  const [lens, setLens] = useState<Lens>("cleaned");
+  const copy = mobileXRayLabel[field.locale];
+  const Chevron = open ? ChevronUp : ChevronDown;
+
+  return (
+    <main className="mobile-route">
+      <FieldView {...field} lens="cleaned" onParcel={id => { setLens("cleaned"); field.onParcel(id); }}
+        beforeTranscript={<>
+          <Button className="mobile-evidence-toggle" variant="outline" aria-expanded={open} aria-controls="xray"
+            onClick={() => setOpen(value => !value)}>
+            {open ? copy.hide : copy.show}<Chevron size={19} aria-hidden="true" />
+          </Button>
+          <XRayPanel open={open} parcel={field.parcel} status={status} lens={lens} onLens={setLens} locale={field.locale} />
+        </>}
+        afterTranscript={<AskPanel key={field.parcel.parcel_id} parcel={field.parcel} parcels={field.parcels}
+          locale={field.locale} standalone />} />
+    </main>
+  );
+}
 
 function App() {
   const [locale, setLocale] = useState(initialLocale);
@@ -89,15 +119,7 @@ function App() {
     demoClock: status.manifest.demo_clock_utc, parcelError: error,
     synthetic: status.manifest.data_source === "fixtures",
   };
-  if (mobile) return (
-    <main className="mobile-route">
-      <FieldView {...field} lens="cleaned" />
-      <a className="mobile-evidence-link" href={pageUrl("", parcel.parcel_id, locale, true)}>
-        {locale === "el" ? "Στοιχεία αισθητήρα" : "View sensor evidence"}
-        <ArrowUpRight size={17} aria-hidden="true" />
-      </a>
-    </main>
-  );
+  if (mobile) return <MobileField {...field} status={status} />;
   return <Stage {...field} status={status} />;
 }
 

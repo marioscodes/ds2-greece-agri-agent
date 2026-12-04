@@ -3,11 +3,37 @@ import { api } from "../api";
 import type { AskResponse, Locale, Parcel, ParcelSummary } from "../types/contracts";
 import { Badge, Button, Card } from "./ui";
 
-const starters = [
-  ["Why check this sensor?", "What do the sensors say about this parcel?"],
-  ["Δοκίμασε 25,5 mm", "Τι αλλάζει με 25,5 mm σε αυτό το αγροτεμάχιο;"],
-  ["Which fields need attention?", "Which fields need attention?"],
-] as const;
+const words = {
+  en: {
+    title: "Ask the agronomist", description: "Ask in English or Greek about a field, sensor, or irrigation plan.",
+    label: "Question for the agronomist", placeholder: "Type a question about your fields", ask: "Ask",
+    checking: "Checking the parcel data…", short: "Shorten the question, then try again.",
+    timeout: "The request timed out. Try again.", unavailable: "The agronomist service is unavailable. Try again.", retry: "Retry",
+    answered: "Answer", clarification: "Clarification", refusal: "Question outside scope", error: "Check your question",
+    llm: "LLM planner", fallback: "Deterministic fallback", trace: "Tool trace", facts: "Supporting facts",
+    real: "real", assumed: "assumed", synthetic: "synthetic",
+    starters: [
+      ["Why check this sensor?", "What do the sensors say about this parcel?", "en"],
+      ["Δοκίμασε 25,5 mm", "Τι αλλάζει με 25,5 mm σε αυτό το αγροτεμάχιο;", "el"],
+      ["Which fields need attention?", "Which fields need attention?", "en"],
+    ],
+  },
+  el: {
+    title: "Ρώτησε τον γεωπόνο", description: "Ρώτησε στα ελληνικά ή στα αγγλικά για ένα αγροτεμάχιο, έναν αισθητήρα ή το πότισμα.",
+    label: "Ερώτηση προς τον γεωπόνο", placeholder: "Γράψε μια ερώτηση για τα χωράφια σου", ask: "Ρώτησε",
+    checking: "Έλεγχος των στοιχείων του αγροτεμαχίου…", short: "Συντόμευσε την ερώτηση και δοκίμασε ξανά.",
+    timeout: "Ο χρόνος αναμονής έληξε. Δοκίμασε ξανά.", unavailable: "Η υπηρεσία δεν είναι διαθέσιμη. Δοκίμασε ξανά.",
+    retry: "Δοκίμασε ξανά", answered: "Απάντηση", clarification: "Διευκρίνιση", refusal: "Ερώτηση εκτός θέματος",
+    error: "Έλεγξε την ερώτησή σου", llm: "Σχεδιασμός με LLM", fallback: "Απάντηση βάσει κανόνων",
+    trace: "Εργαλείο που χρησιμοποιήθηκε", facts: "Στοιχεία τεκμηρίωσης",
+    real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "συνθετικό",
+    starters: [
+      ["Γιατί θέλει έλεγχο ο αισθητήρας;", "Τι λένε οι αισθητήρες για αυτό το αγροτεμάχιο;", "el"],
+      ["Δοκίμασε 25,5 mm", "Τι αλλάζει με 25,5 mm σε αυτό το αγροτεμάχιο;", "el"],
+      ["Ποια χωράφια θέλουν προσοχή;", "Ποια αγροτεμάχια θέλουν προσοχή;", "el"],
+    ],
+  },
+} as const;
 
 type AskSubmission = {
   question: string;
@@ -32,11 +58,15 @@ function scopeParcelReferences(question: string, candidates: Parcel[], parcelId:
   return question.normalize("NFD").replace(references, () => parcelId).normalize("NFC");
 }
 
-export function AskPanel({ parcel, parcels }: { parcel: Parcel; parcels: ParcelSummary[] }) {
+export function AskPanel({ parcel, parcels, locale, standalone }: {
+  parcel: Parcel; parcels: ParcelSummary[]; locale: Locale; standalone?: boolean;
+}) {
+  const copy = words[locale];
+  const Heading = standalone ? "h2" : "h3";
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AskResponse>();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"short" | "timeout" | "unavailable">();
   const request = useRef<AbortController | null>(null);
   const lastSubmission = useRef<AskSubmission | null>(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -51,7 +81,7 @@ export function AskPanel({ parcel, parcels }: { parcel: Parcel; parcels: ParcelS
     setQuestion(text);
     setPending(true);
     setAnswer(undefined);
-    setError("");
+    setError(undefined);
     try {
       const clarification = submission.clarification;
       let requestText = text;
@@ -62,7 +92,7 @@ export function AskPanel({ parcel, parcels }: { parcel: Parcel; parcels: ParcelS
         ));
         requestText = scopeParcelReferences(text, candidates, clarification.parcelId);
         if (requestText.length > 500) {
-          setError("Shorten the question, then try again.");
+          setError("short");
           return;
         }
       }
@@ -74,8 +104,7 @@ export function AskPanel({ parcel, parcels }: { parcel: Parcel; parcels: ParcelS
     } catch (problem) {
       if (!controller.signal.aborted) {
         setError(problem instanceof DOMException && problem.name === "TimeoutError"
-          ? "The request timed out. Try again."
-          : "The agronomist service is unavailable. Try again.");
+          ? "timeout" : "unavailable");
       }
     } finally {
       if (!controller.signal.aborted) setPending(false);
@@ -104,53 +133,53 @@ export function AskPanel({ parcel, parcels }: { parcel: Parcel; parcels: ParcelS
     });
   }
 
-  return <>
+  return <section className="ask-panel" aria-labelledby="ask-heading">
     <Card className="xray-card">
-      <h3 className="panel-title">Ask the agronomist</h3>
-      <p className="panel-copy">Ask in English or Greek about a field, sensor, or irrigation plan.</p>
+      <Heading id="ask-heading" className="panel-title">{copy.title}</Heading>
+      <p className="panel-copy">{copy.description}</p>
       <div className="starter-chips">
-        {starters.map(([label, prompt]) =>
-          <Button key={label} variant="quiet" disabled={pending} onClick={() => { void ask({ question: prompt }); }}>{label}</Button>)}
+        {copy.starters.map(([label, prompt, lang]) =>
+          <Button key={label} lang={lang} variant="quiet" disabled={pending} onClick={() => { void ask({ question: prompt }); }}>{label}</Button>)}
       </div>
       <form className="ask-form" onSubmit={submit}>
-        <label className="sr-only" htmlFor="agro-question">Question for the agronomist</label>
-        <input id="agro-question" placeholder="Type a question about your fields" value={question}
+        <label className="sr-only" htmlFor="agro-question">{copy.label}</label>
+        <input id="agro-question" placeholder={copy.placeholder} value={question}
           onChange={event => setQuestion(event.target.value)} maxLength={500} required />
-        <Button type="submit" disabled={!question.trim() || pending}>Ask</Button>
+        <Button type="submit" disabled={!question.trim() || pending}>{copy.ask}</Button>
       </form>
     </Card>
-    <div aria-live="polite">
-      {pending && <p className="stage-note">Checking the parcel data…</p>}
-      {error && <Card className="xray-card"><p>{error}</p><Button variant="outline" onClick={() => {
+    <div className="ask-feedback" aria-live="polite">
+      {pending && <p className="stage-note">{copy.checking}</p>}
+      {error && <Card className="xray-card"><p>{copy[error]}</p><Button variant="outline" onClick={() => {
         if (lastSubmission.current) void ask(lastSubmission.current);
-      }}>Retry</Button></Card>}
+      }}>{copy.retry}</Button></Card>}
       {answer && <Card className="xray-card">
         <div className="panel-heading">
-          <h3>{answer.status === "answered" ? "Answer" : answer.status === "clarification" ? "Clarification" : answer.status === "refusal" ? "Question outside scope" : "Check your question"}</h3>
-          <Badge>{answer.planner_mode === "llm" ? "LLM planner" : "Deterministic fallback"}</Badge>
+          <h3>{copy[answer.status]}</h3>
+          <Badge>{answer.planner_mode === "llm" ? copy.llm : copy.fallback}</Badge>
         </div>
         <p className="answer-text" lang={answer.locale}>{answer.answer_text}</p>
         {answer.clarification_options.length > 0 && <div className="starter-chips">
           {answer.clarification_options.map(option =>
-            <Button key={option} variant="quiet" onClick={() => chooseParcel(option, answer)}>{option}</Button>
+            <Button key={option} lang={answer.locale} variant="quiet" onClick={() => chooseParcel(option, answer)}>{option}</Button>
           )}
         </div>}
         {answer.tool_call && <div className="tool-trace">
-          <h4>Tool trace</h4>
+          <h4>{copy.trace}</h4>
           <p><code>{answer.tool_call.name}</code></p>
           {Object.keys(answer.tool_call.args).length > 0 && <p className="tool-args">
             {Object.entries(answer.tool_call.args).map(([name, value]) => name + " = " + JSON.stringify(value)).join(" · ")}
           </p>}
         </div>}
-        <p className="panel-copy">{Math.round(answer.elapsed_ms)} ms{answer.fallback_reason ? " · " + answer.fallback_reason.replaceAll("_", " ") : ""}</p>
+        <p className="panel-copy">{Math.round(answer.elapsed_ms)} ms{answer.fallback_reason && <> · <span lang="en">{answer.fallback_reason.replaceAll("_", " ")}</span></>}</p>
         {answer.fact_ids.length > 0 && <div className="answer-facts">
-          <h4>Supporting facts</h4>
+          <h4>{copy.facts}</h4>
           <ul>{answer.fact_ids.map(id => {
             const fact = answer.facts.find(item => item.fact_id === id);
-            return <li key={id}><code>{id}</code>{fact && <span> · {fact.origin}</span>}</li>;
+            return <li key={id}><code>{id}</code>{fact && <span> · {copy[fact.origin]}</span>}</li>;
           })}</ul>
         </div>}
       </Card>}
     </div>
-  </>;
+  </section>;
 }

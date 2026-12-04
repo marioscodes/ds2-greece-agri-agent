@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   CalendarDays, Check, ChevronDown, Droplets, MapPin, Pause, Sprout, TriangleAlert, Volume2,
 } from "lucide-react";
@@ -96,7 +96,10 @@ export type FieldProps = {
   onLocale: (locale: Locale) => void;
 };
 
-export function FieldView({ parcel, parcels, locale, lens, demoClock, embedded, pending, parcelError, synthetic, onParcel, onLocale }: FieldProps) {
+export function FieldView({
+  parcel, parcels, locale, lens, demoClock, embedded, pending, parcelError, synthetic, onParcel, onLocale,
+  beforeTranscript, afterTranscript,
+}: FieldProps & { beforeTranscript?: ReactNode; afterTranscript?: ReactNode }) {
   const copy = words[locale];
   const verdict = parcel.verdict_pair[lens];
   const rawComparison = lens === "raw" && verdict !== parcel.verdict_pair.cleaned;
@@ -152,7 +155,9 @@ export function FieldView({ parcel, parcels, locale, lens, demoClock, embedded, 
             <dd>{(locale === "el" ? savings?.display_el : savings?.display_en) ?? "—"}</dd>
           </div>
         </dl>
+        {beforeTranscript}
         <AudioBrief key={parcel.parcel_id + locale} clip={parcel.card.audio.find(clip => clip.locale === locale)} transcript={talk} locale={locale} />
+        {afterTranscript}
       </div>
     </div>
   );

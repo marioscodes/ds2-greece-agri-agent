@@ -1,15 +1,14 @@
-import type { AskRequest, AskResponse, Parcel, ParcelsResponse, StatusResponse, VerifyLiveResponse } from "./types/contracts";
+import type { AskRequest, AskResponse, Parcel, ParcelsResponse, StatusResponse } from "./types/contracts";
 
 const base = new URL(window.location.href);
 base.pathname = base.pathname.replace(/\/mobile\/?$/, "/").replace(/\/?$/, "/");
 base.search = "";
 base.hash = "";
 
-export function pageUrl(route: "" | "mobile", parcelId: string, locale: string, evidence = false) {
+export function pageUrl(route: "mobile", parcelId: string, locale: string) {
   const url = new URL(route, base);
   url.searchParams.set("parcel", parcelId);
   url.searchParams.set("lang", locale);
-  if (evidence) url.hash = "xray";
   return url.href;
 }
 
@@ -34,5 +33,4 @@ export const api = {
     body: JSON.stringify(question),
     signal,
   }),
-  verify: (signal: AbortSignal) => request<VerifyLiveResponse>("ds2/verify-live", { method: "POST", signal }),
 };

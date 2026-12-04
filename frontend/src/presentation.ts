@@ -17,10 +17,10 @@ export function localDate(value: string, locale: Locale = "en", timeZone = "Euro
 
 const units: Record<string, string> = { m3: "m³", pct: "%", EUR: "€", degC: "°C" };
 
-export function factValue(fact: GroundedFact) {
-  if (fact.value === null) return "Unavailable";
+export function factValue(fact: GroundedFact, locale: Locale = "en") {
+  if (fact.value === null) return locale === "el" ? "Μη διαθέσιμο" : "Unavailable";
   const value = typeof fact.value === "number"
-    ? new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 }).format(fact.value)
+    ? new Intl.NumberFormat(locale === "el" ? "el-GR" : "en-GB", { maximumFractionDigits: 2 }).format(fact.value)
     : fact.value;
   return fact.unit ? value + " " + (units[fact.unit] ?? fact.unit) : value;
 }
