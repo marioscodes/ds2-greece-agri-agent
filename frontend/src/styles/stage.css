@@ -60,3 +60,28 @@ button.ask-entry:hover { background: #F0F5F2; }
 .ask-dialog .answer-facts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; font-size: 14px; }
 .ask-dialog .answer-facts .fact-label { color: var(--s-muted); }
 .ask-dialog .answer-facts .fact-origin { grid-column: 1 / -1; font-size: 12px; color: var(--s-muted); }
+
+/* Phone fit: header never wider than the screen */
+.field-view .field-header { gap: 8px; min-width: 0; }
+.field-view .field-header > :first-child { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.field-header-actions { flex: 0 0 auto; }
+@media (max-width: 440px) {
+  .field-view .field-header { padding-inline: 12px; }
+  .field-view .field-header > :first-child { font-size: 20px; }
+  .field-view .field-header > :first-child :is(span, strong, b) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .field-header-actions .locale-switch button { min-width: 44px; padding-inline: 8px; }
+}
+@media (max-width: 959px) {
+  .stage-topbar { flex-wrap: wrap; row-gap: 8px; }
+  .stage-topbar .stage-topbar-actions { flex: 1 1 100%; flex-wrap: wrap; min-width: 0; }
+  .stage-topbar .stage-topbar-actions > * { flex: 0 1 auto; }
+}
+@media (max-width: 400px) {
+  .field-view .field-header > :first-child, .stage-topbar > :first-child { font-size: 18px; white-space: nowrap; gap: 8px; }
+  .field-view .field-header > :first-child svg, .stage-topbar > :first-child svg { flex: 0 0 auto; }
+}
+/* On a real phone, "/" shows the field view directly: no phone drawn inside the phone */
+@media (max-width: 600px) {
+  .stage-shell .phone-frame { border: 0; border-radius: 0; width: 100%; background: transparent; }
+  .stage-shell .stage-grid { width: 100%; margin-top: 4px; }
+}
