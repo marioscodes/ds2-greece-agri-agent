@@ -73,7 +73,8 @@ export function Stage({ status, ...field }: StageProps) {
             onParcel={id => { setLens(undefined); field.onParcel(id); }} />
         </div>
         <XRayPanel open={open} parcel={field.parcel} status={status} lens={lens ?? defaultEvidenceLens(field.parcel)}
-          onLens={setLens} locale={field.locale} panelRef={xray} />
+          onLens={setLens} locale={field.locale} panelRef={xray}
+          onParcel={id => { setLens(undefined); field.onParcel(id); }} />
       </main>
     </div>
   );

@@ -62,7 +62,7 @@ function Row({ fact, locale }: { fact: GroundedFact; locale: Locale }) {
   const tag = fact.origin === "assumed" ? t.assumed : fact.origin === "synthetic" ? t.synthetic : null;
   return (
     <li className="fh-row" title={fact.fact_id}>
-      <span className="fh-label">{locale === "el" ? fact.label_el : fact.label_en}</span>
+      <span className="fh-label">{plainLabel(locale === "el" ? fact.label_el : fact.label_en, locale)}</span>
       <span className="fh-val">
         {fact.value === null ? t.notAssessed : factValue(fact, locale)}
         {tag && <span className="fh-tag">{tag}</span>}
@@ -122,4 +122,15 @@ export function FieldHealth({ parcel, locale }: { parcel: Parcel; locale: Locale
       </div>
     </div>
   );
+}
+
+const VAR_NAMES: Record<string, [string, string]> = {
+  air_temp: ["air temperature", "θερμοκρασία αέρα"], leaf_wet: ["leaf wetness", "υγρασία φύλλων"], rain: ["rain", "βροχή"],
+  rh: ["humidity", "υγρασία αέρα"], soil_temp: ["soil temperature", "θερμοκρασία εδάφους"],
+  soil_tension: ["soil tension", "τάση εδάφους"], soil_moisture: ["soil moisture", "υγρασία εδάφους"],
+};
+function plainLabel(label: string, locale: Locale) {
+  return label
+    .replace(/\s*\(gateway_(\d+)\/node_\d+\)/g, (_m, n) => (locale === "el" ? " (αισθητήρας #" : " (probe #") + n + ")")
+    .replace(/\b(air_temp|leaf_wet|rain|rh|soil_temp|soil_tension|soil_moisture)\b/g, v => VAR_NAMES[v][locale === "el" ? 1 : 0]);
 }

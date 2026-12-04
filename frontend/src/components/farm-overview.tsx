@@ -47,8 +47,7 @@ export function FarmOverview({ status, parcelId, locale, onParcel }: { status: S
     [t.data, t[m.data_source]],
     [t.cadence, m.cadence_s ? nf.format(m.cadence_s / 60) + " " + t.min : t.na],
     [t.span, nf.format(m.data_span_days) + " " + t.days],
-    [t.falseEv, ps.clean_false_events || t.na],
-    [t.tokens, ps.llm_context_tokens === null ? t.na : nf.format(ps.llm_context_tokens)],
+    [t.falseEv, !ps.clean_false_events || /not assessed/i.test(String(ps.clean_false_events)) ? t.na : ps.clean_false_events],
   ];
   return (
     <section className="fo-root" aria-label={t.title}>
@@ -68,7 +67,7 @@ export function FarmOverview({ status, parcelId, locale, onParcel }: { status: S
                 <tr key={p.parcel_id} className={p.parcel_id === parcelId ? "fo-current" : ""} tabIndex={onParcel ? 0 : undefined}
                   aria-current={p.parcel_id === parcelId ? "true" : undefined}
                   onClick={open} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}>
-                  <td><b>{locale === "el" ? p.crop_el : p.crop_en}</b> <span className="fo-muted">{p.parcel_id}</span>
+                  <td><b>{cap(locale === "el" ? p.crop_el : p.crop_en)}</b> <span className="fo-muted">{p.parcel_id}</span>
                     <div className="fo-headline">{locale === "el" ? p.headline_el : p.headline_en}</div></td>
                   <td><span className={"fo-chip fo-" + p.verdict} title={verdictCopy[p.verdict][locale]}>{t.plain[p.verdict]}</span></td>
                   <td>{p.trust_grade ? <span className={"fo-grade fo-g" + p.trust_grade}>{p.trust_grade}</span> : <span className="fo-muted">–</span>}</td>
@@ -91,7 +90,7 @@ export function FarmOverview({ status, parcelId, locale, onParcel }: { status: S
             {status.provenance.map(p => (
               <li key={p.source_dataset_id}>
                 <b>{p.title}</b>
-                <div><span className="fo-badge">{p.badge}</span>{p.origin !== "real" && <span className="fo-tag">{t[p.origin]}</span>}
+                <div><span className="fo-badge">{p.badge === "DS2-LIVE" ? (locale === "el" ? "Ιστορική λήψη DS2" : "Historical DS2 fetch") : p.badge}</span>{p.origin !== "real" && <span className="fo-tag">{t[p.origin]}</span>}
                   <span className="fo-muted"> {p.window_start_utc && p.window_end_utc ? localDate(p.window_start_utc, locale).split(",")[0] + " – " + localDate(p.window_end_utc, locale).split(",")[0] : t.unknown}</span></div>
               </li>))}
             {status.citations.slice(0, 2).map(c => (
@@ -102,3 +101,5 @@ export function FarmOverview({ status, parcelId, locale, onParcel }: { status: S
     </section>
   );
 }
+
+function cap(text: string) { return text ? text.charAt(0).toLocaleUpperCase() + text.slice(1) : text; }

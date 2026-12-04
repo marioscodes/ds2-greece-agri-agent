@@ -3,6 +3,8 @@ import { ArrowRight, TriangleAlert } from "lucide-react";
 import { advancedDetailsCopy, factValue, localDate, verdictCopy, type Lens } from "../presentation";
 import type { GroundedFact, Locale, Parcel, StatusResponse } from "../types/contracts";
 import "../styles/xray.css";
+import { FarmOverview } from "./farm-overview";
+import { FieldHealth } from "./field-health";
 import { ProofPanel } from "./proof";
 import { Badge, Button, Card } from "./ui";
 
@@ -145,8 +147,8 @@ function Scorecards({ parcel, locale }: { parcel: Parcel; locale: Locale }) {
   </div>;
 }
 
-function Evidence({ parcel, lens, status, locale, onLens }: {
-  parcel: Parcel; lens: Lens; status: StatusResponse; locale: Locale; onLens: (lens: Lens) => void;
+function Evidence({ parcel, lens, status, locale, onLens, onParcel }: {
+  parcel: Parcel; lens: Lens; status: StatusResponse; locale: Locale; onLens: (lens: Lens) => void; onParcel?: (id: string) => void;
 }) {
   const copy = words[locale];
   const series = parcel.series;
@@ -185,7 +187,9 @@ function Evidence({ parcel, lens, status, locale, onLens }: {
           <span lang={!uncertainOutage && !translatedCallout ? "en" : locale}>{callout}</span></span>
       </p>}
     </Card>
-    <SourceFacts key={parcel.parcel_id} parcel={parcel} locale={locale} />
+    <FieldHealth key={parcel.parcel_id} parcel={parcel} locale={locale} />
+    <FarmOverview status={status} parcelId={parcel.parcel_id} locale={locale} onParcel={onParcel} />
+    <SourceFacts key={"src-" + parcel.parcel_id} parcel={parcel} locale={locale} />
   </>;
 }
 
@@ -197,9 +201,10 @@ type XRayProps = {
   onLens: (lens: Lens) => void;
   locale: Locale;
   panelRef?: Ref<HTMLElement>;
+  onParcel?: (id: string) => void;
 };
 
-export function XRayPanel({ open, parcel, status, lens, onLens, locale, panelRef }: XRayProps) {
+export function XRayPanel({ open, parcel, status, lens, onLens, locale, panelRef, onParcel }: XRayProps) {
   const copy = words[locale];
   const fixture = status.manifest.data_source === "fixtures";
   const [section, setSection] = useState<"evidence" | "verify">("evidence");
@@ -217,7 +222,7 @@ export function XRayPanel({ open, parcel, status, lens, onLens, locale, panelRef
           {(["evidence", "verify"] as const).map(item => <Button key={item} variant={section === item ? "primary" : "quiet"}
             aria-pressed={section === item} onClick={() => setSection(item)}>{copy[item]}</Button>)}
         </div>
-        {section === "evidence" ? <Evidence parcel={parcel} lens={lens} status={status} locale={locale} onLens={onLens} />
+        {section === "evidence" ? <Evidence parcel={parcel} lens={lens} status={status} locale={locale} onLens={onLens} onParcel={onParcel} />
           : <ProofPanel status={status} locale={locale} />}
       </>}
     </section>
