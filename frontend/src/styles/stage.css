@@ -1,0 +1,61 @@
+/* Stage lane: calm tokens, slim header, launcher, Ask panel */
+.stage-shell, .ask-dialog, .ask-launcher, .mobile-route {
+  --s-bg: #F6F7F5; --s-card: #fff; --s-border: #E3E8E4; --s-text: #17221C; --s-muted: #5C6B62; --s-brand: #1F5C45;
+}
+.stage-shell { background: var(--s-bg); color: var(--s-text); min-height: 100dvh; }
+.stage-topbar { background: var(--s-bg); border-bottom: 1px solid var(--s-border); flex-wrap: nowrap; min-height: 52px; padding-block: 6px; }
+.stage-topbar-actions { flex-wrap: nowrap; flex-shrink: 0; gap: 8px; }
+.stage-topbar-actions > *, .stage-topbar .route-button { white-space: nowrap; min-height: 40px; }
+.stage-shell .route-button { border-color: var(--s-border); color: var(--s-brand); border-radius: 10px; font-weight: 600; }
+.stage-topbar-actions button[aria-expanded] { min-height: 40px; background: var(--s-brand); border-color: var(--s-brand); }
+.stage-topbar-actions .locale-switch button { min-height: 40px; }
+.phone-frame { border-color: var(--s-brand); }
+@media (max-width: 959px) { .stage-topbar, .stage-topbar-actions { flex-wrap: wrap; } }
+@media (min-width: 960px) and (min-height: 700px) {
+  .stage-grid-open { height: calc(100dvh - 76px); margin-block: 12px; }
+  .stage-grid-open .phone-frame > * { zoom: .93; }
+}
+
+/* Ask launcher: labelled pill, docked bottom-right on desktop, bottom bar on phones */
+button.ask-launcher {
+  width: auto; height: 44px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 999px;
+  gap: 8px; font-size: 15px; white-space: nowrap; background: var(--s-brand); border-color: var(--s-brand);
+  box-shadow: 0 4px 16px rgb(23 34 28 / 22%);
+}
+.mobile-route { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+@media (min-width: 601px) { .xray-panel:not([hidden]) { padding-bottom: 72px; } }
+@media (max-width: 600px) {
+  button.ask-launcher {
+    right: 0; left: 0; bottom: 0; width: 100%; height: calc(56px + env(safe-area-inset-bottom));
+    padding: 0 16px env(safe-area-inset-bottom); border-radius: 14px 14px 0 0; font-size: 16px;
+    box-shadow: 0 -4px 16px rgb(23 34 28 / 14%);
+  }
+  .ask-dialog { --chat-inset: 8px; }
+}
+
+/* Ask panel */
+.ask-dialog { border: 1px solid var(--s-border); border-radius: 14px; background: var(--s-card); color: var(--s-text); }
+.ask-dialog-header { background: var(--s-card); border-bottom: 1px solid var(--s-border); }
+.ask-dialog-header h2 { color: var(--s-text); font-size: 18px; font-weight: 700; }
+.ask-dialog-body { display: grid; padding: 16px; }
+.ask-composer { gap: 12px; }
+.ask-dialog .panel-copy { color: var(--s-muted); font-size: 14px; }
+.ask-dialog .starter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-dialog .starter-chips button { min-height: 44px; border: 1px solid var(--s-border); background: var(--s-bg); color: var(--s-brand); font-size: 15px; font-weight: 600; }
+.ask-form input { background: var(--s-card); border-color: var(--s-border); }
+.ask-form button { background: var(--s-brand); border-color: var(--s-brand); }
+.ask-form button:disabled { background: var(--s-brand); }
+.ask-feedback .xray-card { border-color: var(--s-border); border-radius: 14px; padding: 16px; }
+.ask-dialog .panel-heading { flex-wrap: wrap; gap: 8px; align-items: center; }
+.ask-dialog .panel-heading h3 { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--s-muted); }
+.ask-dialog .answer-text { margin: 8px 0 4px; font-size: 18px; line-height: 1.4; font-weight: 600; color: var(--s-text); overflow-wrap: anywhere; }
+.ask-details { margin-top: 12px; border-top: 1px solid var(--s-border); padding-top: 4px; }
+.ask-details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--s-brand); font-weight: 600; font-size: 15px; }
+.ask-dialog .tool-trace, .ask-dialog .answer-facts { margin-top: 10px; }
+.ask-dialog .tool-trace h4, .ask-dialog .answer-facts h4 { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--s-muted); margin-bottom: 4px; }
+.ask-dialog code { overflow-wrap: anywhere; font-size: 12px; color: var(--s-muted); }
+.ask-dialog .tool-args { font-size: 13px; color: var(--s-muted); overflow-wrap: anywhere; }
+.ask-dialog .answer-facts ul { display: grid; gap: 8px; }
+.ask-dialog .answer-facts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; font-size: 14px; }
+.ask-dialog .answer-facts .fact-label { color: var(--s-muted); }
+.ask-dialog .answer-facts .fact-origin { grid-column: 1 / -1; font-size: 12px; color: var(--s-muted); }

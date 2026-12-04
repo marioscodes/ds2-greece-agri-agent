@@ -12,7 +12,7 @@ const words = {
     checking: "Checking the parcel data…", short: "Shorten the question, then try again.",
     timeout: "The request timed out. Try again.", unavailable: "The agronomist service is unavailable. Try again.", retry: "Retry",
     answered: "Answer", clarification: "Clarification", refusal: "Question outside scope", error: "Check your question",
-    llm: "LLM planner", fallback: "Deterministic fallback", trace: "Tool trace", facts: "Supporting facts",
+    llm: "LLM planner", fallback: "Deterministic fallback", trace: "Tool used", details: "Details", tools: { get_farm_status: "Farm overview", get_parcel_diagnostics: "Parcel sensor check", simulate_irrigation_plan: "Irrigation plan simulation" }, facts: "Supporting facts",
     real: "real", assumed: "assumed", synthetic: "synthetic",
     verdict: { CHECK_SENSOR: "Why check this sensor?", WATER: "Why water tonight?", NO_WATER: "Why no water today?" },
     diagnosis: "What do the sensors say about this parcel?", dose: "Try 25.5 mm",
@@ -25,7 +25,7 @@ const words = {
     timeout: "Ο χρόνος αναμονής έληξε. Δοκίμασε ξανά.", unavailable: "Η υπηρεσία δεν είναι διαθέσιμη. Δοκίμασε ξανά.",
     retry: "Δοκίμασε ξανά", answered: "Απάντηση", clarification: "Διευκρίνιση", refusal: "Ερώτηση εκτός θέματος",
     error: "Έλεγξε την ερώτησή σου", llm: "Σχεδιασμός με LLM", fallback: "Απάντηση βάσει κανόνων",
-    trace: "Εργαλείο που χρησιμοποιήθηκε", facts: "Στοιχεία τεκμηρίωσης",
+    trace: "Εργαλείο που χρησιμοποιήθηκε", details: "Λεπτομέρειες", tools: { get_farm_status: "Επισκόπηση αγρού", get_parcel_diagnostics: "Έλεγχος αισθητήρων", simulate_irrigation_plan: "Προσομοίωση ποτίσματος" }, facts: "Στοιχεία τεκμηρίωσης",
     real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "συνθετικό",
     verdict: { CHECK_SENSOR: "Γιατί θέλει έλεγχο ο αισθητήρας;", WATER: "Γιατί χρειάζεται πότισμα απόψε;", NO_WATER: "Γιατί δεν χρειάζεται πότισμα σήμερα;" },
     diagnosis: "Τι λένε οι αισθητήρες για αυτό το αγροτεμάχιο;", dose: "Δοκίμασε 25,5 mm",
@@ -112,7 +112,7 @@ export function AgronomistChat(props: AskProps & { desktop: boolean }) {
   return <>
     <Button ref={launcher} className="ask-launcher" lang={locale} aria-label={copy.title} aria-haspopup="dialog"
       aria-controls="agronomist-chat" aria-expanded={open} onClick={() => openChat("tap")}>
-      <MessageCircle size={23} aria-hidden="true" />
+      <MessageCircle size={21} aria-hidden="true" /><span>{copy.title}</span>
     </Button>
     <dialog ref={dialog} id="agronomist-chat" className="ask-dialog" lang={locale} aria-labelledby="ask-heading"
       onClose={() => {
@@ -245,20 +245,24 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
             <Button key={option} lang={answer.locale} variant="quiet" onClick={() => chooseParcel(option, answer)}>{option}</Button>
           )}
         </div>}
-        {answer.tool_call && <div className="tool-trace">
-          <h4>{copy.trace}</h4>
-          <p><code>{answer.tool_call.name}</code></p>
-          {Object.keys(answer.tool_call.args).length > 0 && <p className="tool-args">
-            {Object.entries(answer.tool_call.args).map(([name, value]) => name + " = " + JSON.stringify(value)).join(" · ")}
-          </p>}
-        </div>}
-        <p className="panel-copy">{Math.round(answer.elapsed_ms)} ms{answer.fallback_reason && <> · <span lang="en">{answer.fallback_reason.replaceAll("_", " ")}</span></>}</p>
-        {answer.fact_ids.length > 0 && <div className="answer-facts">
-          <h4>{copy.facts}</h4>
-          <ul>{answer.facts.map(fact => <li key={fact.fact_id} title={fact.fact_id}>
-            {locale === "el" ? fact.label_el : fact.label_en} · <strong>{factValue(fact, locale)}</strong> · <span>{copy[fact.origin]}</span>
-          </li>)}</ul>
-        </div>}
+        <details className="ask-details">
+          <summary>{copy.details}</summary>
+          {answer.tool_call && <div className="tool-trace">
+            <h4>{copy.trace}</h4>
+            <p>{copy.tools[answer.tool_call.name as keyof typeof copy.tools] ?? answer.tool_call.name} <code title={answer.tool_call.name}>{answer.tool_call.name}</code></p>
+            {Object.keys(answer.tool_call.args).length > 0 && <p className="tool-args">
+              {Object.entries(answer.tool_call.args).map(([name, value]) => name + " = " + JSON.stringify(value)).join(" · ")}
+            </p>}
+          </div>}
+          <p className="panel-copy">{Math.round(answer.elapsed_ms)} ms{answer.fallback_reason && <> · <span lang="en">{answer.fallback_reason.replaceAll("_", " ")}</span></>}</p>
+          {answer.fact_ids.length > 0 && <div className="answer-facts">
+            <h4>{copy.facts}</h4>
+            <ul>{(answer.facts.length ? answer.facts : answer.fact_ids.flatMap(id => parcel.facts.filter(fact => fact.fact_id === id))).map(fact => <li key={fact.fact_id} title={fact.fact_id}>
+              <span className="fact-label">{locale === "el" ? fact.label_el : fact.label_en}</span>
+              <strong>{factValue(fact, locale)}</strong> <span className="fact-origin">{copy[fact.origin]}</span>
+            </li>)}</ul>
+          </div>}
+        </details>
       </Card>}
     </div>
   </div>;
