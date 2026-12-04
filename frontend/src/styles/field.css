@@ -71,6 +71,6 @@
 .field-view .kpi-flagged .grade-tile { background: var(--f-amber-bg); color: var(--f-amber-ink); box-shadow: none; }
 @media (max-width: 380px) { .field-view .field-kpis { gap: 8px; } .field-view .kpi-card { padding: 10px; } }
 .field-view .kpi-card dd { font-size: 22px; white-space: nowrap; }
-.field-view .kpi-unavailable dd { white-space: normal; }
+.field-view .kpi-unavailable dd { white-space: normal; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
 .field-view .verdict-no-audio { border-top: 0; }
 .field-view .verdict-no-audio .no-clip-note { padding-top: 0; }
