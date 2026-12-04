@@ -566,18 +566,6 @@
      "badge": "DS2-PATTERN"
     },
     {
-     "fact_id": "O11.1.gateway_24/node_1.pinned_share",
-     "parcel_id": "O11.1",
-     "kind": "derived",
-     "label_en": "Share of hourly readings at the dry ceiling since then",
-     "label_el": "Ποσοστό ωριαίων μετρήσεων στο όριο ξηρότητας από τότε",
-     "value": 99.4,
-     "unit": "pct",
-     "ts_utc": null,
-     "origin": "real",
-     "badge": "DS2-PATTERN"
-    },
-    {
      "fact_id": "O11.1.irrigations_ignored",
      "parcel_id": "O11.1",
      "kind": "derived",
@@ -597,6 +585,18 @@
      "label_el": "Ύψος ποτίσματος από τότε",
      "value": 784.2,
      "unit": "mm",
+     "ts_utc": null,
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "O11.1.gateway_24/node_1.pinned_share",
+     "parcel_id": "O11.1",
+     "kind": "derived",
+     "label_en": "Share of hourly readings at the dry ceiling since then",
+     "label_el": "Ποσοστό ωριαίων μετρήσεων στο όριο ξηρότητας από τότε",
+     "value": 99.4,
+     "unit": "pct",
      "ts_utc": null,
      "origin": "real",
      "badge": "DS2-PATTERN"

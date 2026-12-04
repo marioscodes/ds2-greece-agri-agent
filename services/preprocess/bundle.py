@@ -350,15 +350,16 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
                    pinned_since.astimezone(ATHENS).date().isoformat(), ts=pinned_since, o="real")
         facts.extend([
             pinned,
-            F(f"{primary}.pinned_share", "derived", "Share of hourly readings at the dry ceiling since then",
-              "Ποσοστό ωριαίων μετρήσεων στο όριο ξηρότητας από τότε", round(history["pinned_share"] * 100, 1), "pct",
-              o="real"),
             F("irrigations_ignored", "derived", "Logged irrigations since then (probe did not react)",
               "Καταγεγραμμένα ποτίσματα από τότε (ο αισθητήρας δεν αντέδρασε)", irrigations["count"], o="real"),
             F("irrigation_ignored_mm", "derived", "Irrigation depth logged since then",
               "Ύψος ποτίσματος από τότε", irrigations["total_mm"], "mm", o="real"),
         ])
         pinned_fact_id = pinned.fact_id
+        if history.get("pinned_share") is not None:
+            facts.append(F(f"{primary}.pinned_share", "derived", "Share of hourly readings at the dry ceiling since then",
+                           "Ποσοστό ωριαίων μετρήσεων στο όριο ξηρότητας από τότε",
+                           round(history["pinned_share"] * 100, 1), "pct", o="real"))
 
     for key, en, el, val, unit in [
         ("area_ha", "Parcel area", "Έκταση αγροτεμαχίου", a.area_ha, "ha"),
