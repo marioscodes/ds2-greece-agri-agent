@@ -1,43 +1,31 @@
-# AgriSense DS2 · Co-narrated demo script
+# AgriSense DS2 · Person A Data Segment (Read-Aloud Script)
 
-Target runtime **3:35**. Shot directions are off mic. Start with O11.1 selected.
+Target runtime: **70–75 seconds** (~170 spoken words). Shot cues are off-mic. Start on **O11.1**.
 
-## 0:00–0:35 · Mobile
+---
 
-**Shot.** Open `/mobile` with the demo clock and peach parcel card visible. Show the verdict and switch to Greek.
+## 0:00–0:15 · Opening & Farmer Card
+- **Show:** `/mobile` on O11.1 with demo clock visible; toggle **EN → ΕΛ** (backup frame: `docs/media/farm_cards.png`).
+- **Read aloud:**
+  “Our observation clock is **15 July 2025**, 2 a.m. in Athens — real AgroNIT telemetry from Greece. On peach field O11.1, the grower sees one plain-word action in English or Greek: ‘Ελέγξτε τον αισθητήρα 24 πριν ποτίσετε’ — check probe 24 before watering.”
 
-**A, opening line (0:00–0:10).** “Our observation clock is 15 July 2025 at 2 a.m. in Athens. This is real AgroNIT data from Thessaly.”
+## 0:15–0:35 · 14-Day Raw vs. Cleaned X-Ray
+- **Show:** `/` X-Ray chart for O11.1 over the 14-day window; toggle **Raw → Cleaned** and open the air-gap fact (backup frame: `docs/media/hero_raw_vs_cleaned.png`).
+- **Read aloud:**
+  “Raw data says ‘Water’ because probe 24 sat at its 200 kPa dry ceiling for all 314 hourly readings in this 14-day window — even after 94.2 millimetres of logged irrigation on 4 July. Our deterministic quality checks flag that 249-hour air-gap and flip the verdict to ‘Check sensor’.”
 
-**B.** “The grower opens the peach parcel and sees ‘Check sensor’. The card puts the recommended action beside the readings and is available in English and Greek.”
+## 0:35–0:53 · 18-Field Blast Radius
+- **Show:** `docs/media/blast_radius.png` (or O11.1 shared-fields and history facts in X-Ray).
+- **Read aloud:**
+  “That single probe is the only soil sensor for 18 DS2 fields. History shows it has been pinned since 1 April 2024 — 99.4 percent of readings, ignoring 11 irrigations totalling 784.2 millimetres. Catching it once protects all 18 fields.”
 
-## 0:35–1:25 · X-Ray raw vs. cleaned
+## 0:53–1:06 · Live DS2 Verification
+- **Show:** Click **Verify Live** on `/`; hold on `229/229` overlap, QC flag agreement, and the `DS2-LIVE` badge (backup frame: `docs/media/closing_card.png`).
+- **Read aloud:**
+  “We verify live against AgroNIT’s DS2 API: all 229 overlapping readings match our snapshot and every quality flag agrees.”
+- *Off-mic contingency:* If the live call times out, keep the status visible and note that the prior verified run matched 229/229 readings with full flag agreement.
 
-**Shot.** Open `/`. Toggle Raw and Cleaned on O11.1 and open the air-gap evidence fact.
-
-**A.** “The raw data says ‘Water’. Probe 24 was at its dry ceiling for 99.4 percent of 7,393 hourly readings from April first, 2024 onward. That period includes 11 irrigations totalling 784.2 millimetres. The probe barely responded. Our quality checks flag that pattern and change the verdict to ‘Check sensor’. Here’s the evidence behind the decision.”
-
-**Shot.** Hold on the raw and cleaned verdicts and show an assumption label. The history figures describe the probe audit. The X-Ray shows the bundled demo window.
-
-## 1:25–2:25 · Ask in English and Greek
-
-**Shot.** Submit “What’s wrong with O11.1?” in English. Open a cited fact. Switch to Greek and submit “Τι συμβαίνει στο αγροτεμάχιο O11.1;”.
-
-**B.** “I can ask about the same parcel in English or Greek. The answer comes from the same deterministic parcel diagnostics, and I can open the evidence it cites. Gemini can choose the tool. With no key, the app routes the question itself.”
-
-**B.** “Ask passed 24 out of 24 evaluation questions both with Gemini enabled and in deterministic mode. With Gemini enabled, the 95th-percentile response time was about three quarters of a second.”
-
-## 2:25–3:00 · Verify Live
-
-**Shot.** Click **Verify Live**, allow time for the response, and show the matched overlap, QC agreement and `DS2-LIVE` badge after success.
-
-**A, after success.** “We just called the AgroNIT DS2 API. All 229 overlapping readings match the snapshot, and the quality flags agree.”
-
-**Recording contingency.** If the call fails, show the reported status and describe 229/229 and flag agreement as the result of the earlier verified run.
-
-## 3:00–3:35 · Closing
-
-**Shot.** Return to the O11.1 verdict with X-Ray evidence visible. Show the `obs_long` Parquet download.
-
-**A.** “The feed provides hourly averages. We use gaps in those readings to detect outages, and packet-level confirmation would require uplink IDs. The cleaned data and its quality flags are available as Parquet.”
-
-**B.** “On this peach parcel, the next step is to check the probe before scheduling more water.”
+## 1:06–1:15 · Caveat & Parquet Export
+- **Show:** `obs_long` Parquet download link, then cut to `docs/media/closing_card.png`.
+- **Read aloud:**
+  “Hourly means have no uplink IDs, so we infer outages from gaps — and export cleaned `obs_long` Parquet for any consumer.”

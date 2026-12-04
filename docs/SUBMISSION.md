@@ -1,30 +1,28 @@
 # AgriSense DS2 · Hackathon submission
 
-AgriSense DS2 turns real AgroNIT telemetry from Thessaly into irrigation guidance farmers can check in English or Greek. On peach parcel O11.1, probe #24 stayed at its dry ceiling for 99.4% of 7,393 hourly readings from 1 April 2024 onward, across 11 irrigations totalling 784.2 mm. Deterministic Python and DuckDB QC changes the verdict from `WATER` to `CHECK_SENSOR`. The mobile view shows the action, and X-Ray shows the raw and cleaned evidence with traceable fact IDs.
+Team Greench turns AgroNIT telemetry from the DS2 Greece pilot into irrigation guidance in English and Greek. On peach parcel O11.1, probe #24 stayed at its 200 kPa dry ceiling for 99.4% of 7,393 hourly readings since 1 April 2024, across 11 irrigations totalling 784.2 mm. It is the only soil probe for 18 fields in the feed. Deterministic Python and DuckDB QC changes O11.1's raw `WATER` verdict to `CHECK_SENSOR`.
 
-**Data and provenance.** The demo clock is 14 July 2025 at 23:00 UTC, or 15 July at 02:00 in Athens. `origin: real` identifies pilot observations, `origin: assumed` labels inputs such as irrigation thresholds and tariffs, and `origin: synthetic` identifies generated demo data. `DS2-LIVE` appears after a successful DS2 call. The verified run matched all 229 overlapping readings and agreed on QC flags. `DS2-PATTERN` marks our consumer-side processing, and `METHOD-REF` marks published methods.
+The demo clock is **15 July 2025 at 02:00 Athens time**. The mobile view shows the recommended action, and X-Ray shows 14 days of raw and cleaned readings with traceable fact IDs.
 
-| Parcel | Crop | Raw | Cleaned |
-| --- | --- | --- | --- |
-| O11.1 | Peach | `WATER` | `CHECK_SENSOR` |
-| A49.1 | Olive | `WATER` | `CHECK_SENSOR` |
-| Z1.1 | Wine grape | `WATER` | `WATER` |
-| D3.1 | Potato | `NO_WATER` | `NO_WATER` |
+| Parcel | Crop | Verdict |
+| --- | --- | --- |
+| O11.1 | Peach | `CHECK_SENSOR` |
+| A49.1 (Thessaloniki prefecture) | Olive | `CHECK_SENSOR` (103 h without data) |
+| Z1.1 | Wine grape | `WATER` |
+| D3.1 (Drama) | Potato | `NO_WATER` |
 
-**QC and limits.** QC checks ranges, flat runs, missing hours, Hampel spikes, and dry readings that persist after logged irrigation. Hourly means lack uplink IDs, so the feed supports gap-based outage detection and flat-run flags, with packet-based stuck-versus-outage confirmation unavailable. The `-1000` error sentinel can also contaminate hourly means. Parcels assigned to the same gateway and node share readings from one physical sensor. Refill thresholds are indicative. Method references are Shock & Wang (2011) for soil-water tension and Pearson et al. (2016) for the Hampel filter. Known gap: on 7 July 2025 Z1.1's probe jumps between about 3 and 200 kPa within hours (an intermittent open circuit, not soil drying) and these readings pass QC. A drying-rate rule catches them but also drops Z1.1's trust from B to D, so it is not shipped yet ([issue #10](https://github.com/marioscodes/ds2-greece-agri-agent/issues/10)).
+**Verification.** Use Verify Live in X-Ray's **DS2 verification** tab. The verified run matched all 229 overlapping DS2 readings, and QC fault flags agreed. The air-gap check was skipped in the 48-hour verification window. `DS2-LIVE` appears after a successful live call. `DS2-PATTERN` marks consumer-side processing and `METHOD-REF` marks published methods. Observations and inputs are labelled with real, assumed, or synthetic provenance.
 
-**Run from `main`.** With the release image available, run:
+**QC and evaluation.** QC checks ranges, flat runs, missing hours, Hampel spikes, and persistent dry readings after irrigation. Hourly means support gap-based outage detection, and packet-level confirmation requires uplink IDs. The synthetic benchmark detected 3/3 faults with zero false events on the seeded cases. Rapid oscillations on Z1.1 remain a [known QC gap](https://github.com/marioscodes/ds2-greece-agri-agent/issues/10). On `main`, 185 tests passed. Ask scored 24/24 (12/12 EN, 12/12 EL) with Gemini enabled (19 LLM-planned, p95 about 0.75 s) and 24/24 with deterministic answers alone (about 2 ms).
 
-```bash
-docker run --rm --platform linux/amd64 -p 8000:8000 ghcr.io/marioscodes/agrisense-ds2:0.1.0
-```
+## Run locally
 
-For a source run, use `uv sync` and `npm --prefix frontend ci && npm --prefix frontend run build`, then run:
+Follow the [README quick start](../README.md#quick-start) to run with the bundled snapshot. Open `http://localhost:8000/` for X-Ray or `http://localhost:8000/mobile` for the field view.
 
-```bash
-DATA_SOURCE=snapshot SNAPSHOT_DIR=data/snapshots/latest uv run uvicorn services.agent_api.app:app --port 8000
-```
+## Deploy in the DS2 sandbox
 
-Open `http://localhost:8000/` for X-Ray or `/mobile` for the field view. The optional Gemini planner selects a deterministic tool. Ask also works without a key. On main, 184 tests passed. Ask scored 24/24 (EN 12/12, EL 12/12) with Gemini enabled (19 LLM-planned, 5 deterministic, p95 about 0.75 s) and 24/24 with deterministic fallback alone.
+The `greenchagrisense` chart uses the official hackathon template and deploys image `greench-agrisense:0.1.0`. After the mentors deploy it, the expected [sandbox URL](https://greenchagrisensecomponent1.hackathon.ds2.icelab.cloud) serves the app. See the [Marketplace publishing steps](MARKETPLACE.md).
 
-**Team.** Person A owned DS2 ingestion, QC, contracts, snapshots, Docker and Helm. Person B owned the API, frontend and video.
+## Running with keys
+
+The app works with none of the optional variables, using the bundled snapshot and deterministic Ask answers. `LLM_PROVIDER`, `LLM_MODEL_MAIN`, and `LLM_API_KEY` configure the Gemini planner. `DS2_BASE_URL` and `DS2_TOKEN_SOIL_WEATHER` configure live verification. Team Greench shares secret values with the mentors by email and keeps them out of commits.

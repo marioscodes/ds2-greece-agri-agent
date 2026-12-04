@@ -221,7 +221,9 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
     facts_by_id = {f["fact_id"]: f for f in parcel["facts"]}
     irr_fact = facts_by_id["O11.1.irrigation_mm"]
     irr_dt = to_athens(irr_fact["ts_utc"])
+    irr_mm = float(irr_fact["value"])
     air_gap_h = int(round(float(facts_by_id["O11.1.gateway_24/node_1.air_gap_hours"]["value"])))
+    sensor_id = series["sensor_id"]
 
     raw_pts = series["raw"]
     cleaned_pts = series["cleaned"]
@@ -271,18 +273,18 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
     bg.text(
         0.040,
         0.955,
-        "Peach field O11.1 — probe ignored 94 mm of water",
+        f"Peach field O11.1 — probe ignored {irr_mm:.1f} mm of water",
         transform=bg.transAxes,
         ha="left",
         va="top",
-        fontsize=px(38),
+        fontsize=px(34),
         fontweight="bold",
         color=C_DARK,
     )
     bg.text(
         0.040,
         0.892,
-        f"Soil tension (gateway_24/node_1 · higher kPa = drier)  ·  Demo Clock: {demo_clock_str}",
+        f"Soil tension ({sensor_id} · higher kPa = drier)  ·  Demo Clock: {demo_clock_str}",
         transform=bg.transAxes,
         ha="left",
         va="top",
@@ -342,23 +344,28 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
     ax.spines["left"].set_linewidth(2.0)
     ax.spines["bottom"].set_linewidth(2.0)
 
-    x_start = irr_dt - timedelta(hours=18)
+    series_start_dt = raw_x[0]
+    series_end_dt = raw_x[-1]
+    span_days = int(round(float(bundle["manifest"]["data_span_days"])))
+    x_start = min(series_start_dt, irr_dt) - timedelta(hours=10)
     x_end = demo_clock_dt + timedelta(hours=10)
     ax.set_xlim(x_start, x_end)
-    ax.set_ylim(-8, 252)
+    ax.set_ylim(-8, 255)
 
     # Subtle horizontal grid
     ax.yaxis.grid(True, linestyle="-", linewidth=1.2, color=C_GRID, zorder=0)
     ax.set_axisbelow(True)
 
-    # Lightly shade the plotted bundle series window (10–14 Jul)
-    series_start_dt = raw_x[0]
-    series_end_dt = raw_x[-1]
+    # Lightly shade the 14-day bundle series window
     ax.axvspan(series_start_dt, series_end_dt, color="#F1F5F9", alpha=0.85, zorder=1)
     ax.text(
         series_start_dt + (series_end_dt - series_start_dt) / 2,
-        12,
-        f"Bundle series window: {len(raw_pts)} hourly readings (10–14 Jul)",
+        10,
+        (
+            f"{span_days}-day bundle window: {len(raw_pts)} hourly readings "
+            f"({series_start_dt.day}–{series_end_dt.day} {series_end_dt.strftime('%b')}) "
+            f"· all {len(flag_x)} rejected by QC"
+        ),
         ha="center",
         va="bottom",
         fontsize=px(28),
@@ -369,8 +376,8 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
     # 200 kPa dry ceiling reference line
     ax.axhline(200.0, color=C_MUTED, linestyle=":", linewidth=2.5, zorder=2)
     ax.text(
-        irr_dt + timedelta(hours=5),
-        207,
+        series_start_dt,
+        209,
         "200 kPa — sensor dry ceiling",
         ha="left",
         va="bottom",
@@ -384,7 +391,7 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
     # Refill threshold line (assumptions.kpa_refill)
     ax.axhline(kpa_refill, color=C_BLUE, linestyle="--", linewidth=3.0, zorder=2)
     ax.text(
-        x_end - timedelta(hours=4),
+        x_end - timedelta(hours=6),
         kpa_refill + 7,
         f"refill {int(round(kpa_refill))} kPa (assumed)",
         ha="right",
@@ -397,11 +404,12 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
     )
 
     # Vertical irrigation marker at O11.1.irrigation_mm timestamp
+    irr_tz_label = irr_dt.tzname() or "EEST"
     ax.axvline(irr_dt, color=C_TEAL, linestyle="--", linewidth=3.5, zorder=4)
     ax.text(
-        irr_dt + timedelta(hours=5),
+        irr_dt + timedelta(hours=7),
         108,
-        "94 mm irrigation logged (DS2)\n04 Jul, 06:00 EEST",
+        f"{irr_mm:.1f} mm irrigation logged (DS2)\n{irr_dt.strftime('%d %b, %H:%M')} {irr_tz_label}",
         ha="left",
         va="center",
         fontsize=px(28),
@@ -411,7 +419,7 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
         zorder=6,
     )
 
-    # Raw grey trace (with 8h outage gap on 12 Jul preserved as NaN)
+    # Raw grey trace (with outage gaps preserved as NaN)
     ax.plot(
         raw_x,
         raw_y,
@@ -422,9 +430,9 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
         zorder=5,
     )
 
-    # Flagged red ✕ markers (subsampled every 4th point + endpoints for clean 1080p legibility)
+    # Flagged red ✕ markers (subsampled evenly across the 14-day window for crisp 1080p legibility)
     if flag_x:
-        step = max(1, len(flag_x) // 24)
+        step = max(1, len(flag_x) // 26)
         idx = sorted(set(list(range(0, len(flag_x), step)) + [len(flag_x) - 1]))
         fx_plot = [flag_x[i] for i in idx]
         fy_plot = [flag_y[i] for i in idx]
@@ -432,8 +440,8 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
             fx_plot,
             fy_plot,
             marker="x",
-            s=190,
-            linewidths=3.4,
+            s=180,
+            linewidths=3.2,
             color=C_RED,
             label=f"Flagged by QC (red ✕ · {len(flag_x)}/{len(raw_pts)} pts)",
             zorder=7,
@@ -452,14 +460,14 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
     # Air-gap span indicator from irrigation event to last raw point
     ax.annotate(
         "",
-        xy=(series_end_dt, 166),
-        xytext=(irr_dt, 166),
+        xy=(series_end_dt, 160),
+        xytext=(irr_dt, 160),
         arrowprops=dict(arrowstyle="<->", color=C_RED, lw=2.8, shrinkA=4, shrinkB=4),
         zorder=6,
     )
     ax.text(
         irr_dt + (series_end_dt - irr_dt) / 2,
-        173,
+        167,
         f"{air_gap_h} h air-gap active (pinned at 200 kPa)",
         ha="center",
         va="bottom",
@@ -470,19 +478,19 @@ def make_hero_raw_vs_cleaned(bundle: dict) -> Path:
         zorder=6,
     )
 
-    # Direct series callout from bundle
+    # Direct series callout from bundle (placed on upper-right, clear of dry-ceiling label on left)
     callout_text = series["callout_en"]
     ax.annotate(
         callout_text,
-        xy=(series_start_dt + timedelta(hours=36), 203),
-        xytext=(irr_dt + timedelta(days=5.2), 237),
+        xy=(irr_dt + timedelta(days=3.2), 203),
+        xytext=(irr_dt + timedelta(days=6.6), 238),
         ha="center",
         va="center",
-        fontsize=px(29),
+        fontsize=px(28),
         fontweight="bold",
         color=C_DARK,
-        bbox=dict(boxstyle="round,pad=0.40", facecolor="#FFF1F2", edgecolor=C_RED, linewidth=2.5),
-        arrowprops=dict(arrowstyle="->", color=C_RED, lw=3.0, connectionstyle="arc3,rad=-0.12"),
+        bbox=dict(boxstyle="round,pad=0.38", facecolor="#FFF1F2", edgecolor=C_RED, linewidth=2.5),
+        arrowprops=dict(arrowstyle="->", color=C_RED, lw=3.0, connectionstyle="arc3,rad=-0.10"),
         zorder=8,
     )
 
@@ -528,7 +536,7 @@ def make_farm_cards(bundle: dict) -> Path:
     ax.text(
         0.04,
         0.955,
-        "Thessaly Pilot — 4 Real Fields (Urgency Order)",
+        f"AgroNIT Greece Pilot — {len(bundle['parcels'])} Real Fields (Urgency Order)",
         transform=ax.transAxes,
         ha="left",
         va="top",
@@ -999,6 +1007,423 @@ def make_data_findings() -> Path:
     return out_path
 
 
+def make_blast_radius(bundle: dict) -> Path:
+    """Slide 5: 'One stuck probe -> N fields' blast-radius slide (all numbers from bundle facts)."""
+    hero_id = bundle["manifest"]["hero_parcel_id"]
+    parcel = next(p for p in bundle["parcels"] if p["parcel_id"] == hero_id)
+    facts_by_id = {f["fact_id"]: f for f in parcel["facts"]}
+    sensor_id = parcel["series"]["sensor_id"]
+
+    shared_fields = int(round(float(facts_by_id[f"{hero_id}.{sensor_id}.shared_fields"]["value"])))
+    pinned_since_iso = str(facts_by_id[f"{hero_id}.{sensor_id}.pinned_since"]["value"])
+    pinned_dt = datetime.fromisoformat(pinned_since_iso)
+    pinned_since_human = f"{pinned_dt.day} {pinned_dt.strftime('%b %Y')}"
+    pinned_share = float(facts_by_id[f"{hero_id}.{sensor_id}.pinned_share"]["value"])
+    irrigations_ignored = int(round(float(facts_by_id[f"{hero_id}.irrigations_ignored"]["value"])))
+    irrigation_ignored_mm = float(facts_by_id[f"{hero_id}.irrigation_ignored_mm"]["value"])
+    latest_kpa = float(facts_by_id[f"{hero_id}.{sensor_id}.latest"]["value"])
+    grade = str(facts_by_id[f"{hero_id}.{sensor_id}.grade"]["value"])
+    irr_fact = facts_by_id[f"{hero_id}.irrigation_mm"]
+    irr_mm = float(irr_fact["value"])
+    irr_dt = to_athens(irr_fact["ts_utc"])
+    raw_pts = parcel["series"]["raw"]
+    flagged_cnt = sum(1 for pt in raw_pts if pt.get("flagged"))
+    raw_v = parcel["verdict_pair"]["raw"].replace("_", " ")
+    cln_v = parcel["verdict_pair"]["cleaned"].replace("_", " ")
+    demo_clock_str = format_demo_clock(bundle["manifest"]["demo_clock_utc"])
+
+    fig = plt.figure(figsize=FIGSIZE, dpi=DPI, facecolor=C_BG)
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], frameon=False)
+    ax.set_xticks([])
+    ax.set_yticks([])
+
+    # Header (left)
+    ax.text(
+        0.042,
+        0.955,
+        f"One stuck probe → {shared_fields} fields",
+        transform=ax.transAxes,
+        ha="left",
+        va="top",
+        fontsize=px(48),
+        fontweight="bold",
+        color=C_DARK,
+    )
+    ax.text(
+        0.042,
+        0.885,
+        f"{sensor_id} is the only soil probe for {shared_fields} DS2 fields  ·  Demo Clock: {demo_clock_str}",
+        transform=ax.transAxes,
+        ha="left",
+        va="top",
+        fontsize=px(28),
+        color=C_BODY,
+    )
+
+    # Top-right verdict / grade pill
+    draw_rounded_box(
+        ax,
+        0.655,
+        0.892,
+        0.303,
+        0.068,
+        facecolor=C_RED_BG,
+        edgecolor=C_RED,
+        linewidth=2.8,
+        radius=0.011,
+        zorder=4,
+    )
+    ax.text(
+        0.8065,
+        0.926,
+        f"Grade {grade} · {raw_v} → {cln_v}",
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=px(28),
+        fontweight="bold",
+        color=C_RED,
+        zorder=5,
+    )
+
+    # Main fan-out diagram card
+    draw_rounded_box(
+        ax,
+        0.042,
+        0.390,
+        0.916,
+        0.455,
+        facecolor=C_CARD,
+        edgecolor=C_BORDER,
+        linewidth=2.2,
+        radius=0.014,
+        zorder=2,
+    )
+
+    # Left: Single physical probe box
+    px0, py0, pw, ph = 0.060, 0.430, 0.232, 0.375
+    draw_rounded_box(
+        ax,
+        px0,
+        py0,
+        pw,
+        ph,
+        facecolor="#FFF1F2",
+        edgecolor=C_RED,
+        linewidth=3.2,
+        radius=0.014,
+        zorder=3,
+    )
+    draw_rounded_box(
+        ax,
+        px0 + 0.014,
+        py0 + ph - 0.072,
+        pw - 0.028,
+        0.056,
+        facecolor=C_RED,
+        edgecolor=C_RED,
+        linewidth=1.0,
+        radius=0.008,
+        zorder=4,
+    )
+    ax.text(
+        px0 + pw / 2,
+        py0 + ph - 0.044,
+        "✕  1 SOIL PROBE",
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=px(28),
+        fontweight="bold",
+        color="#FFFFFF",
+        zorder=5,
+    )
+    ax.text(
+        px0 + pw / 2,
+        py0 + ph - 0.125,
+        sensor_id,
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=px(30),
+        fontweight="bold",
+        color=C_DARK,
+        zorder=5,
+    )
+    ax.text(
+        px0 + pw / 2,
+        py0 + ph - 0.205,
+        f"{latest_kpa:.0f} kPa",
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=px(54),
+        fontweight="bold",
+        color=C_RED,
+        zorder=5,
+    )
+    ax.text(
+        px0 + pw / 2,
+        py0 + 0.100,
+        "Pinned at dry ceiling",
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=px(28),
+        fontweight="bold",
+        color=C_BODY,
+        zorder=5,
+    )
+    ax.text(
+        px0 + pw / 2,
+        py0 + 0.042,
+        f"{flagged_cnt}/{len(raw_pts)} pts flagged",
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=px(28),
+        color=C_RED,
+        zorder=5,
+    )
+
+    # Right: Grid of shared fields (dynamically sized to shared_fields)
+    cols = 6
+    rows = (shared_fields + cols - 1) // cols
+    gx0, gy0, gw, gh = 0.415, 0.422, 0.525, 0.328
+    gap_x, gap_y = 0.010, 0.014
+    tile_w = (gw - (cols - 1) * gap_x) / cols
+    tile_h = (gh - (rows - 1) * gap_y) / rows
+
+    ax.text(
+        gx0,
+        0.798,
+        f"{shared_fields} fields served by {sensor_id} (1 hero + {shared_fields - 1} shared)",
+        transform=ax.transAxes,
+        ha="left",
+        va="top",
+        fontsize=px(28),
+        fontweight="bold",
+        color=C_DARK,
+        zorder=4,
+    )
+
+    row_centers_y: list[float] = []
+    for r in range(rows):
+        ty = gy0 + (rows - 1 - r) * (tile_h + gap_y)
+        row_centers_y.append(ty + tile_h / 2)
+        for c in range(cols):
+            idx = r * cols + c
+            if idx >= shared_fields:
+                break
+            tx = gx0 + c * (tile_w + gap_x)
+            is_hero = idx == 0
+            draw_rounded_box(
+                ax,
+                tx,
+                ty,
+                tile_w,
+                tile_h,
+                facecolor=C_RED if is_hero else C_RED_BG,
+                edgecolor=C_RED,
+                linewidth=2.6 if is_hero else 1.8,
+                radius=0.008,
+                zorder=4,
+            )
+            label = hero_id if is_hero else f"#{idx + 1}"
+            ax.text(
+                tx + tile_w / 2,
+                ty + tile_h / 2,
+                label,
+                transform=ax.transAxes,
+                ha="center",
+                va="center",
+                fontsize=px(30 if is_hero else 28),
+                fontweight="bold",
+                color="#FFFFFF" if is_hero else C_RED,
+                zorder=5,
+            )
+
+    # Fan-out connector lines from probe box to each row of shared fields
+    src_x = px0 + pw
+    src_y = row_centers_y[len(row_centers_y) // 2]
+    pill_cx = src_x + (gx0 - src_x) * 0.33
+    trunk_x = src_x + (gx0 - src_x) * 0.72
+    ax.plot([src_x, trunk_x], [src_y, src_y], color=C_RED, linewidth=3.4, transform=ax.transAxes, zorder=4)
+    ax.plot(
+        [trunk_x, trunk_x],
+        [min(row_centers_y), max(row_centers_y)],
+        color=C_RED,
+        linewidth=3.4,
+        transform=ax.transAxes,
+        zorder=4,
+    )
+    for ry in row_centers_y:
+        ax.annotate(
+            "",
+            xy=(gx0 - 0.004, ry),
+            xytext=(trunk_x, ry),
+            xycoords=ax.transAxes,
+            textcoords=ax.transAxes,
+            arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=3.0, mutation_scale=22),
+            zorder=5,
+        )
+
+    # Multiplier badge cleanly placed on the left feed segment before the trunk
+    draw_rounded_box(
+        ax,
+        pill_cx - 0.032,
+        src_y - 0.034,
+        0.064,
+        0.068,
+        facecolor=C_DARK,
+        edgecolor=C_DARK,
+        linewidth=1.5,
+        radius=0.010,
+        zorder=6,
+    )
+    ax.text(
+        pill_cx,
+        src_y,
+        f"×{shared_fields}",
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=px(30),
+        fontweight="bold",
+        color="#FFFFFF",
+        zorder=7,
+    )
+
+    # Bottom 4 history KPI cards (every value from bundle_state.json facts)
+    history_cards = [
+        {
+            "big": pinned_since_human,
+            "label": "Pinned since",
+            "sub": f"DS2 ({pinned_since_iso})",
+            "fg": C_RED,
+            "bg": C_RED_BG,
+        },
+        {
+            "big": f"{pinned_share:.1f}%",
+            "label": "At dry ceiling",
+            "sub": "Share of hourly readings",
+            "fg": C_RED,
+            "bg": C_RED_BG,
+        },
+        {
+            "big": f"{irrigations_ignored}",
+            "label": "Irrigations ignored",
+            "sub": "No probe response",
+            "fg": C_AMBER,
+            "bg": C_AMBER_BG,
+        },
+        {
+            "big": f"{irrigation_ignored_mm:.1f} mm",
+            "label": "Water logged",
+            "sub": f"Incl. {irr_mm:.1f} mm ({irr_dt.day} {irr_dt.strftime('%b')})",
+            "fg": C_TEAL,
+            "bg": C_TEAL_BG,
+        },
+    ]
+
+    hcard_gap = 0.018
+    hcard_w = (0.916 - 3 * hcard_gap) / 4.0
+    hcard_h = 0.250
+    hcard_y = 0.112
+    for i, hc in enumerate(history_cards):
+        cx = 0.042 + i * (hcard_w + hcard_gap)
+        draw_rounded_box(
+            ax,
+            cx,
+            hcard_y,
+            hcard_w,
+            hcard_h,
+            facecolor=C_CARD,
+            edgecolor=hc["fg"],
+            linewidth=2.4,
+            radius=0.012,
+            zorder=3,
+        )
+        draw_rounded_box(
+            ax,
+            cx + 0.010,
+            hcard_y + hcard_h - 0.105,
+            hcard_w - 0.020,
+            0.090,
+            facecolor=hc["bg"],
+            edgecolor="none",
+            linewidth=0.0,
+            radius=0.008,
+            zorder=4,
+        )
+        ax.text(
+            cx + hcard_w / 2,
+            hcard_y + hcard_h - 0.060,
+            hc["big"],
+            transform=ax.transAxes,
+            ha="center",
+            va="center",
+            fontsize=px(44),
+            fontweight="bold",
+            color=hc["fg"],
+            zorder=5,
+        )
+        ax.text(
+            cx + hcard_w / 2,
+            hcard_y + 0.098,
+            hc["label"],
+            transform=ax.transAxes,
+            ha="center",
+            va="center",
+            fontsize=px(28),
+            fontweight="bold",
+            color=C_DARK,
+            zorder=5,
+        )
+        ax.text(
+            cx + hcard_w / 2,
+            hcard_y + 0.042,
+            hc["sub"],
+            transform=ax.transAxes,
+            ha="center",
+            va="center",
+            fontsize=px(28),
+            color=C_BODY,
+            zorder=5,
+        )
+
+    # Bottom takeaway strip
+    draw_rounded_box(
+        ax,
+        0.042,
+        0.028,
+        0.916,
+        0.060,
+        facecolor=C_BLUE_BG,
+        edgecolor=C_BLUE,
+        linewidth=2.2,
+        radius=0.010,
+        zorder=3,
+    )
+    ax.text(
+        0.50,
+        0.058,
+        f"One QC check on {sensor_id} stops false irrigation alerts across all {shared_fields} fields.",
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=px(28),
+        fontweight="bold",
+        color=C_DARK,
+        zorder=4,
+    )
+
+    out_path = OUT_DIR / "blast_radius.png"
+    fig.savefig(out_path, dpi=DPI)
+    plt.close(fig)
+    return out_path
+
+
 def make_closing_card(bundle: dict, repo_url: str = "repo link in submission") -> Path:
     """Slide 4: Closing card with value proposition, 3 verified stats, repo, demo clock."""
     demo_clock_str = format_demo_clock(bundle["manifest"]["demo_clock_utc"])
@@ -1078,8 +1503,8 @@ def make_closing_card(bundle: dict, repo_url: str = "repo link in submission") -
             "bg": C_BLUE_BG,
         },
         {
-            "big": "4 fields",
-            "label": "4 real fields,\n3 verdicts",
+            "big": f"{len(bundle['parcels'])} fields",
+            "label": f"{len(bundle['parcels'])} real fields,\n3 verdicts",
             "sub": "CHECK SENSOR · WATER\nNO WATER",
             "fg": C_GREEN,
             "bg": C_GREEN_BG,
@@ -1190,25 +1615,25 @@ def make_closing_card(bundle: dict, repo_url: str = "repo link in submission") -
         zorder=3,
     )
     ax.text(
-        0.082,
+        0.072,
         0.111,
         repo_url,
         transform=ax.transAxes,
         ha="left",
         va="center",
-        fontsize=px(36),
+        fontsize=px(28),
         fontweight="bold",
         color="#FFFFFF",
         zorder=4,
     )
     ax.text(
-        0.918,
+        0.928,
         0.111,
         f"Demo Clock: {demo_clock_str}",
         transform=ax.transAxes,
         ha="right",
         va="center",
-        fontsize=px(32),
+        fontsize=px(28),
         fontweight="bold",
         color="#BAE6FD",
         zorder=4,
@@ -1277,10 +1702,11 @@ def main(argv: list[str] | None = None) -> None:
     hero_png = make_hero_raw_vs_cleaned(bundle)
     farm_png = make_farm_cards(bundle)
     findings_png = make_data_findings()
+    blast_png = make_blast_radius(bundle)
     closing_png = make_closing_card(bundle, repo_url=args.repo_url)
     hero_mp4 = make_hero_mp4(hero_png)
 
-    for p in (hero_png, farm_png, findings_png, closing_png, hero_mp4):
+    for p in (hero_png, farm_png, findings_png, blast_png, closing_png, hero_mp4):
         size_kb = p.stat().st_size / 1024.0
         print(f"wrote {p.relative_to(REPO_ROOT)} ({size_kb:.1f} KiB)")
 
