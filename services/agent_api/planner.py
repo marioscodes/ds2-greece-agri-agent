@@ -17,6 +17,10 @@ TOOL_NAMES = get_args(ToolName)
 MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
 
+class OffTopic(Exception):
+    """The model judged the question unrelated to the farm."""
+
+
 ROUTE_TIMEOUT = 1.6
 TOTAL_BUDGET = 3.0
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
@@ -58,12 +62,14 @@ async def gemini_tool(question: str, api_key: str, model: str):
     schema = {"type": "object", "properties": {
         "tool": {"type": "string", "enum": list(TOOL_NAMES)},
         "parcel": {"type": "string", "enum": [pid for pid, _ in menu] + ["none"]},
-    }, "required": ["tool"]}
+        "on_topic": {"type": "boolean"},
+    }, "required": ["tool", "on_topic"]}
     prompt = (
         "Classify the English or Greek question from a farmer. "
         "Use get_farm_status for farm-wide status, which field needs attention first, or comparisons; "
         "get_parcel_diagnostics for one field's advice, watering need, soil or sensor; "
         "simulate_irrigation_plan for a proposed watering dose in mm. "
+        "Set on_topic=false if the question is not about this farm's fields, watering, soil, weather or sensors. "
         "Also return the field the question is about (by crop or code), or none. Fields: "
         + "; ".join(label for _, label in menu)
     )
@@ -71,6 +77,8 @@ async def gemini_tool(question: str, api_key: str, model: str):
     selected = choice["tool"]
     if selected not in TOOL_NAMES:
         raise ValueError("Planner returned an unapproved tool")
+    if choice.get("on_topic") is False:
+        raise OffTopic("off topic")
     parcel = choice.get("parcel")
     return selected, (parcel if parcel and parcel != "none" and parcel in {pid for pid, _ in menu} else None)
 
@@ -84,7 +92,8 @@ async def gemini_phrase(question: str, answer_text: str, locale: str, api_key: s
     language = "Greek" if locale == "el" else "English"
     system = (
         f"You are a friendly field agronomist talking to a farmer in {language}. Rewrite the CHECKED ANSWER so it "
-        "directly answers the QUESTION in plain, warm words, at most 3 short sentences. Use only information in the "
+        "directly answers the QUESTION in plain, warm words, at most 3 short sentences. Start with the action from "
+        "the first sentence of the CHECKED ANSWER, copied word for word. Use only information in the "
         "CHECKED ANSWER. Copy every number exactly; never add, round or compute numbers. Avoid jargon: say 'soil "
         "dryness' not 'tension', 'probe' or 'sensor' not gateway ids, 'field' not 'parcel'. Keep field codes like "
         "O11.1. Return JSON {\"answer\": text}."
@@ -124,6 +133,8 @@ async def answer(request: AskRequest) -> AskResponse:
                 reason = "rate_limit" if exc.response.status_code == 429 else "provider_error"
             except httpx.HTTPError:
                 reason = "provider_error"
+            except OffTopic:  # off-topic: let the deterministic guard refuse
+                reason = None
             except (ValueError, KeyError, TypeError, IndexError):
                 reason = "invalid_args"
     result = answer_question(

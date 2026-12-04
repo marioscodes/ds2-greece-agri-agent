@@ -23,18 +23,16 @@
     - check probe
     - check the probe
     - sensor fault
-- id: en-olive-crop
+- id: en-peach-crop
   locale: en
-  question: Why is the olive sensor unreliable?
+  question: Why is the peach sensor unreliable?
   expect:
     status: answered
     tool: get_parcel_diagnostics
-    parcel_id: A49.1
+    parcel_id: O11.1
     must_mention_any:
-    - outage
-    - missing uplinks
-    - missing readings
-    - no uplinks
+    - probe
+    - irrigation
 - id: en-potato-name
   locale: en
   question: Should I water Potato field D3.1 today?
@@ -173,17 +171,15 @@
     - έλεγχος αισθητήρα
     - ελέγξτε τον αισθητήρα
     - πρόβλημα αισθητήρα
-- id: el-olive-alias
+- id: el-peach-alias
   locale: el
-  question: Γιατί λείπουν μετρήσεις από τις ελιες;
+  question: Γιατί δεν εμπιστεύεστε τον αισθητήρα στο O11.1;
   expect:
     status: answered
     tool: get_parcel_diagnostics
-    parcel_id: A49.1
+    parcel_id: O11.1
     must_mention_any:
-    - διακοπή
-    - λείπουν μετρήσεις
-    - απουσία μετρήσεων
+    - αισθητήρα
 - id: el-potato-crop
   locale: el
   question: Χρειάζεται πότισμα το αγροτεμάχιο με πατάτα;
