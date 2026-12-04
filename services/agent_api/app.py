@@ -113,6 +113,18 @@ def create_app() -> FastAPI:
             raise HTTPException(400, "Question cannot be blank")
         return await answer(request)
 
+    @api.post("/api/plain")
+    async def plain(body: dict) -> dict:
+        from services.agent_api.planner import plain_texts
+
+        texts = body.get("texts")
+        locale = body.get("locale")
+        if (not isinstance(texts, list) or len(texts) > 60 or locale not in ("en", "el")
+                or not all(isinstance(t, str) and 0 < len(t) <= 400 for t in texts)):
+            raise HTTPException(400, "texts: up to 60 strings of 1-400 chars; locale: en|el")
+        rewritten, mode = await plain_texts(texts, locale)
+        return {"texts": rewritten, "mode": mode}
+
     @api.post("/api/ds2/verify-live")
     def verify() -> VerifyLiveResponse:
         from services.ds2_ingest.verify_live import verify_live

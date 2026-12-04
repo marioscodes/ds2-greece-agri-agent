@@ -3,6 +3,7 @@ import { api } from "../api";
 import { badgeHelp, localDate, plainTest, plainText, verdictCopy } from "../presentation";
 import type { Locale, ParcelSummary, StatusResponse, Verdict } from "../types/contracts";
 import "../styles/farm-overview.css";
+import { Plain } from "../plain";
 
 const words = {
   en: {
@@ -89,12 +90,12 @@ export function FarmOverview({ status, parcelId, locale, onParcel }: { status: S
           <ul className="fo-list">
             {status.provenance.map(p => (
               <li key={p.source_dataset_id}>
-                <b>{p.title}</b>
+                <b><Plain text={p.title} locale={locale} /></b>
                 <div><span className="fo-badge" title={p.badge === "DS2-LIVE" ? t.earlierHelp : badgeHelp[p.badge]?.[locale]}>{p.badge === "DS2-LIVE" ? t.earlier : p.badge}</span>{p.origin !== "real" && <span className="fo-tag" title={badgeHelp[p.origin]?.[locale]}>{t[p.origin]}</span>}
                   <span className="fo-muted"> {p.window_start_utc && p.window_end_utc ? localDate(p.window_start_utc, locale).split(",")[0] + " – " + localDate(p.window_end_utc, locale).split(",")[0] : t.unknown}</span></div>
               </li>))}
             {status.citations.slice(0, 2).map(c => (
-              <li key={c.short}><span className="fo-badge fo-ref" title={badgeHelp["METHOD-REF"][locale]}>METHOD-REF</span> {c.short}<div className="fo-muted">{c.used_for_en}</div></li>))}
+              <li key={c.short}><span className="fo-badge fo-ref" title={badgeHelp["METHOD-REF"][locale]}>METHOD-REF</span> {c.short}<div className="fo-muted"><Plain text={c.used_for_en} locale={locale} /></div></li>))}
           </ul>
         </div>
       </div>

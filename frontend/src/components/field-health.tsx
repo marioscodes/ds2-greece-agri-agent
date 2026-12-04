@@ -2,6 +2,7 @@ import { useState } from "react";
 import { badgeHelp, factValue, localDate, verdictCopy } from "../presentation";
 import type { FactKind, GroundedFact, Locale, Parcel, SensorScorecard, TrustGrade } from "../types/contracts";
 import "../styles/field-health.css";
+import { Plain } from "../plain";
 
 const T = {
   en: {
@@ -62,7 +63,7 @@ function Row({ fact, locale }: { fact: GroundedFact; locale: Locale }) {
   const tag = fact.origin === "assumed" ? t.assumed : fact.origin === "synthetic" ? t.synthetic : null;
   return (
     <li className="fh-row" title={fact.fact_id}>
-      <span className="fh-label">{plainLabel(locale === "el" ? fact.label_el : fact.label_en, locale)}</span>
+      <span className="fh-label"><Plain text={plainLabel(locale === "el" ? fact.label_el : fact.label_en, locale)} locale={locale} /></span>
       <span className="fh-val">
         {fact.value === null ? t.noReading : factValue(fact, locale)}
         {tag && <span className="fh-tag" title={badgeHelp[fact.origin]?.[locale]}>{tag}</span>}

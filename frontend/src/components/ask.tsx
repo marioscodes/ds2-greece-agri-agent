@@ -150,10 +150,10 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
     [copy.verdict[parcel.card.verdict], copy.diagnosis, locale],
     [copy.dose, copy.simulation, locale],
     [copy.farm, copy.farm, locale],
-    ...(desktop && locale === "en" ? [["ΕΛ · " + words.el.dose, words.el.simulation, "el"]] : []),
   ];
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AskResponse>();
+  const [history, setHistory] = useState<{ question: string; answer: AskResponse }[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<"short" | "timeout" | "unavailable">();
   const request = useRef<AbortController | null>(null);
@@ -168,10 +168,12 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
     const text = submission.question.trim();
     if (!text) return;
     request.current?.abort();
+    const done = lastSubmission.current;
+    if (answer && done) setHistory(items => [...items, { question: done.question, answer }]);
     const controller = new AbortController();
     request.current = controller;
     lastSubmission.current = { ...submission, question: text };
-    setQuestion(text);
+    setQuestion("");
     setPending(true);
     setAnswer(undefined);
     setError(undefined);
@@ -179,7 +181,7 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
       const clarification = submission.clarification;
       let requestText = text;
       if (clarification) {
-        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(3000)]);
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]);
         const candidates = await Promise.all(clarification.candidateIds.map(id =>
           id === parcel.parcel_id ? parcel : api.parcel(id, signal),
         ));
@@ -191,7 +193,7 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
       }
       const result = await api.ask(
         { question: requestText, locale: clarification?.locale ?? null, parcel_id: clarification?.parcelId ?? parcel.parcel_id },
-        AbortSignal.any([controller.signal, AbortSignal.timeout(3000)]),
+        AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
       );
       if (!controller.signal.aborted) setAnswer(result);
     } catch (problem) {
@@ -207,7 +209,7 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const previous = lastSubmission.current;
-    void ask(previous?.question === question.trim() ? previous : { question });
+    void ask(previous?.question === question.trim() && !answer ? previous : { question });
   }
 
   function chooseParcel(option: string, response: AskResponse) {
@@ -235,13 +237,16 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
   </form>;
   return <div className="ask-dialog-body">
     <div className="ask-scroll">
-    {empty && <div className="ask-composer">
+    {empty && history.length === 0 && <div className="ask-composer">
       <p className="panel-copy">{copy.description}</p>
-      <div className="starter-chips">
-        {starters.map(([label, prompt, lang]) =>
-          <Button key={label} lang={lang} variant="quiet" disabled={pending} onClick={() => { void ask({ question: prompt }); }}>{label}</Button>)}
-      </div>
     </div>}
+    {history.map((turn, index) => <div key={index} className="ask-turn">
+      <p className="ask-bubble ask-bubble-user">{turn.question}</p>
+      <div className="ask-bubble ask-bubble-ai">
+        <p className="answer-text" lang={turn.answer.locale}>{turn.answer.answer_text}</p>
+        <p className="ask-how"><Sparkles size={12} aria-hidden="true" /> {turn.answer.planner_mode.startsWith("llm") ? copy.aiAnswer : copy.quickAnswer}</p>
+      </div>
+    </div>)}
     {!empty && lastSubmission.current && <p className="ask-bubble ask-bubble-user">{lastSubmission.current.question}</p>}
     <div ref={feedback} className="ask-feedback" aria-live="polite">
       {pending && <p className="stage-note">{copy.checking}</p>}
@@ -276,6 +281,10 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
         </details>
       </div>}
     </div>
+    </div>
+    <div className="ask-suggest" role="group" aria-label={copy.description}>
+      {starters.map(([label, prompt, lang]) =>
+        <Button key={label} lang={lang} variant="quiet" disabled={pending} onClick={() => { void ask({ question: prompt }); }}>{label}</Button>)}
     </div>
     {form}
   </div>;

@@ -5,6 +5,7 @@ import { badgeHelp, localDate, plainTest } from "../presentation";
 import type { Locale, StatusResponse, VerifyLiveResponse } from "../types/contracts";
 import "../styles/xray.css";
 import { Badge, Button, Card } from "./ui";
+import { Plain } from "../plain";
 
 const catalog = "https://github.com/ds2-eu/HackathonDS2/blob/main/localcatalog/README.md";
 const methodLinks = [
@@ -88,7 +89,7 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
         const w = observationWindow(item.window_start_utc, item.window_end_utc, locale);
         return <li key={item.source_dataset_id}>
           <div className="panel-heading">
-            <strong lang="en">{item.title}</strong>
+            <strong><Plain text={item.title} locale={locale} /></strong>
             <Badge variant="slate" title={badgeHelp[item.origin === "synthetic" ? "synthetic" : item.badge]?.[locale]}>
               {item.origin === "synthetic" ? copy.synthetic : item.badge === "DS2-LIVE" ? copy.previous : item.badge}
             </Badge>
@@ -103,7 +104,7 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
       <div aria-live="polite">
         {unavailable && <div className="xr-result fail"><p>{copy.unavailable}</p></div>}
         {result && result.call_status === "ok" && <div className="xr-result">
-          <div className="xr-ok"><h4><span lang="en">{result.message_en}</span></h4><Badge title={badgeHelp["DS2-LIVE"][locale]}>DS2-LIVE</Badge></div>
+          <div className="xr-ok"><h4><span><Plain text={result.message_en} locale={locale} /></span></h4><Badge title={badgeHelp["DS2-LIVE"][locale]}>DS2-LIVE</Badge></div>
           <p>{result.coverage === "comparable" ? copy.comparable : copy.noOverlap}</p>
           {window && <p>{copy.window} · {window}</p>}
           <p>{copy.checked} · <time dateTime={result.checked_at_utc}>{localDate(result.checked_at_utc, locale)}</time></p>

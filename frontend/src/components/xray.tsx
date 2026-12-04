@@ -7,6 +7,7 @@ import { FarmOverview } from "./farm-overview";
 import { FieldHealth } from "./field-health";
 import { ProofPanel } from "./proof";
 import { Badge, Button, Card } from "./ui";
+import { Plain } from "../plain";
 
 const EvidenceChart = lazy(() => import("./evidence-chart"));
 const words = {
@@ -80,7 +81,7 @@ function SourceFacts({ parcel, locale }: { parcel: Parcel; locale: Locale }) {
   const reasons = evidence.slice(0, 3);
   const rest = evidence.slice(3);
   const reasonList = (list: GroundedFact[]) => <ul className="reason-list">{list.map(fact => <li key={fact.fact_id} title={fact.fact_id}>
-    <span>{locale === "el" ? fact.label_el : fact.label_en}</span><strong>{factValue(fact, locale)}</strong></li>)}</ul>;
+    <span><Plain text={locale === "el" ? fact.label_el : fact.label_en} locale={locale} /></span><strong>{factValue(fact, locale)}</strong></li>)}</ul>;
   return <>
     {reasons.length > 0 && <section className="xr-reasons" aria-label={copy.whyTitle}>
       <h3 className="xr-label">{parcel.card.verdict === "CHECK_SENSOR" ? copy.flagged : copy.whyTitle}</h3>
@@ -184,7 +185,7 @@ function Evidence({ parcel, lens, status, locale, onLens, onParcel }: {
       </Suspense> : <p className="stage-note">{copy.noChart}</p>}
       {callout && <p className="chart-callout" title={uncertainOutage ? gap?.fact_id : parcel.card.fact_ids.join(", ")}><TriangleAlert size={19} aria-hidden="true" />
         <span>{series?.callout_ts_utc && <>{localDate(series.callout_ts_utc, locale)} · </>}
-          <span lang={!uncertainOutage && !translatedCallout ? "en" : locale}>{plainText(callout, locale === "el" && !translatedCallout ? "en" : locale)}</span></span>
+          <span lang={!uncertainOutage && !translatedCallout ? "en" : locale}><Plain text={plainText(callout, locale === "el" && !translatedCallout ? "en" : locale)} locale={locale} /></span></span>
       </p>}
     </Card>
     <FieldHealth key={parcel.parcel_id} parcel={parcel} locale={locale} />

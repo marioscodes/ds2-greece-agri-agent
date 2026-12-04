@@ -95,8 +95,9 @@ async def gemini_phrase(question: str, answer_text: str, locale: str, api_key: s
     language = "Greek" if locale == "el" else "English"
     system = (
         f"You are a friendly field agronomist talking to a farmer in {language}. Rewrite the CHECKED ANSWER so it "
-        "directly answers the QUESTION in plain, warm words, at most 3 short sentences. Start with the action from "
-        "the first sentence of the CHECKED ANSWER, copied word for word. Use only information in the "
+        "directly answers the QUESTION in plain, warm words, at most 3 short sentences. If the CHECKED ANSWER covers "
+        "one field, start with its first sentence copied word for word. If it lists several fields, keep EVERY field "
+        "code with its action, most urgent first, as a short list in one or two sentences. Use only information in the "
         "CHECKED ANSWER. Copy every number exactly; never add, round or compute numbers. Avoid jargon: say 'soil "
         "dryness' not 'tension', 'probe' or 'sensor' not gateway ids, 'field' not 'parcel'. Keep field codes like "
         "O11.1. Return JSON {\"answer\": text}."
@@ -161,3 +162,53 @@ async def answer(request: AskRequest) -> AskResponse:
         "fallback_reason": None if used_model else reason,
         "elapsed_ms": (perf_counter() - started) * 1000,
     })
+
+
+MEASURE = re.compile(r"\d+(?:[.,]\d+)?\s*(?:mm|%|kPa|°C|h\b|m³|ha\b|€|EUR|days|ημέρες|/\d+)")
+_PLAIN_CACHE: dict[tuple[str, str], str] = {}
+PLAIN_TIMEOUT = 4.0
+
+
+async def plain_texts(texts: list[str], locale: str) -> tuple[list[str], str]:
+    """Rewrite technical UI strings into farmer language with Gemini.
+
+    Falls back to the original wording per item (number guard) or for the whole batch (no key, error, timeout).
+    """
+    key = os.getenv("LLM_API_KEY", "").strip()
+    todo = [t for t in dict.fromkeys(texts) if (locale, t) not in _PLAIN_CACHE]
+    mode = "llm"
+    if todo and key and os.getenv("LLM_PROVIDER", "gemini").strip().lower() == "gemini":
+        language = "Greek" if locale == "el" else "English"
+        system = (
+            f"Rewrite each item for a farmer in plain {language}, short, no jargon (no 'kPa reserve', 'uplink', "
+            "'gateway', 'node', 'QC', 'Hampel', 'synthetic seed', 'held-out', 'parcel', snake_case words). Keep "
+            "field codes like O11.1, sensor numbers like #24, units next to numbers, and badge words DS2-LIVE, "
+            "DS2-PATTERN, METHOD-REF unchanged. Copy every number exactly; never add or change numbers. Return JSON "
+            '{"items": [...]} with exactly one rewritten string per input, same order. Always simplify, even if '
+            "the item is already in the target language. Examples: 'Probe #24 ignored 94 mm irrigation → excluded' -> "
+            "'Sensor #24 did not react to 94 mm of watering, so we ignore it'; 'Latest valid air_temp "
+            "(gateway_24/node_1)' -> 'Air temperature, latest good reading'; '3/3 seeded faults caught, 0 false events "
+            "(synthetic seed 42, not held-out)' -> 'In a practice test we found 3 of 3 planted faults with 0 false "
+            "alarms'; 'Watermark refill thresholds' -> 'When the soil is dry enough to water'."
+        )
+        schema = {"type": "object", "properties": {"items": {"type": "array", "items": {"type": "string"}}},
+                  "required": ["items"]}
+        model = os.getenv("LLM_MODEL_MAIN") or "gemini-2.5-flash"
+        try:
+            async with asyncio.timeout(PLAIN_TIMEOUT):
+                out = await _generate(key, model, system, json.dumps(todo, ensure_ascii=False), schema, PLAIN_TIMEOUT)
+            items = out["items"]
+            if len(items) == len(todo):
+                for original, rewritten in zip(todo, items):
+                    rewritten = str(rewritten).strip()
+                    ok = (rewritten and len(rewritten) <= 2 * len(original) + 80
+                          and _numbers(rewritten) <= _numbers(original)
+                          and _numbers(" ".join(MEASURE.findall(original))) <= _numbers(rewritten))
+                    _PLAIN_CACHE[(locale, original)] = rewritten if ok else original
+            else:
+                mode = "fallback"
+        except Exception:  # keep the deterministic wording
+            mode = "fallback"
+    elif todo:
+        mode = "fallback"
+    return [_PLAIN_CACHE.get((locale, t), t) for t in texts], mode
