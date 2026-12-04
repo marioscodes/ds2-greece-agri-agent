@@ -129,3 +129,12 @@ def write_raw_obs(rows: list[dict], out_parquet: Path = Path("data/raw/obs_real.
                 [tuple(row[field] for field in Observation.model_fields) for row in rows],
             )
         conn.execute("COPY obs TO ? (FORMAT PARQUET)", [str(out_parquet)])
+
+
+if __name__ == "__main__":  # uv run python -m services.ds2_ingest.mapper <raw> <source_key> <out.parquet> [schema_map]
+    import sys
+
+    raw, key, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+    mapped = map_raw(raw, key, Path(sys.argv[4]) if len(sys.argv) > 4 else None)
+    write_raw_obs(mapped, out)
+    print(f"mapped {len(mapped)} rows -> {out}")

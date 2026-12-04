@@ -51,7 +51,7 @@ def load_provenance(path: Path | None, rows: list[dict]) -> list[Provenance] | N
 
 def main(argv: list[str] | None = None) -> Path:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", type=Path, help="mapped obs parquet (Observation columns); default: synthetic")
+    ap.add_argument("--input", type=Path, nargs="+", help="mapped obs parquet (Observation columns); default: synthetic")
     ap.add_argument("--provenance", type=Path)
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "snapshots" / "latest")
     ap.add_argument("--seed", type=int, default=42)
@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> Path:
     ap.add_argument("--days", type=float, help="keep only the last N days before the demo clock")
     a = ap.parse_args(argv)
 
-    raw = store.load_parquet(a.input) if a.input else synth.generate(a.seed)
+    raw = [r for f in a.input for r in store.load_parquet(f)] if a.input else synth.generate(a.seed)
     rows = store.dedupe(raw)
     if a.days:
         end = max(r["ts_utc"] for r in rows)

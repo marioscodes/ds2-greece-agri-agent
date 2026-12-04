@@ -391,8 +391,9 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
 
 def demo_clock(rows: list[dict]) -> datetime:
     """Max accepted observed ts_utc (received, in range). Never NOW()."""
+    has_up = any(r["uplink_id"] for r in rows)
     ok = [r["ts_utc"] for r in rows if r["value"] is not None and not r["is_imputed"]
-          and "OUT_OF_RANGE" not in r["qc_flags"] and r["uplink_id"] is not None]
+          and "OUT_OF_RANGE" not in r["qc_flags"] and (r["uplink_id"] is not None or not has_up)]
     return max(ok or [r["ts_utc"] for r in rows])
 
 
