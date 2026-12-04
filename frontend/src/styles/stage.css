@@ -11,9 +11,14 @@
 .stage-topbar-actions .locale-switch button { min-height: 40px; }
 .phone-frame { border-color: var(--s-brand); }
 @media (max-width: 959px) { .stage-topbar, .stage-topbar-actions { flex-wrap: wrap; } }
-@media (min-width: 960px) and (min-height: 700px) {
-  .stage-grid-open { height: calc(100dvh - 76px); margin-block: 12px; }
-  .stage-grid-open .phone-frame > * { zoom: .93; }
+/* Phone frame keeps true phone proportions (390x844) and scales to the available height */
+@media (min-width: 960px) {
+  .stage-shell .stage-grid.stage-grid-open { height: calc(100dvh - 76px); margin-block: 12px;
+    grid-template-columns: calc(390px * var(--phone-scale, 1) + 14px) minmax(0, 1fr); }
+  .stage-shell .stage-grid-open .phone-frame.phone-frame { width: calc(390px * var(--phone-scale, 1) + 14px); height: calc(844px * var(--phone-scale, 1) + 14px);
+    align-self: start; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .stage-grid-open .phone-frame::-webkit-scrollbar { display: none; }
+  .stage-grid-open .phone-frame > * { width: 390px; zoom: var(--phone-scale, 1); min-height: 844px; }
 }
 
 /* Ask entry: quiet header button; the floating launcher is hidden */

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { pageUrl } from "../api";
 import { advancedDetailsCopy, defaultEvidenceLens, productName, type Lens } from "../presentation";
@@ -31,6 +31,24 @@ export function Stage({ status, ...field }: StageProps) {
     setOpen(!open);
   }
 
+  const phoneRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const frame = phoneRef.current;
+    const grid = frame?.parentElement;
+    if (!frame || !grid) return;
+    const fit = () => {
+      if (!window.matchMedia("(min-width: 960px)").matches) { grid.style.removeProperty("--phone-scale"); return; }
+      const available = grid.clientHeight - 14;
+      const scale = Math.max(0.6, Math.min(1.15, available / 844));
+      grid.style.setProperty("--phone-scale", scale.toFixed(3));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(grid);
+    window.addEventListener("resize", fit);
+    return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
+  }, [open]);
+
   return (
     <div className="stage-shell">
       <header className="stage-topbar">
@@ -50,7 +68,7 @@ export function Stage({ status, ...field }: StageProps) {
       </header>
       <main className={"stage-grid" + (open ? " stage-grid-open" : "")}>
         <h1 className="sr-only">{productName}</h1>
-        <div className="phone-frame">
+        <div className="phone-frame" ref={phoneRef}>
           <FieldView {...field} lens={open ? lens ?? "cleaned" : "cleaned"} embedded
             onParcel={id => { setLens(undefined); field.onParcel(id); }} />
         </div>
