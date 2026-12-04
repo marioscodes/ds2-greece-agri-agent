@@ -56,7 +56,7 @@ def _parcel_menu() -> list[tuple[str, str]]:
     return [(p.parcel_id, f"{p.parcel_id}: {p.crop_en} / {p.crop_el}") for p in tools.load_bundle().parcels]
 
 
-async def gemini_tool(question: str, api_key: str, model: str):
+async def gemini_tool(question: str, api_key: str, model: str, open_parcel: str | None = None):
     """Pick one allowlisted tool and, if named, the field. Returns (tool, parcel_id | None)."""
     menu = _parcel_menu()
     schema = {"type": "object", "properties": {
@@ -72,6 +72,9 @@ async def gemini_tool(question: str, api_key: str, model: str):
         "Set on_topic=false if the question is not about this farm's fields, watering, soil, weather or sensors. "
         "Also return the field the question is about (by crop or code), or none. Fields: "
         + "; ".join(label for _, label in menu)
+        + (f". The farmer is currently looking at field {open_parcel}: if the question does not name another "
+           "field or ask about the whole farm, it is about this field (use get_parcel_diagnostics)."
+           if open_parcel else "")
     )
     choice = await _generate(api_key, model, prompt, question, schema, ROUTE_TIMEOUT)
     selected = choice["tool"]
@@ -121,7 +124,7 @@ async def answer(request: AskRequest) -> AskResponse:
         else:
             try:
                 async with asyncio.timeout(PLANNER_TIMEOUT):
-                    picked = await gemini_tool(request.question, key, model)
+                    picked = await gemini_tool(request.question, key, model, request.parcel_id)
                 tool_choice, parcel_choice = picked if isinstance(picked, tuple) else (picked, None)
                 # The local intent guard prevents a model choice from changing a recognised operation.
                 accepted = expected is None or tool_choice == expected
