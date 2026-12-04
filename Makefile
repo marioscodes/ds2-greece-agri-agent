@@ -1,4 +1,4 @@
-.PHONY: sync contracts contract-check test snapshot-real snapshot-synthetic audio
+.PHONY: sync contracts contract-check test snapshot-real snapshot-synthetic audio final-check
 
 sync:            ## install pinned deps
 	uv sync
@@ -37,3 +37,6 @@ audio:
 		--parcels O11.1,A49.1,D3.1,Z1.1 --hero O11.1 \
 		--history data/raw/history_O11.1.json \
 		--provenance data/raw/agronit_2025-07-01_2025-07-15_1h.provenance.json
+
+final-check:
+	./scripts/final_check.sh
