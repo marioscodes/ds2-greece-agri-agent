@@ -6,6 +6,7 @@ import type { StatusResponse } from "../types/contracts";
 import { Brand, DemoClock, FieldView, LocaleSwitch, type FieldProps } from "./field";
 import { Button } from "./ui";
 import { XRayPanel } from "./xray";
+import "../styles/stage.css";
 
 type StageProps = Omit<FieldProps, "lens" | "embedded"> & { status: StatusResponse };
 
