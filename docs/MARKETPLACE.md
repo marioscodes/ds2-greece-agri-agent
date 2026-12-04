@@ -1,43 +1,39 @@
-# DS2 Marketplace and IDT deployment
+# Publish AgriSense DS2 to the DS2 Marketplace
 
-The container image is `ghcr.io/marioscodes/agrisense-ds2`. The Helm chart is `agrisense-ds2`, in `charts/agrisense-ds2/`. Run the following from `main`.
+Team Greench's Marketplace agent is `greenchagrisense`. Its chart in `charts/hackathon/greenchagrisense/` uses the official hackathon template. `charts/agrisense-ds2/` is the generic standalone Helm chart.
 
-## Runtime configuration
+## Rebuild the upload artifacts
 
-- `DATA_SOURCE` and `SNAPSHOT_DIR` are configured under the chart's `env` section for snapshot mode.
-- `DS2_TOKEN_SOIL_WEATHER` is optional and enables the AgroNIT live comparison.
-- `LLM_PROVIDER`, `LLM_API_KEY`, and `LLM_MODEL_MAIN` are optional planner settings. Ask uses deterministic fallback without an LLM key.
-- Set `existingSecret` to the name of a Kubernetes Secret in the release namespace to inject optional settings.
-
-## Package and smoke-test
-
-1. Confirm the bundled AgroNIT snapshot is cleared for public redistribution.
-2. Build the image and package the chart at the release version.
-
-   ```bash
-   docker build --platform linux/amd64 -t ghcr.io/marioscodes/agrisense-ds2:0.1.0 .
-   helm lint charts/agrisense-ds2
-   helm package charts/agrisense-ds2 --destination dist/charts
-   ```
-
-3. Push the versioned image, make the GHCR package public, and verify a credential-free pull and startup.
-
-   ```bash
-   docker pull --platform linux/amd64 ghcr.io/marioscodes/agrisense-ds2:0.1.0
-   docker run --rm --platform linux/amd64 --read-only --tmpfs /tmp -p 8000:8000 ghcr.io/marioscodes/agrisense-ds2:0.1.0
-   ```
-
-4. Check `/healthz`, open `/mobile`, play the O11.1 audio brief, and send a Greek question through Ask.
-
-## Marketplace and IDT
-
-Upload `dist/charts/agrisense-ds2-0.1.0.tgz` to the DS2 Marketplace. For a snapshot deployment on the IDT cluster, install the same package and pin the image tag.
+Run from the repository root.
 
 ```bash
-helm upgrade --install agrisense-ds2 dist/charts/agrisense-ds2-0.1.0.tgz \
-  --namespace agrisense --create-namespace --set image.tag=0.1.0
-kubectl -n agrisense rollout status deployment/agrisense-ds2
-kubectl -n agrisense port-forward service/agrisense-ds2 8000:8000
+mkdir -p dist/marketplace
+docker build -t greench-agrisense:0.1.0 .
+docker save -o dist/marketplace/greench-agrisense_0.1.0.tar greench-agrisense:0.1.0
+(cd charts/hackathon/greenchagrisense && zip -qr ../../../dist/marketplace/greenchagrisense-chart-contents.zip .)
 ```
 
-Repeat the smoke checks through the forwarded port. For public access, configure the chart's Ingress with the host and routing settings supplied by IDT.
+The ZIP contains `Chart.yaml`, `values.yaml`, and `templates/` at its root.
+
+## Publish and request deployment
+
+1. Sign in with the organiser-provided credentials. Create an **on-premise** asset named `greenchagrisense` and upload the chart ZIP and Docker image TAR. [DS2 Module Marketplace](https://marketplacefrontend.central.ds2.icelab.cloud/)
+2. Open an issue titled **Marketplace Published Agent greenchagrisense** in `ds2-eu/HackathonDS2`. Include deployment parameters and attach a screenshot of the Marketplace asset pending approval. Use the local draft at `dist/marketplace/HACKATHON_ISSUE.md`. [HackathonDS2 issues](https://github.com/ds2-eu/HackathonDS2/issues)
+3. The mentors deploy the published agent to the sandbox. After deployment, check `/healthz`, the X-Ray view at `/`, and the field view at `/mobile`. [Expected sandbox URL](https://greenchagrisensecomponent1.hackathon.ds2.icelab.cloud)
+
+## Deployment parameters
+
+The container listens on port `8000`. Chart settings live under `greenchagrisensecomponent1.config` in `values.yaml`.
+
+| Variable | Value or purpose |
+| --- | --- |
+| `DATA_SOURCE` | `snapshot` |
+| `SNAPSHOT_DIR` | `/app/data/snapshots/latest` |
+| `DUCKDB_PATH` | `/tmp/agri.duckdb` |
+| `LLM_PROVIDER` | `gemini` (optional planner) |
+| `LLM_MODEL_MAIN` | `gemini-3.5-flash-lite` (optional planner) |
+| `LLM_API_KEY` | Optional Gemini key, shared by email |
+| `DS2_BASE_URL` | `https://ds2dataplane.idt.digiagro.ds2.agronit.gr/api/public` (live verification) |
+| `DS2_TOKEN_SOIL_WEATHER` | Optional AgroNIT soil and weather token, shared by email |
+
+The chart and image provide defaults for snapshot mode. With both secrets unset, the agent serves the bundled snapshot and answers questions deterministically.
