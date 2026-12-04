@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, type Ref } from "react";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { advancedDetailsCopy, factValue, localDate, verdictCopy, type Lens } from "../presentation";
 import type { GroundedFact, Locale, Parcel, StatusResponse } from "../types/contracts";
+import "../styles/xray.css";
 import { ProofPanel } from "./proof";
 import { Badge, Button, Card } from "./ui";
 
@@ -17,7 +18,7 @@ const words = {
     soil_tension: "Soil tension", soil_moisture: "Soil moisture", readings: "Sensor readings", probe: "Probe",
     drier: "higher means drier", lens: "Evidence view", raw: "Raw", cleaned: "Cleaned",
     loading: "Loading chart", noChart: "This parcel has no sensor chart in the snapshot.",
-    facts: "Source facts",
+    facts: "Source facts", details: "Details", whyTitle: "Why we think so",
     irrigation: "irrigation", latest: "latest reading",
     grade: "Grade", trust: "sensor trust",
     real: "real", assumed: "assumed", synthetic: "synthetic", observed: "observed",
@@ -34,7 +35,7 @@ const words = {
     probe: "Αισθητήρας", drier: "μεγαλύτερη τιμή σημαίνει πιο ξηρό έδαφος", lens: "Προβολή μετρήσεων",
     raw: "Αρχικές", cleaned: "Ελεγμένες", loading: "Φόρτωση γραφήματος",
     noChart: "Δεν υπάρχει γράφημα αισθητήρα για αυτό το αγροτεμάχιο στο στιγμιότυπο.",
-    facts: "Πηγές στοιχείων",
+    facts: "Πηγές στοιχείων", details: "Λεπτομέρειες", whyTitle: "Γιατί το πιστεύουμε",
     irrigation: "πότισμα",
     latest: "τελευταία μέτρηση", grade: "Βαθμός", trust: "αξιοπιστία αισθητήρα",
     real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "συνθετικό", observed: "μετρημένο",
@@ -74,43 +75,54 @@ function SourceFacts({ parcel, locale }: { parcel: Parcel; locale: Locale }) {
     return fact && fact.value !== null ? [fact] : [];
   });
   const shared = sensorPrefix && facts.get(sensorPrefix + "shared_fields");
-  return (
-    <Card className="xray-card">
-      <div>
-        <h3>{copy.facts}</h3>
-      </div>
-      {visible.length > 0 && <div className="fact-controls">
-        {visible.map(fact =>
-          <Button key={fact.fact_id} variant="quiet" title={fact.fact_id} aria-pressed={selected?.fact_id === fact.fact_id}
-            onClick={() => setSelected(selected?.fact_id === fact.fact_id ? undefined : fact)}>{factCaption(fact, locale)}</Button>)}
-      </div>}
-      {selected && <div className="fact-detail" id="fact-detail" aria-live="polite">
-        <div><strong>{locale === "el" ? selected.label_el : selected.label_en}</strong><p><code>{selected.fact_id}</code></p>
-          <p>{copy[selected.origin]} · {copy[selected.kind]}{selected.ts_utc ? " · " + localDate(selected.ts_utc, locale) : ""}</p></div>
-        <strong className="fact-value">{factValue(selected, locale)}</strong>
-      </div>}
-      {(evidence.length > 0 || shared) && <div className="probe-evidence">
-        {evidence.length > 0 && <>
-          <h4>{parcel.card.verdict === "CHECK_SENSOR" ? copy.flagged : copy.evidence}</h4>
-          <ul>{evidence.map(fact => <li key={fact.fact_id} title={fact.fact_id}>
-            <span>{locale === "el" ? fact.label_el : fact.label_en}</span><strong>{factValue(fact, locale)}</strong>
-          </li>)}</ul>
-        </>}
+  const reasons = evidence.slice(0, 3);
+  const rest = evidence.slice(3);
+  const reasonList = (list: GroundedFact[]) => <ul className="reason-list">{list.map(fact => <li key={fact.fact_id} title={fact.fact_id}>
+    <span>{locale === "el" ? fact.label_el : fact.label_en}</span><strong>{factValue(fact, locale)}</strong></li>)}</ul>;
+  return <>
+    {reasons.length > 0 && <section className="xr-reasons" aria-label={copy.whyTitle}>
+      <h3 className="xr-label">{parcel.card.verdict === "CHECK_SENSOR" ? copy.flagged : copy.whyTitle}</h3>
+      {reasonList(reasons)}
+    </section>}
+    <details className="xr-details">
+      <summary>{copy.details}</summary>
+      <div className="xr-details-body">
+        {visible.length > 0 && <div className="fact-controls">
+          {visible.map(fact =>
+            <Button key={fact.fact_id} variant="quiet" title={fact.fact_id} aria-pressed={selected?.fact_id === fact.fact_id}
+              onClick={() => setSelected(selected?.fact_id === fact.fact_id ? undefined : fact)}>{factCaption(fact, locale)}</Button>)}
+        </div>}
+        {selected && <div className="fact-detail" id="fact-detail" aria-live="polite">
+          <div><strong>{locale === "el" ? selected.label_el : selected.label_en}</strong><p><code>{selected.fact_id}</code></p>
+            <p>{copy[selected.origin]} · {copy[selected.kind]}{selected.ts_utc ? " · " + localDate(selected.ts_utc, locale) : ""}</p></div>
+          <strong className="fact-value">{factValue(selected, locale)}</strong>
+        </div>}
+        {rest.length > 0 && reasonList(rest)}
         {shared && shared.value !== null && <p className="shared-probe" title={shared.fact_id}>
           <strong>{factValue(shared, locale)}</strong> {copy.shared}
         </p>}
-      </div>}
-    </Card>
-  );
+        <Scorecards parcel={parcel} locale={locale} />
+      </div>
+    </details>
+  </>;
 }
+
+const flagNames: Record<string, Record<Locale, string>> = {
+  STUCK: { en: "Stuck", el: "Κολλημένος" },
+  SPIKE: { en: "Spike", el: "Απότομη αιχμή" },
+  OUT_OF_RANGE: { en: "Out of range", el: "Εκτός ορίων" },
+  AIR_GAP: { en: "Gap in data", el: "Κενό δεδομένων" },
+  OUTAGE: { en: "Outage", el: "Διακοπή" },
+};
+const flagName = (code: string, locale: Locale) => flagNames[code]?.[locale] ?? code.toLowerCase().replace(/_/g, " ");
 
 const variables = ["soil_tension", "soil_moisture", "air_temp", "soil_temp", "rh", "rain", "leaf_wet"] as const;
 
 function Scorecards({ parcel, locale }: { parcel: Parcel; locale: Locale }) {
   const copy = words[locale];
   if (!parcel.scorecards.length) return null;
-  return <Card className="xray-card">
-    <h3 id="scorecards-heading">{copy.scorecards}</h3>
+  return <div className="xr-scorecards">
+    <h4 className="xr-label" id="scorecards-heading">{copy.scorecards}</h4>
     <div className="scorecard-scroll" role="region" tabIndex={0} aria-labelledby="scorecards-heading">
       <table className="scorecard-table" aria-labelledby="scorecards-heading">
         <thead><tr>{[copy.variable, copy.grade, copy.score, copy.issue, copy.flags, copy.advice].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
@@ -121,16 +133,16 @@ function Scorecards({ parcel, locale }: { parcel: Parcel; locale: Locale }) {
               ["grade", "outage_hours", "stuck_hours", "air_gap_hours"].includes(fact.fact_id.split(".").at(-1) ?? ""))));
           const title = evidence.map(fact => fact.fact_id).join(", ");
           return <tr key={item.sensor_id + "/" + item.variable} title={title || undefined}>
-            <th scope="row">{variable ? copy[variable] : item.variable}<small>{item.sensor_id}</small></th>
+            <th scope="row">{variable ? copy[variable] : item.variable}</th>
             <td><span className={"grade-tile grade-" + item.grade}>{item.grade}</span></td><td>{item.score}</td>
-            <td>{item.top_issue ?? "—"}</td>
-            <td>{Object.entries(item.flag_counts).map(([flag, count]) => <div key={flag}>{flag} {count}</div>)}</td>
+            <td>{item.top_issue ? flagName(item.top_issue, locale) : "—"}</td>
+            <td>{Object.entries(item.flag_counts).map(([flag, count]) => <div key={flag} className="flag-count"><span>{flagName(flag, locale)}</span><b>{count}</b></div>)}</td>
             <td>{item.excluded_from_advice ? copy.excluded : "—"}</td>
           </tr>;
         })}</tbody>
       </table>
     </div>
-  </Card>;
+  </div>;
 }
 
 function Evidence({ parcel, lens, status, locale, onLens }: {
@@ -174,7 +186,6 @@ function Evidence({ parcel, lens, status, locale, onLens }: {
       </p>}
     </Card>
     <SourceFacts key={parcel.parcel_id} parcel={parcel} locale={locale} />
-    <Scorecards parcel={parcel} locale={locale} />
   </>;
 }
 

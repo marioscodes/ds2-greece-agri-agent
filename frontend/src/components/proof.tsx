@@ -3,6 +3,7 @@ import { Activity, ArrowUpRight, Check, Minus } from "lucide-react";
 import { api } from "../api";
 import { localDate } from "../presentation";
 import type { Locale, StatusResponse, VerifyLiveResponse } from "../types/contracts";
+import "../styles/xray.css";
 import { Badge, Button, Card } from "./ui";
 
 const catalog = "https://github.com/ds2-eu/HackathonDS2/blob/main/localcatalog/README.md";
@@ -18,7 +19,7 @@ const words = {
     noOverlap: "Connected without comparable data", checked: "Checked", window: "Observation window",
     provenance: "Snapshot provenance", fetched: "Fetched", previous: "Historical DS2 fetch", synthetic: "Synthetic",
     regression: "Regression check", falseEvents: "Clean false events", capabilities: "Feed capabilities",
-    available: "Available", missing: "Unavailable", catalog: "Local Catalog guide",
+    available: "Available", missing: "Unavailable", catalog: "Local Catalog guide", intro: "Compare our saved readings with the live DS2 service.", sources: "Data sources", details: "Details", ok: "Live check passed",
   },
   el: {
     title: "Επαλήθευση δεδομένων DS2", button: "Ζωντανός έλεγχος DS2", retry: "Δοκιμάστε ξανά", checking: "Έλεγχος του DS2…",
@@ -27,7 +28,7 @@ const words = {
     checked: "Έλεγχος", window: "Περίοδος μετρήσεων", provenance: "Προέλευση στιγμιότυπου",
     fetched: "Ανάκτηση", previous: "Προηγούμενη ανάκτηση από το DS2", synthetic: "Συνθετικό",
     regression: "Δοκιμή παλινδρόμησης", falseEvents: "Ψευδείς σημάνσεις", capabilities: "Δυνατότητες ροής",
-    available: "Διαθέσιμο", missing: "Μη διαθέσιμο", catalog: "Οδηγός Local Catalog",
+    available: "Διαθέσιμο", missing: "Μη διαθέσιμο", catalog: "Οδηγός Local Catalog", intro: "Σύγκριση των αποθηκευμένων μετρήσεων με την ζωντανή υπηρεσία DS2.", sources: "Πηγές δεδομένων", details: "Λεπτομέρειες", ok: "Ο ζωντανός έλεγχος πέτυχε",
   },
 };
 
@@ -69,35 +70,16 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
 
   const unavailable = error || result?.call_status === "unavailable";
   const window = result && observationWindow(result.window_start_utc, result.window_end_utc, locale);
+  const tryAgain = unavailable || Boolean(result);
   return <>
     <Card className="xray-card">
-      <div className="panel-heading">
+      <div className="xr-verify-head">
         <h3 className="panel-title">{copy.title}</h3>
-        <Button disabled={pending} onClick={() => { void verify(); }}>
-          <Activity size={19} aria-hidden="true" />{unavailable ? copy.retry : copy.button}
-        </Button>
+        <p>{copy.intro}</p>
       </div>
-      <div aria-live="polite">
-        {pending && <p className="stage-note">{copy.checking}</p>}
-        {unavailable && <p className="stage-note">{copy.unavailable}</p>}
-        {result && <div className="verification-result">
-          {result.call_status === "ok" && <div className="panel-heading">
-            <h4>{result.coverage === "comparable" ? copy.comparable : copy.noOverlap}</h4>
-            <Badge>DS2-LIVE</Badge>
-          </div>}
-          <p lang="en">{result.message_en}</p>
-          {(result.ds2_component || result.endpoint_path) && <p>
-            {[result.ds2_component, result.endpoint_path].filter(Boolean).join(" · ")}
-          </p>}
-          {window && <p>{copy.window} · {window}</p>}
-          <p>{copy.checked} · <time dateTime={result.checked_at_utc}>{localDate(result.checked_at_utc, locale)}</time></p>
-        </div>}
-      </div>
-    </Card>
-    <Card className="xray-card">
-      <div className="panel-heading"><h3>{copy.provenance}</h3><Badge>DS2-PATTERN</Badge></div>
-      <ul className="proof-datasets">{status.provenance.map(item => {
-        const window = observationWindow(item.window_start_utc, item.window_end_utc, locale);
+      <h4 className="xr-label">{copy.sources}</h4>
+      <ul className="xr-datasets">{status.provenance.map(item => {
+        const w = observationWindow(item.window_start_utc, item.window_end_utc, locale);
         return <li key={item.source_dataset_id}>
           <div className="panel-heading">
             <strong lang="en">{item.title}</strong>
@@ -105,16 +87,31 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
               {item.origin === "synthetic" ? copy.synthetic : item.badge === "DS2-LIVE" ? copy.previous : item.badge}
             </Badge>
           </div>
-          {(item.ds2_component || item.endpoint_path) && <p>{[item.ds2_component, item.endpoint_path].filter(Boolean).join(" · ")}</p>}
-          {window && <p>{copy.window} · {window}</p>}
+          {w && <p>{copy.window} · {w}</p>}
           {item.fetched_at_utc && <p>{copy.fetched} · {localDate(item.fetched_at_utc, locale)}</p>}
         </li>;
       })}</ul>
+      <Button className="xr-verify-btn" disabled={pending} onClick={() => { void verify(); }}>
+        <Activity size={19} aria-hidden="true" />{pending ? copy.checking : tryAgain ? (unavailable ? copy.retry : copy.button) : copy.button}
+      </Button>
+      <div aria-live="polite">
+        {unavailable && <div className="xr-result fail"><p>{copy.unavailable}</p></div>}
+        {result && result.call_status === "ok" && <div className="xr-result">
+          <div className="xr-ok"><h4><span lang="en">{result.message_en}</span></h4><Badge>DS2-LIVE</Badge></div>
+          <p>{result.coverage === "comparable" ? copy.comparable : copy.noOverlap}</p>
+          {window && <p>{copy.window} · {window}</p>}
+          <p>{copy.checked} · <time dateTime={result.checked_at_utc}>{localDate(result.checked_at_utc, locale)}</time></p>
+        </div>}
+      </div>
+    </Card>
+    <details className="xr-details">
+      <summary>{copy.details}</summary>
+      <div className="xr-details-body">
       <dl className="proof-fields">
         <div><dt>{copy.regression}</dt><dd lang="en">{status.proof_stats.regression}</dd></div>
         <div><dt>{copy.falseEvents}</dt><dd lang="en">{status.proof_stats.clean_false_events}</dd></div>
       </dl>
-      <h4 className="proof-subhead">{copy.capabilities}</h4>
+      <h4 className="xr-label">{copy.capabilities}</h4>
       <ul className="capability-list">{status.capability_report.items.map(item => {
         const Icon = item.available ? Check : Minus;
         return <li key={item.capability}>
@@ -131,6 +128,7 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
             <ArrowUpRight size={17} aria-hidden="true" /><span lang="en">METHOD-REF · {method.title}</span>
           </a>)}
       </div>
-    </Card>
+      </div>
+    </details>
   </>;
 }
