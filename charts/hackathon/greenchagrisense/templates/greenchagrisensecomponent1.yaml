@@ -1,0 +1,29 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: {{ .Release.Name }}-greenchagrisensecomponent1
+  namespace: {{ .Release.Namespace }}
+spec:
+  interval: 10m
+  chart:
+    spec:
+      chart: ./charts/ds2modulebase4
+      version: '1.0.0'
+      sourceRef:
+        kind: GitRepository
+        name: ds2charts
+        namespace: ds2
+      interval: 10m
+  values:
+    app:
+      name: greenchagrisensecomponent1
+      port: 8000            # uvicorn listens on 0.0.0.0:8000 inside the container
+      env: true
+    image:
+      name: greench-agrisense   # image saved with: docker save -o greench-agrisense_0.1.0.tar greench-agrisense:0.1.0
+      tag: "0.1.0"
+    service:
+      port: 8080
+    module:
+      name: {{ .Release.Name }}
+    {{- toYaml .Values.greenchagrisensecomponent1 | nindent 4 }}

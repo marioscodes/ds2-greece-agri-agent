@@ -1,0 +1,16 @@
+# values
+# Environment for the AgriSense container. The image already defaults DATA_SOURCE=snapshot and
+# SNAPSHOT_DIR=/app/data/snapshots/latest, so the app runs with NO variables set (deterministic answers, snapshot data).
+# Optional secrets (send to the mentors separately, never commit them):
+#   LLM_API_KEY             Gemini key -> Ask phrasing via LLM planner (otherwise deterministic fallback)
+#   DS2_TOKEN_SOIL_WEATHER  AgroNIT soil & weather token -> enables the "Verify Live DS2" button
+greenchagrisensecomponent1:
+  config:
+    DATA_SOURCE: "snapshot"
+    SNAPSHOT_DIR: "/app/data/snapshots/latest"
+    DUCKDB_PATH: "/tmp/agri.duckdb"
+    LLM_PROVIDER: "gemini"
+    LLM_MODEL_MAIN: "gemini-3.5-flash-lite"
+    LLM_API_KEY: ""
+    DS2_BASE_URL: "https://ds2dataplane.idt.digiagro.ds2.agronit.gr/api/public"
+    DS2_TOKEN_SOIL_WEATHER: ""
