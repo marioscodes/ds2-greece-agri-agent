@@ -61,8 +61,60 @@ def _flags_agree(rows, snapshot, overlap):
     return all(key in live and live[key] == snapshot[key] for key in overlap)
 
 
+def _verify_agronit(checked_at) -> VerifyLiveResponse:
+    """AgroNIT dataplane: re-fetch the hero field's last 48 h of the snapshot window, live, and diff."""
+    import json
+
+    import yaml
+
+    from services.ds2_ingest import agronit
+    from services.preprocess.qc import qc_observations
+
+    bundle = json.loads((SNAPSHOT.parent / "bundle_state.json").read_text())
+    hero = bundle["manifest"]["hero_parcel_id"]
+    meta = yaml.safe_load(agronit.FIELDS_YAML.read_text())["parcels"].get(hero, {})
+    end = _snapshot_end() or checked_at
+    start = end - timedelta(hours=48)
+    try:
+        payload = agronit.fetch_timeseries(start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                           (end + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                           field_id=meta.get("field_id"), timeout=8.0)
+    except Exception as exc:  # plain timeout / HTTP error -> honest "unavailable"
+        return VerifyLiveResponse(
+            call_status="unavailable", coverage=None, ds2_component=agronit.COMPONENT,
+            endpoint_path=agronit.ENDPOINT, window_start_utc=start, window_end_utc=end, overlap_count=0,
+            flags_agree=None, message_en=f"DS2 live call failed ({type(exc).__name__}); showing snapshot only.",
+            checked_at_utc=checked_at)
+    rows = [r for r in agronit.map_timeseries(payload) if r["parcel_id"] == hero]
+    with duckdb.connect() as conn:
+        conn.execute("SET TimeZone = 'UTC'")
+        snap = conn.execute(
+            "SELECT parcel_id, sensor_id, variable, ts_utc, value, qc_flags FROM read_parquet(?) WHERE parcel_id = ?",
+            [str(SNAPSHOT), hero]).fetchall()
+    snap_map = {(pa, se, va, ts): (v, set(f or []) & FAULT_FLAGS) for pa, se, va, ts, v, f in snap}
+    live = {_key(r): r for r in qc_observations(rows)}
+    overlap = [k for k in live if k in snap_map]
+    same_value = sum(1 for k in overlap if abs((live[k]["value"] or 0) - (snap_map[k][0] or 0)) < 1e-6)
+    soil = [k for k in overlap if k[2] == "soil_tension"]
+    # fault verdict per reading: flagged vs clean (window-dependent flags like AIR_GAP need the irrigation log)
+    agree = all(bool(set(live[k]["qc_flags"]) & FAULT_FLAGS) == bool(snap_map[k][1]) for k in soil) if soil else None
+    return VerifyLiveResponse(
+        call_status="ok", coverage="comparable" if overlap else "not_comparable",
+        ds2_component=agronit.COMPONENT, endpoint_path=agronit.ENDPOINT,
+        window_start_utc=start, window_end_utc=end, overlap_count=len(overlap), flags_agree=agree,
+        message_en=(f"Live DS2 returned {len(rows)} readings for {hero}; {same_value}/{len(overlap)} overlapping "
+                    f"values identical to the snapshot." if overlap else
+                    f"Live DS2 answered for {hero} but no readings overlap the snapshot window."),
+        checked_at_utc=checked_at)
+
+
 def verify_live() -> VerifyLiveResponse:
     checked_at = datetime.now(UTC)
+    from services.ds2_ingest.client import load_env
+
+    load_env()
+    if os.getenv("DS2_TOKEN_SOIL_WEATHER") and "agronit" in os.getenv("DS2_BASE_URL", ""):
+        return _verify_agronit(checked_at)
     endpoint = os.getenv("DS2_VERIFY_PATH")
     component = None
     stage = "configuration"

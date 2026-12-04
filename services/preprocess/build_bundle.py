@@ -15,7 +15,7 @@ from pathlib import Path
 from contracts.models import ProofStats, Provenance
 from services.preprocess import qc as qcmod
 from services.preprocess import store, synth
-from services.preprocess.bundle import build_bundle
+from services.preprocess.bundle import build_bundle, load_config
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -56,10 +56,15 @@ def main(argv: list[str] | None = None) -> Path:
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "snapshots" / "latest")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--hero", help="force hero parcel id (story lock)")
+    ap.add_argument("--config", type=Path, help="extra parcels yaml (e.g. services/preprocess/parcels_agronit.yaml)")
+    ap.add_argument("--parcels", help="comma-separated parcel ids to keep (one per physical probe for the demo)")
     ap.add_argument("--days", type=float, help="keep only the last N days before the demo clock")
     a = ap.parse_args(argv)
 
     raw = [r for f in a.input for r in store.load_parquet(f)] if a.input else synth.generate(a.seed)
+    if a.parcels:
+        keep = set(a.parcels.split(","))
+        raw = [r for r in raw if r["parcel_id"] in keep]
     rows = store.dedupe(raw)
     if a.days:
         end = max(r["ts_utc"] for r in rows)
@@ -69,7 +74,7 @@ def main(argv: list[str] | None = None) -> Path:
         res, data_source="snapshot",
         provenance=load_provenance(a.provenance, rows) if a.input else None,
         proof=None if a.input else synthetic_proof(res, a.seed),
-        audio_dir=a.out / "audio", hero=a.hero,
+        audio_dir=a.out / "audio", hero=a.hero, cfg=load_config(extra=a.config),
     )
     a.out.mkdir(parents=True, exist_ok=True)
     con = store.connect(":memory:")

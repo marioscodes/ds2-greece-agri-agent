@@ -40,6 +40,7 @@ DEFAULT_RULE = VarRule(lo=float("-inf"), hi=float("inf"), stuck_h=None, mad_floo
 HAMPEL_HALF, HAMPEL_K, MIN_SUPPORT, TAIL = 3 * H, 3.0, 5, 6 * H
 GAP_SHORT_MAX, OUTAGE_MIN = 6 * H, 6 * H
 STUCK_MIN_RATE = 0.5
+AIR_GAP_KPA, AIR_GAP_HOLD = 199.0, 24 * H  # pinned at the dry ceiling through an observed irrigation
 
 
 @dataclass
@@ -170,10 +171,40 @@ def run_qc(rows: list[dict]) -> QCResult:
         groups.setdefault((r["parcel_id"], r["sensor_id"], r["variable"]), []).append(r)
     events: list[Event] = []
     uplink_ok = True
-    for series in groups.values():
+    for (_, _, var), series in groups.items():
         series.sort(key=lambda r: r["ts_utc"])
-        uplink_ok &= _qc_series(series, events)
+        if var != "irrigation":  # event log, not a sensor series
+            uplink_ok &= _qc_series(series, events)
+    _air_gap(groups, events)
     return QCResult(rows=rows, events=events, uplink_test_available=uplink_ok)
+
+
+def _air_gap(groups: dict[tuple, list[dict]], events: list[Event]) -> None:
+    """AIR_GAP: an irrigation event was logged on the parcel, yet the tension probe stays >= 199 kPa for
+    >= 24 h afterwards (it never 'saw' the water). Needs an observed wetting event, else not assessed."""
+    irrig = {}
+    for (pid, _, var), s in groups.items():
+        if var == "irrigation":
+            irrig.setdefault(pid, []).extend(r for r in s if (r["value"] or 0) > 0)
+    for (pid, sid, var), s in groups.items():
+        if var != "soil_tension" or pid not in irrig:
+            continue
+        for ev in sorted(irrig[pid], key=lambda r: r["ts_utc"]):
+            after = [r for r in s if ev["ts_utc"] <= r["ts_utc"] and r["value"] is not None]
+            hold = [r for r in after if r["ts_utc"] <= ev["ts_utc"] + AIR_GAP_HOLD]
+            if len(hold) < 6 or any(r["value"] < AIR_GAP_KPA for r in hold):
+                continue
+            pinned = []
+            for r in after:
+                if r["value"] < AIR_GAP_KPA:
+                    break
+                pinned.append(r)
+            for r in pinned:
+                _add(r, "AIR_GAP")
+            e = Event(pid, sid, var, "AIR_GAP", ev["ts_utc"], pinned[-1]["ts_utc"])
+            e.irrigation_mm = ev["value"]  # type: ignore[attr-defined]
+            events.append(e)
+            break
 
 
 def qc_observations(rows: list[dict]) -> list[dict]:

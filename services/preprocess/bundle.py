@@ -44,7 +44,7 @@ from services.preprocess.qc import Event, QCResult
 UTC = timezone.utc
 ATHENS = ZoneInfo("Europe/Athens")
 CONFIG = Path(__file__).with_name("parcels.yaml")
-FAULTS = {"STUCK", "OUTAGE", "OUT_OF_RANGE", "SPIKE", "DUPLICATE_CONFLICT"}
+FAULTS = {"STUCK", "OUTAGE", "OUT_OF_RANGE", "SPIKE", "DUPLICATE_CONFLICT", "AIR_GAP"}
 SCORE_WINDOW = timedelta(hours=48)
 STALE = timedelta(hours=24)
 SERIES_WINDOW = timedelta(days=5)
@@ -58,8 +58,12 @@ CITATIONS = [
 # --------------------------------------------------------------------------- config
 
 
-def load_config(path: Path = CONFIG) -> dict:
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+def load_config(path: Path = CONFIG, extra: Path | None = None) -> dict:
+    """Base defaults + parcels; `extra` (e.g. generated parcels_agronit.yaml) adds/overrides parcels."""
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if extra:
+        cfg.setdefault("parcels", {}).update(yaml.safe_load(extra.read_text(encoding="utf-8")).get("parcels", {}))
+    return cfg
 
 
 def parcel_meta(cfg: dict, pid: str) -> dict:
@@ -90,6 +94,9 @@ def skeleton_hash(pid, verdict, params: ActionParams, fact_ids) -> str:
 
 
 def probe_no(sensor_id: str) -> str:
+    g = re.match(r"gateway_(\d+)", sensor_id)  # AgroNIT "gateway_24/node_1" -> "24"
+    if g:
+        return g.group(1)
     m = re.search(r"(\d+)\D*$", sensor_id)
     return m.group(1) if m else sensor_id
 
@@ -211,10 +218,13 @@ def _series(rows: list[dict], sid: str, clock: datetime, ev: list[Event]) -> Cha
                                    imputed=r["is_imputed"]))
     n = probe_no(sid)
     callout = (None, None, None)
-    for e in sorted(ev, key=lambda e: {"STUCK": 0, "OUTAGE": 1, "SPIKE": 2}.get(e.flag, 9)):
+    for e in sorted(ev, key=lambda e: {"AIR_GAP": -1, "STUCK": 0, "OUTAGE": 1, "SPIKE": 2}.get(e.flag, 9)):
         if e.end <= clock - SERIES_WINDOW:
             continue
+        mm = getattr(e, "irrigation_mm", 0)
         callout = {
+            "AIR_GAP": (f"Probe #{n} ignored {mm:.0f} mm irrigation → excluded",
+                        f"Αισθητήρας #{n} αγνόησε πότισμα {mm:.0f} mm → εξαιρέθηκε"),
             "STUCK": (f"Probe #{n} flat {e.hours:.0f}h → excluded", f"Αισθητήρας #{n} σταθερός {e.hours:.0f}ω → εξαιρέθηκε"),
             "OUTAGE": (f"Probe #{n} silent {e.hours:.0f}h → outage, not stuck",
                        f"Αισθητήρας #{n} σιωπηλός {e.hours:.0f}ω → διακοπή, όχι κόλλημα"),
@@ -232,7 +242,8 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
     badge = "DS2-PATTERN"
     groups: dict[tuple, list[dict]] = {}
     for r in rows:
-        groups.setdefault((r["sensor_id"], r["variable"]), []).append(r)
+        if r["variable"] != "irrigation":  # event log, not a sensor: no scorecard
+            groups.setdefault((r["sensor_id"], r["variable"]), []).append(r)
     stats = {k: score_sensor(sorted(v, key=lambda r: r["ts_utc"]), events, clock) for k, v in groups.items()}
 
     soil_var = "soil_tension"
@@ -266,7 +277,13 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         if var != "soil_tension" and not is_primary_vwc and s.latest:
             facts.append(F(f"{tag}.latest", "observed", f"Latest {var} ({sid})", f"Τελευταία τιμή {var} ({sid})",
                            s.latest["value"], s.latest["unit"], s.latest["ts_utc"]))
-        for e in s.events:
+        for e in sorted(s.events, key=lambda e: e.end, reverse=True):  # most recent event wins
+            if e.flag == "AIR_GAP":
+                facts.append(F(f"{tag}.air_gap_hours", "derived", "Hours pinned at dry ceiling after irrigation",
+                               "Ώρες στο ανώτατο όριο ξηρότητας μετά το πότισμα", e.hours, "h", e.end))
+                facts.append(F("irrigation_mm", "observed", "Irrigation logged (DS2 irrigation dataset)",
+                               "Καταγεγραμμένο πότισμα (σύνολο δεδομένων DS2)", e.irrigation_mm, "mm", e.start))
+                continue
             if e.flag == "SPIKE":
                 continue
             key = "stuck_hours" if e.flag == "STUCK" else "outage_hours"
@@ -294,9 +311,10 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
             verdict_raw = "WATER" if needs_water(P.latest["value"]) else "NO_WATER"
         stale = P.last_received is None or clock - P.last_received > STALE
         latest_flags = set(P.latest["qc_flags"]) if P.latest else set()
-        if P.card.grade == "D" or stale or {"STUCK", "OUTAGE", "OUT_OF_RANGE"} & latest_flags:
-            reason = ("stuck" if "STUCK" in latest_flags else "outage" if ("OUTAGE" in latest_flags or stale)
-                      else "unreliable")
+        if P.card.grade == "D" or stale or {"STUCK", "OUTAGE", "OUT_OF_RANGE", "AIR_GAP"} & latest_flags:
+            # a flat run that spans data gaps is an outage, not a stuck probe
+            reason = ("air_gap" if "AIR_GAP" in latest_flags else "outage" if ("OUTAGE" in latest_flags or stale)
+                      else "stuck" if "STUCK" in latest_flags else "unreliable")
             if stale and P.last_received:
                 hrs = round((clock - P.last_received).total_seconds() / 3600, 1)
                 facts.append(F(f"{primary}.hours_since_data", "derived", "Hours since last received reading",
@@ -334,12 +352,17 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
     grade_fid = f"{pid}.{primary}.grade" if P else None
     if verdict == "CHECK_SENSOR":
         params, m3 = ActionParams(), None
-        wanted = {"stuck": ["stuck_hours"], "outage": ["hours_since_data", "outage_hours"]}.get(reason, [])
+        wanted = {"air_gap": ["air_gap_hours"], "stuck": ["stuck_hours"], "outage": ["hours_since_data", "outage_hours"]}.get(reason, [])
         have = {f.fact_id for f in facts}
         ev_key = next((f"{pid}.{primary}.{k}" for k in wanted if f"{pid}.{primary}.{k}" in have), None)
         hrs = next((f.value for f in facts if f.fact_id == ev_key), None)
         hrs_txt = f"{hrs:.0f}" if isinstance(hrs, (int, float)) else None
-        if reason == "stuck" and hrs_txt:
+        irr = next((f for f in facts if f.fact_id == f"{pid}.irrigation_mm"), None)
+        if reason == "air_gap" and irr:
+            day = irr.ts_utc.astimezone(ATHENS)
+            s_en = f"Probe {n} stayed bone-dry after {irr.value:.0f} mm of irrigation on {day:%-d %B}. Check it before you water."
+            s_el = f"Ο αισθητήρας {n} δεν αντέδρασε σε πότισμα {irr.value:.0f} mm. Ελέγξτε τον πριν ποτίσετε."
+        elif reason == "stuck" and hrs_txt:
             s_en = f"Probe {n} has been frozen for {hrs_txt} hours. Check it before you water."
             s_el = f"Ο αισθητήρας {n} είναι κολλημένος {hrs_txt} ώρες. Ελέγξτε τον πριν ποτίσετε."
         elif reason == "outage" and hrs_txt:
@@ -353,7 +376,8 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
             s_el = f"Οι μετρήσεις του αισθητήρα {n} δεν είναι αξιόπιστες. Ελέγξτε τον πριν ποτίσετε."
         h_en = f"Check probe #{n} before watering" if P else "Check soil sensors before watering"
         h_el = f"Ελέγξτε τον αισθητήρα #{n}" if P else "Ελέγξτε τους αισθητήρες"
-        fids = [x for x in (ev_key, f"{pid}.{primary}.uplink_rate", grade_fid) if x and any(f.fact_id == x for f in facts)]
+        fids = [x for x in (ev_key, f"{pid}.irrigation_mm" if reason == "air_gap" else None,
+                            f"{pid}.{primary}.uplink_rate", grade_fid) if x and any(f.fact_id == x for f in facts)]
     else:
         planned = a.default_mm if verdict == "WATER" else 0.0
         m3 = round((a.baseline_mm - planned) * 10 * a.area_ha, 1)
@@ -434,7 +458,8 @@ def build_bundle(qc: QCResult, *, data_source: str = "snapshot", provenance: lis
     def urgency(item):
         p, _ = item
         tank = p.card.kpis[0].value
-        return (VERDICT_ORDER[p.card.verdict], tank if isinstance(tank, (int, float)) else -1, p.parcel_id)
+        return (VERDICT_ORDER[p.card.verdict], p.parcel_id != hero, tank if isinstance(tank, (int, float)) else -1,
+                p.parcel_id)
 
     built.sort(key=urgency)
     parcels = []
