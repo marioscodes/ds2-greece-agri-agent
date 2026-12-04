@@ -56,7 +56,8 @@ def _parcel_menu() -> list[tuple[str, str]]:
     return [(p.parcel_id, f"{p.parcel_id}: {p.crop_en} / {p.crop_el}") for p in tools.load_bundle().parcels]
 
 
-async def gemini_tool(question: str, api_key: str, model: str, open_parcel: str | None = None):
+async def gemini_tool(question: str, api_key: str, model: str, open_parcel: str | None = None,
+                      history: list[str] | None = None):
     """Pick one allowlisted tool and, if named, the field. Returns (tool, parcel_id | None)."""
     menu = _parcel_menu()
     schema = {"type": "object", "properties": {
@@ -75,6 +76,9 @@ async def gemini_tool(question: str, api_key: str, model: str, open_parcel: str 
         + (f". The farmer is currently looking at field {open_parcel}: if the question does not name another "
            "field or ask about the whole farm, it is about this field (use get_parcel_diagnostics)."
            if open_parcel else "")
+        + ("\nConversation so far (the question may be a follow-up such as 'why?' or 'why not today?'; resolve "
+           "it from this conversation, including which field it is about and whether it is farm-wide):\n"
+           + "\n".join(history[-6:]) if history else "")
     )
     choice = await _generate(api_key, model, prompt, question, schema, ROUTE_TIMEOUT)
     selected = choice["tool"]
@@ -142,7 +146,8 @@ def answer_context(result: AskResponse) -> str:
     return "\n".join(lines)
 
 
-async def gemini_answer(question: str, result: AskResponse, api_key: str, model: str, timeout: float) -> str:
+async def gemini_answer(question: str, result: AskResponse, api_key: str, model: str, timeout: float,
+                        history: list[str] | None = None) -> str:
     """Answer the farmer's actual question from the checked context. Numbers must come from that context."""
     context = answer_context(result)
     language = "Greek" if result.locale == "el" else "English"
@@ -152,11 +157,14 @@ async def gemini_answer(question: str, result: AskResponse, api_key: str, model:
         "Never invent, round or compute numbers: copy numbers exactly from the CONTEXT. If the CONTEXT does not "
         "contain the answer, say so briefly and give the recommended action. Plain words, no jargon: say "
         "'how dry the soil is' not 'tension', 'sensor' not gateway ids, 'field' not 'parcel'. Keep field codes "
-        "like O11.1. If several fields are listed, mention every field, most urgent first. "
+        "like O11.1. If several fields are listed, mention every field, most urgent first. The QUESTION may be a "
+        "follow-up: use CONVERSATION to understand what it refers to and answer that, without repeating the "
+        "previous answer. Today and tomorrow refer to the latest reading in the data. "
         'Return JSON {"answer": text}.'
     )
     schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
-    out = await _generate(api_key, model, system, f"QUESTION: {question}\nCONTEXT:\n{context}", schema, timeout)
+    out = await _generate(api_key, model, system, (("CONVERSATION:\n" + "\n".join(history[-6:]) + "\n") if history else "")
+                         + f"QUESTION: {question}\nCONTEXT:\n{context}", schema, timeout)
     text = str(out["answer"]).strip()
     if not text or len(text) > 700 or not _numbers(text) <= _numbers(context):
         raise ValueError("Answer failed the number guard")
@@ -178,10 +186,13 @@ async def answer(request: AskRequest) -> AskResponse:
         else:
             try:
                 async with asyncio.timeout(PLANNER_TIMEOUT):
-                    picked = await gemini_tool(request.question, key, model, request.parcel_id)
+                    picked = await gemini_tool(request.question, key, model, request.parcel_id, request.history)
                 tool_choice, parcel_choice = picked if isinstance(picked, tuple) else (picked, None)
+                if (request.history and tool_choice == "simulate_irrigation_plan"
+                        and not re.search(r"\d", request.question)):
+                    tool_choice = "get_parcel_diagnostics"  # "how much?" follow-up: the advised dose, not a simulation
                 # The local intent guard prevents a model choice from changing a recognised operation.
-                accepted = expected is None or tool_choice == expected
+                accepted = expected is None or tool_choice == expected or bool(request.history)
                 if not accepted:
                     reason = "invalid_args"
             except (TimeoutError, httpx.TimeoutException):
@@ -205,7 +216,7 @@ async def answer(request: AskRequest) -> AskResponse:
         if remaining > 0.5:
             try:
                 async with asyncio.timeout(remaining):
-                    phrased = await gemini_answer(request.question, result, key, model, remaining)
+                    phrased = await gemini_answer(request.question, result, key, model, remaining, request.history)
                 result = result.model_copy(update={"answer_text": phrased})
             except Exception:  # keep the checked deterministic wording
                 pass

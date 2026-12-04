@@ -344,6 +344,8 @@ class AskRequest(_Model):
     question: Annotated[str, Field(min_length=1, max_length=500)]
     locale: Locale | None = None  # None = auto-detect (Greek script -> el)
     parcel_id: str | None = None  # optional UI context hint
+    history: Annotated[list[Annotated[str, Field(max_length=700)]], Field(max_length=8)] = Field(
+        default_factory=list)  # recent turns, oldest first, "Q: ..." / "A: ..." (context for follow-ups only)
 
 
 class ToolCall(_Model):

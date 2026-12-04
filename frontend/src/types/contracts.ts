@@ -285,6 +285,7 @@ export interface AskRequest {
   question: string;
   locale: Locale | null;
   parcel_id: string | null;
+  history: string[];
 }
 
 export interface ToolCall {

@@ -170,6 +170,10 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
     request.current?.abort();
     const done = lastSubmission.current;
     if (answer && done) setHistory(items => [...items, { question: done.question, answer }]);
+    const turns = [...history, ...(answer && done ? [{ question: done.question, answer }] : [])]
+      .filter(turn => turn.answer.status === "answered")
+      .flatMap(turn => ["Q: " + turn.question, "A: " + turn.answer.answer_text])
+      .slice(-6).map(line => line.slice(0, 700));
     const controller = new AbortController();
     request.current = controller;
     lastSubmission.current = { ...submission, question: text };
@@ -192,7 +196,7 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
         }
       }
       const result = await api.ask(
-        { question: requestText, locale: clarification?.locale ?? null, parcel_id: clarification?.parcelId ?? parcel.parcel_id },
+        { question: requestText, locale: clarification?.locale ?? null, parcel_id: clarification?.parcelId ?? parcel.parcel_id, history: turns },
         AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
       );
       if (!controller.signal.aborted) setAnswer(result);
