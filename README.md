@@ -26,6 +26,22 @@ uv sync
 make contract-check   # contract + fixtures + tool tests
 ```
 
+## Data pipeline (Person A)
+
+The real feed comes from the AgroNIT DS2 public dataplane. Each dataset has
+its own token in `.env`, sent raw in the `Authorization` header.
+
+- `make snapshot-real` fetches field and irrigation records and hourly telemetry for 1–15 July 2025 (end date exclusive), then builds the four-parcel snapshot.
+- `make snapshot-synthetic` builds the seeded demo snapshot offline.
+- `make audio` generates spoken briefs from the latest snapshot.
+
+On peach parcel O11.1, the probe stayed pinned at 200 kPa despite 94 mm of
+irrigation on 4 July 2025. QC flags `AIR_GAP` and the card says `CHECK_SENSOR`.
+
+The telemetry contains hourly means and lacks uplink IDs, so the
+received-uplink stuck-vs-outage test is unavailable. Fields using the same
+gateway and node share readings from one physical sensor.
+
 ## Parallel Team Workflow
 See [AGENTS.md](./AGENTS.md) and `.agents/skills/` for ownership boundaries, Herdr multi-worktree orchestration, and Codex sync rules.
 

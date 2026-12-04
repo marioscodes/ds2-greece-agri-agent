@@ -1,4 +1,4 @@
-.PHONY: sync contracts contract-check test
+.PHONY: sync contracts contract-check test snapshot-real snapshot-synthetic audio
 
 sync:            ## install pinned deps
 	uv sync
@@ -13,3 +13,18 @@ contract-check:  ## fail if TS/fixtures are stale or shapes break
 
 test:
 	uv run pytest -q
+
+snapshot-real:
+	uv run python -m services.ds2_ingest.agronit fields
+	uv run python -m services.ds2_ingest.agronit fetch --start 2025-07-01 --end 2025-07-15
+	uv run python -m services.preprocess.build_bundle \
+		--input data/raw/agronit_2025-07-01_2025-07-15_1h.parquet \
+		--config services/preprocess/parcels_agronit.yaml \
+		--parcels O11.1,A49.1,D3.1,Z1.1 --hero O11.1 \
+		--provenance data/raw/agronit_2025-07-01_2025-07-15_1h.provenance.json
+
+snapshot-synthetic:
+	uv run python -m services.preprocess.build_bundle
+
+audio:
+	uv run --with edge-tts python scripts/make_audio.py
