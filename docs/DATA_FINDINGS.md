@@ -1,12 +1,15 @@
-# DS2 AgroNIT Thessaly Pilot — Real-Data Findings
+# DS2 AgroNIT Greece Pilot — Real-Data Findings
 
 Audit of four 14-day summer hourly (`1h`) windows from the AgroNIT DS2 public dataplane (`greek-soil-weather-timeseries` + `field-irrigation-v2`), evaluated with `services.preprocess.qc.run_qc` on deduplicated `obs_long` rows (216,502 total obs).
 
+> **Geographic note (DS2 source metadata):** Although the pilot is often referred to as Thessaly, DS2 source metadata places the four demo parcels across multiple Greek prefectures: **`A49.1` is in Thessaloniki prefecture** and **`D3.1` is in Drama prefecture** (while `O11.1` and `Z1.1` are in Thessaly).
+
 ## Headline Findings
-- **Massive fan-out from few physical probes:** 53–54 fields in 2024-07 / 2025-06 / 2025-07 share only **4–5 physical Watermark probes** (up to 24 fields on `gateway_25/node_1`, 18 on `gateway_24/node_1`). One broken probe contaminates a third of the pilot.
-- **Persistent 15-month probe failure on O11.1 (`gateway_24/node_1`):** Healthy in Jan–Mar 2024 (0% ≥ 199 kPa), first pinned at 200 kPa on **2024-04-01 10:00 Athens**, stayed ≥ 199 kPa through 2024–2025, ignored repeated 40–199.9 mm irrigations (`AIR_GAP`), and went dark after **2025-07-14 15:00 Athens**.
+- **Massive fan-out from few physical probes (18-field hero blast radius):** 53–54 fields in 2024-07 / 2025-06 / 2025-07 share only **4–5 physical Watermark probes** (up to 24 fields on `gateway_25/node_1`). Critically, the hero probe **`gateway_24/node_1` (`O11.1`) is the only soil probe for 18 fields** (`O11.1.gateway_24/node_1.shared_fields = 18`), so one stuck probe contaminates a third of the pilot.
+- **Persistent 15-month probe failure on O11.1 (`gateway_24/node_1`):** Healthy in Jan–Mar 2024 (0% ≥ 199 kPa), first pinned at 200 kPa on **2024-04-01 10:00 Athens**, stayed ≥ 199 kPa through 2024–2025 (`99.4%` of readings, ignoring `11` irrigations / `784.2 mm`, `AIR_GAP`), and went dark after **2025-07-14 15:00 Athens**.
 - **Sentinel corruption amplified by hourly averaging:** Up to **19.88%** of all sensor readings in 2025-07 are raw `-1000` fault sentinels (`67.45%` of `air_temp`/`rh`), and another **8.51%** (`1,260/14,812`) of `air_temp`/`rh` sit in `(-999, -1)` because `-1000` is averaged into hourly `mean` buckets.
 - **Intermittent outages & missing uplink IDs:** API serves hourly means with no uplink IDs (`uplink_test_available=False`), so flat runs cannot be separated from radio dropouts; `gateway_66` loses **52.1%** of hours (175/336) in 2025-07 via a 105 h outage plus recurring 9–10 h dropouts biased toward overnight hours.
+- **Known QC gap — `Z1.1` intermittent open-circuit plateau (issue #10):** On **7 Jul 2025**, `Z1.1` (`gateway_1/node_180`) jumps from ~`3` → `200 kPa` within an hour, holds a 4-hour dry-ceiling plateau, and drops back to ~`3 kPa`, yet passes current QC. A `40 kPa/h` drying-rate rule catches it but degrades `Z1.1` trust `B → D`, so it was intentionally not shipped in the MVP.
 
 ## Per-Window Summary (QC event counts: field-series / distinct sensor-start)
 
@@ -27,13 +30,19 @@ Audit of four 14-day summer hourly (`1h`) windows from the AgroNIT DS2 public da
 - Raw `-1000` error sentinels appear in `air_temp`/`rh` on `gateway_17/node_1` (2024-07: `100%`, 2,688 obs across 4 fields) and `gateway_24/node_1` (2025-06: 4,392 obs; 2025-07: 9,990 obs = `67.45%` of all `air_temp`/`rh`).
 - Because the API computes `aggregation: "mean"` over sub-hourly packets without stripping `-1000`, partial-fault hours in 2025-07 on `gateway_24/node_1` yield **1,260 poisoned hourly means** (`720 air_temp`, `540 rh`, `8.51%` of `air_temp`/`rh`) spanning `-734.63` to `-301.31` (e.g., `rh = -734.63` at `2025-07-08 21:00`, consistent with 3×`-1000` + 1 real reading). These slip past a naive `value != -1000` filter.
 
-### 3. Shared Gateways ("Not Independent Sensors")
+### 3. Shared Probes & Hero Blast Radius ("Not Independent Sensors")
 - API `meta.sharedSources` explicitly states: *"Fields assigned the same source share measurements; these are not independent sensors."*
-- In 2024-07/2025-06/2025-07, `gateway_25/node_1` serves 24 fields (dropped soil channels in 2025-07, leaving only `rain`), `gateway_24/node_1` serves 18, `gateway_66/node_1` serves 6, and `gateway_56/node_1` serves 2 (`A49.1`/`A49.1b`, also `100%` at 200 kPa with multi-day outages). In 2025-08 all four legacy gateways vanish, leaving 13 soil fields on 5 `gateway_1` nodes.
+- **Hero probe blast radius (`O11.1`, `gateway_24/node_1`):** The hero probe is the **only soil probe for 18 fields** (`O11.1.gateway_24/node_1.shared_fields = 18`). Because it has been pinned at the 200 kPa dry ceiling since `2024-04-01` (`99.4%` of readings across `11` logged irrigations / `784.2 mm`), raw telemetry misreports all 18 fields simultaneously; catching the probe once in consumer-side QC protects every shared field.
+- Across the wider feed in 2024-07 / 2025-06 / 2025-07, `gateway_25/node_1` serves 24 fields (dropped soil channels in 2025-07, leaving only `rain`), `gateway_24/node_1` serves 18, `gateway_66/node_1` serves 6 (including **`D3.1` in Drama prefecture**), and `gateway_56/node_1` serves 2 (**`A49.1`**/`A49.1b` in **Thessaloniki prefecture**, also `100%` at 200 kPa with multi-day outages). In 2025-08 all four legacy gateways vanish, leaving 13 soil fields on 5 `gateway_1` nodes.
 
 ### 4. `gateway_66/node_1` Outage Pattern (`Europe/Athens`)
 - Present in 2025-06 (160/336 obs; three multi-day outages: 46 h, 92 h, 41 h) and 2025-07 (161/336 obs; 8 outages on all 6 variables).
 - In 2025-07, after an initial **105 h outage** (`01/07 09:00–05/07 18:00`), `gateway_66` suffered **seven 9–10 h dropouts**: four exact 10 h overnight drops (`23:00–09:00`, `20:00–06:00`, `19:00–05:00`, `01:00–11:00`) and three 9 h daytime drops (`06:00–15:00`, `05:00–14:00`, `15:00–00:00`). Post-Jul-5 presence peaks mid-afternoon (`14:00–19:00` Athens: `88–100%`, `9/9` at `15:00`) and troughs overnight/early morning (`02:00–04:00`, `07:00–08:00`: `5/9 = 56%`; `21:00–23:00`: `5/8 = 63%`)—consistent with marginal solar/battery power rather than strict midnight resets.
+
+### 5. `Z1.1` Intermittent Open-Circuit Readings on 7 Jul 2025 (Issue #10 — Known QC Trade-Off)
+- On **7 Jul 2025**, `Z1.1` (`gateway_1/node_180`, wine grape) jumps from ~**3 kPa** (`2.5 kPa` at `07:00 UTC` / `10:00 Athens`) to **~200 kPa** (`199.7 kPa` at `08:00 UTC`) within a single hour, holds a 4-hour plateau near the dry ceiling (`198.3–199.7 kPa` through `11:00 UTC`, `133.7 kPa` transition mean at `12:00 UTC`), and returns to ~**3 kPa** (`3.3 kPa` at `13:00 UTC` / `16:00 Athens`) — a textbook intermittent open-circuit / loose-lead signature.
+- **Why it passes current QC:** Every point sits inside `[0, 200] kPa`, the 4-hour plateau is wider than a single-point Hampel spike, and it is shorter than the stuck-run threshold.
+- **Why a drying-rate filter was not shipped (issue #10):** Adding a `40 kPa/h` maximum drying-rate rule catches the 7 Jul open-circuit excursion, but drops `Z1.1`'s sensor trust grade from **`B` → `D`**. We left the rule out of the Friday MVP and tracked it as **issue #10** so the trade-off stays transparent.
 
 ## Recommendations for the DS2 / AgroNIT Data Provider
 1. **Strip sentinel codes before aggregation:** Filter hardware error codes (`-1000`, `-270.74 °C` open-circuit thermistor) *before* computing hourly means so single bad packets do not poison valid hours into `-734.63` / `-301.31`.
