@@ -15,7 +15,7 @@ from pathlib import Path
 from contracts.models import ProofStats, Provenance
 from services.preprocess import qc as qcmod
 from services.preprocess import store, synth
-from services.preprocess.bundle import build_bundle, load_config
+from services.preprocess.bundle import _fact, build_bundle, load_config
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -42,12 +42,42 @@ def load_provenance(path: Path | None, rows: list[dict]) -> list[Provenance] | N
         called = (bool(it.get("endpoint_path") and it.get("fetched_at_utc"))
                   and it.get("status") in (200, "ok"))
         out.append(Provenance(
-            source_dataset_id=it.get("dataset_id") or it.get("source_dataset_id") or rows[0]["source_dataset_id"],
+            source_dataset_id=it.get("dataset_id") or it.get("source_dataset_id") or next(
+                (r["source_dataset_id"] for r in rows if r["variable"] != "irrigation"), rows[0]["source_dataset_id"]),
             title=it.get("title") or "DS2 Greece pilot feed",
             ds2_component=it.get("ds2_component"), endpoint_path=it.get("endpoint_path"),
             fetched_at_utc=it.get("fetched_at_utc"), window_start_utc=t0, window_end_utc=t1,
             origin="real", badge="DS2-LIVE" if called else "DS2-PATTERN"))
+    # datasets merged in without their own sidecar (e.g. the irrigation log): listed, but no DS2-LIVE claim
+    listed = {p.source_dataset_id for p in out}
+    for ds in sorted({r["source_dataset_id"] for r in rows} - listed):
+        sub = [r for r in rows if r["source_dataset_id"] == ds]
+        out.append(Provenance(
+            source_dataset_id=ds, title=IRRIGATION_TITLE if any(r["variable"] == "irrigation" for r in sub) else ds,
+            ds2_component=None, endpoint_path=None, fetched_at_utc=None,
+            window_start_utc=min(r["ts_utc"] for r in sub), window_end_utc=max(r["ts_utc"] for r in sub),
+            origin="real", badge="DS2-PATTERN"))
     return out
+
+
+IRRIGATION_TITLE = "AgroNIT Thessaly irrigation log (logged events, m³ -> mm by parcel area)"
+
+
+def shared_probe_facts(raw: list[dict], bundle) -> None:
+    """One physical soil probe can serve many fields in the feed; say how many (the blast radius of a bad probe)."""
+    fields: dict[str, set] = {}
+    for r in raw:
+        if r["variable"] in ("soil_tension", "soil_moisture"):
+            fields.setdefault(r["sensor_id"], set()).add(r["parcel_id"])
+    for p in bundle.parcels:
+        for sc in p.scorecards:
+            n = len(fields.get(sc.sensor_id, ()))
+            if sc.variable in ("soil_tension", "soil_moisture") and n > 1:
+                p.facts.append(_fact(
+                    f"{p.parcel_id}.{sc.sensor_id}.shared_fields", p.parcel_id, "derived",
+                    "Fields in the DS2 feed served by this same soil probe",
+                    "Αγροτεμάχια στα δεδομένα DS2 που εξυπηρετεί ο ίδιος αισθητήρας εδάφους",
+                    n, None, None, "real"))
 
 
 def main(argv: list[str] | None = None) -> Path:
@@ -64,6 +94,7 @@ def main(argv: list[str] | None = None) -> Path:
     a = ap.parse_args(argv)
 
     raw = [r for f in a.input for r in store.load_parquet(f)] if a.input else synth.generate(a.seed)
+    all_raw = raw
     if a.parcels:
         keep = set(a.parcels.split(","))
         raw = [r for r in raw if r["parcel_id"] in keep]
@@ -75,10 +106,13 @@ def main(argv: list[str] | None = None) -> Path:
     bundle = build_bundle(
         res, data_source="snapshot",
         provenance=load_provenance(a.provenance, rows) if a.input else None,
-        proof=None if a.input else synthetic_proof(res, a.seed),
+        # real data has no ground truth: report the seeded synthetic benchmark, labelled as such
+        proof=synthetic_proof(qcmod.run_qc(store.dedupe(synth.generate(a.seed))) if a.input else res, a.seed),
         audio_dir=a.out / "audio", hero=a.hero, cfg=load_config(extra=a.config),
         history=[json.loads(path.read_text()) for path in a.history] if a.history else None,
     )
+    if a.input:
+        shared_probe_facts(all_raw, bundle)
     a.out.mkdir(parents=True, exist_ok=True)
     con = store.connect(":memory:")
     store.write_table(con, res.rows)

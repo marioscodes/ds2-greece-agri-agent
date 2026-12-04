@@ -47,7 +47,7 @@ CONFIG = Path(__file__).with_name("parcels.yaml")
 FAULTS = {"STUCK", "OUTAGE", "OUT_OF_RANGE", "SPIKE", "DUPLICATE_CONFLICT", "AIR_GAP"}
 SCORE_WINDOW = timedelta(hours=48)
 STALE = timedelta(hours=24)
-SERIES_WINDOW = timedelta(days=5)
+SERIES_WINDOW = timedelta(days=14)  # the full real window: short windows left outage parcels with ~3 points
 VERDICT_ORDER = {"CHECK_SENSOR": 0, "WATER": 1, "NO_WATER": 2}
 CITATIONS = [
     Citation(short="Shock & Wang (2011), HortScience 46(2)", used_for_en="Watermark refill thresholds"),

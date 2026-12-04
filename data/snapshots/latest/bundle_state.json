@@ -56,6 +56,17 @@
    "window_end_utc": "2025-07-14T23:00:00Z",
    "origin": "real",
    "badge": "DS2-LIVE"
+  },
+  {
+   "source_dataset_id": "field-irrigation-v2",
+   "title": "AgroNIT Thessaly irrigation log (logged events, m³ -> mm by parcel area)",
+   "ds2_component": null,
+   "endpoint_path": null,
+   "fetched_at_utc": null,
+   "window_start_utc": "2025-07-02T03:00:00Z",
+   "window_end_utc": "2025-07-10T03:00:00Z",
+   "origin": "real",
+   "badge": "DS2-PATTERN"
   }
  ],
  "citations": [
@@ -69,7 +80,7 @@
   }
  ],
  "proof_stats": {
-  "regression": "not assessed",
+  "regression": "3/3 seeded faults caught, 0 false events (synthetic seed 42, not held-out)",
   "clean_false_events": "not assessed",
   "llm_context_tokens": null
  },
@@ -645,6 +656,18 @@
      "ts_utc": null,
      "origin": "assumed",
      "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "O11.1.gateway_24/node_1.shared_fields",
+     "parcel_id": "O11.1",
+     "kind": "derived",
+     "label_en": "Fields in the DS2 feed served by this same soil probe",
+     "label_el": "Αγροτεμάχια στα δεδομένα DS2 που εξυπηρετεί ο ίδιος αισθητήρας εδάφους",
+     "value": 18.0,
+     "unit": null,
+     "ts_utc": null,
+     "origin": "real",
+     "badge": "DS2-PATTERN"
     }
    ],
    "series": {
@@ -652,6 +675,1278 @@
     "variable": "soil_tension",
     "unit": "kPa",
     "raw": [
+     {
+      "ts_utc": "2025-07-01T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T04:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T05:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T06:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T07:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T04:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T05:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T06:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T07:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T04:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T05:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T06:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T07:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T04:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T05:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T06:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T07:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T04:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T05:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T06:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T07:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T04:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T05:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T06:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T07:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T04:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T05:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T06:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T07:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T04:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T05:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T06:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T07:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T08:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T09:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T10:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T11:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T12:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T14:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T15:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T16:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T17:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T18:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T19:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T20:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T21:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
      {
       "ts_utc": "2025-07-10T00:00:00Z",
       "value": 200.0,
@@ -1266,6 +2561,1278 @@
      }
     ],
     "cleaned": [
+     {
+      "ts_utc": "2025-07-01T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T04:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T05:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T06:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T07:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T04:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T05:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T06:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T07:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T04:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T05:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T06:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T07:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T04:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T05:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T06:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T07:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T04:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T05:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T06:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T07:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T04:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T05:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T06:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T07:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T04:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T05:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T06:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T07:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T04:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T05:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T06:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T07:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T08:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T09:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T10:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T11:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T12:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T14:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T15:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T16:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T17:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T18:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T19:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T20:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T21:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
      {
       "ts_utc": "2025-07-10T00:00:00Z",
       "value": null,
@@ -2379,6 +4946,18 @@
      "ts_utc": null,
      "origin": "assumed",
      "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "A49.1.gateway_56/node_1.shared_fields",
+     "parcel_id": "A49.1",
+     "kind": "derived",
+     "label_en": "Fields in the DS2 feed served by this same soil probe",
+     "label_el": "Αγροτεμάχια στα δεδομένα DS2 που εξυπηρετεί ο ίδιος αισθητήρας εδάφους",
+     "value": 2.0,
+     "unit": null,
+     "ts_utc": null,
+     "origin": "real",
+     "badge": "DS2-PATTERN"
     }
    ],
    "series": {
@@ -2386,6 +4965,48 @@
     "variable": "soil_tension",
     "unit": "kPa",
     "raw": [
+     {
+      "ts_utc": "2025-07-08T13:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T22:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T23:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T00:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T01:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T02:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T03:00:00Z",
+      "value": 200.0,
+      "flagged": true,
+      "imputed": false
+     },
      {
       "ts_utc": "2025-07-10T04:00:00Z",
       "value": 200.0,
@@ -2406,6 +5027,48 @@
      }
     ],
     "cleaned": [
+     {
+      "ts_utc": "2025-07-08T13:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T22:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T23:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T00:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T01:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T02:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T03:00:00Z",
+      "value": null,
+      "flagged": true,
+      "imputed": false
+     },
      {
       "ts_utc": "2025-07-10T04:00:00Z",
       "value": null,
@@ -2817,6 +5480,1290 @@
     "variable": "soil_tension",
     "unit": "kPa",
     "raw": [
+     {
+      "ts_utc": "2025-07-01T00:00:00Z",
+      "value": 95.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T01:00:00Z",
+      "value": 95.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T02:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T03:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T04:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T05:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T06:00:00Z",
+      "value": 95.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T07:00:00Z",
+      "value": 95.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T08:00:00Z",
+      "value": 94.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T09:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T10:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T11:00:00Z",
+      "value": 94.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T12:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T13:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T14:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T15:00:00Z",
+      "value": 95.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T16:00:00Z",
+      "value": 95.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T17:00:00Z",
+      "value": 95.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T18:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T19:00:00Z",
+      "value": 96.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T20:00:00Z",
+      "value": 97.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T21:00:00Z",
+      "value": 98.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T22:00:00Z",
+      "value": 98.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T23:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T01:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T02:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T03:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T04:00:00Z",
+      "value": 102.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T05:00:00Z",
+      "value": 101.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T06:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T07:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T08:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T09:00:00Z",
+      "value": 98.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T10:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T11:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T12:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T13:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T14:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T16:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T17:00:00Z",
+      "value": 101.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T18:00:00Z",
+      "value": 103.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T19:00:00Z",
+      "value": 105.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T20:00:00Z",
+      "value": 105.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T21:00:00Z",
+      "value": 106.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T22:00:00Z",
+      "value": 107.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T23:00:00Z",
+      "value": 108.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T00:00:00Z",
+      "value": 108.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T01:00:00Z",
+      "value": 109.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T02:00:00Z",
+      "value": 110.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T03:00:00Z",
+      "value": 111.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T04:00:00Z",
+      "value": 112.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T05:00:00Z",
+      "value": 111.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T06:00:00Z",
+      "value": 111.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T07:00:00Z",
+      "value": 109.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T08:00:00Z",
+      "value": 108.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T09:00:00Z",
+      "value": 107.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T10:00:00Z",
+      "value": 107.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T11:00:00Z",
+      "value": 107.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T12:00:00Z",
+      "value": 107.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T13:00:00Z",
+      "value": 107.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T14:00:00Z",
+      "value": 108.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T15:00:00Z",
+      "value": 109.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T16:00:00Z",
+      "value": 110.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T17:00:00Z",
+      "value": 112.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T18:00:00Z",
+      "value": 113.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T19:00:00Z",
+      "value": 115.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T20:00:00Z",
+      "value": 117.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T21:00:00Z",
+      "value": 119.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T22:00:00Z",
+      "value": 120.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T23:00:00Z",
+      "value": 122.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T00:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T01:00:00Z",
+      "value": 125.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T02:00:00Z",
+      "value": 127.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T03:00:00Z",
+      "value": 128.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T04:00:00Z",
+      "value": 129.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T05:00:00Z",
+      "value": 129.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T06:00:00Z",
+      "value": 128.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T07:00:00Z",
+      "value": 126.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T08:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T09:00:00Z",
+      "value": 121.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T10:00:00Z",
+      "value": 121.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T11:00:00Z",
+      "value": 121.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T12:00:00Z",
+      "value": 122.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T13:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T14:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T15:00:00Z",
+      "value": 125.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T16:00:00Z",
+      "value": 127.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T17:00:00Z",
+      "value": 129.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T18:00:00Z",
+      "value": 130.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T19:00:00Z",
+      "value": 132.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T20:00:00Z",
+      "value": 135.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T21:00:00Z",
+      "value": 137.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T22:00:00Z",
+      "value": 139.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T23:00:00Z",
+      "value": 142.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T00:00:00Z",
+      "value": 143.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T01:00:00Z",
+      "value": 145.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T02:00:00Z",
+      "value": 147.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T03:00:00Z",
+      "value": 150.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T04:00:00Z",
+      "value": 151.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T05:00:00Z",
+      "value": 150.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T06:00:00Z",
+      "value": 149.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T07:00:00Z",
+      "value": 146.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T08:00:00Z",
+      "value": 144.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T09:00:00Z",
+      "value": 142.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T10:00:00Z",
+      "value": 141.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T11:00:00Z",
+      "value": 142.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T12:00:00Z",
+      "value": 143.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T13:00:00Z",
+      "value": 144.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T14:00:00Z",
+      "value": 145.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T15:00:00Z",
+      "value": 146.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T16:00:00Z",
+      "value": 148.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T17:00:00Z",
+      "value": 150.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T18:00:00Z",
+      "value": 151.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T19:00:00Z",
+      "value": 154.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T20:00:00Z",
+      "value": 156.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T21:00:00Z",
+      "value": 159.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T22:00:00Z",
+      "value": 161.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T23:00:00Z",
+      "value": 163.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T00:00:00Z",
+      "value": 166.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T01:00:00Z",
+      "value": 169.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T02:00:00Z",
+      "value": 172.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T03:00:00Z",
+      "value": 175.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T04:00:00Z",
+      "value": 177.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T05:00:00Z",
+      "value": 176.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T06:00:00Z",
+      "value": 175.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T07:00:00Z",
+      "value": 171.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T08:00:00Z",
+      "value": 170.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T09:00:00Z",
+      "value": 169.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T10:00:00Z",
+      "value": 167.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T11:00:00Z",
+      "value": 167.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T12:00:00Z",
+      "value": 168.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T13:00:00Z",
+      "value": 170.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T14:00:00Z",
+      "value": 173.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T15:00:00Z",
+      "value": 174.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T16:00:00Z",
+      "value": 175.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T17:00:00Z",
+      "value": 177.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T18:00:00Z",
+      "value": 178.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T19:00:00Z",
+      "value": 183.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T20:00:00Z",
+      "value": 184.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T21:00:00Z",
+      "value": 186.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T22:00:00Z",
+      "value": 187.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T23:00:00Z",
+      "value": 191.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T00:00:00Z",
+      "value": 193.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T01:00:00Z",
+      "value": 197.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T02:00:00Z",
+      "value": 133.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T03:00:00Z",
+      "value": 4.333333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T04:00:00Z",
+      "value": 10.333333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T05:00:00Z",
+      "value": 10.666666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T06:00:00Z",
+      "value": 6.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T07:00:00Z",
+      "value": 2.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T08:00:00Z",
+      "value": 199.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T09:00:00Z",
+      "value": 198.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T10:00:00Z",
+      "value": 199.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T11:00:00Z",
+      "value": 199.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T12:00:00Z",
+      "value": 133.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T13:00:00Z",
+      "value": 3.3333333333333335,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T14:00:00Z",
+      "value": 7.666666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T15:00:00Z",
+      "value": 9.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T16:00:00Z",
+      "value": 10.666666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T17:00:00Z",
+      "value": 11.666666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T18:00:00Z",
+      "value": 11.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T19:00:00Z",
+      "value": 12.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T20:00:00Z",
+      "value": 15.666666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T21:00:00Z",
+      "value": 17.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T22:00:00Z",
+      "value": 20.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T23:00:00Z",
+      "value": 20.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T00:00:00Z",
+      "value": 21.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T01:00:00Z",
+      "value": 23.333333333333332,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T02:00:00Z",
+      "value": 25.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T03:00:00Z",
+      "value": 28.333333333333332,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T04:00:00Z",
+      "value": 31.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T05:00:00Z",
+      "value": 31.333333333333332,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T06:00:00Z",
+      "value": 29.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T07:00:00Z",
+      "value": 28.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T08:00:00Z",
+      "value": 30.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T09:00:00Z",
+      "value": 31.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T10:00:00Z",
+      "value": 32.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T11:00:00Z",
+      "value": 34.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T12:00:00Z",
+      "value": 35.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T13:00:00Z",
+      "value": 38.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T14:00:00Z",
+      "value": 42.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T15:00:00Z",
+      "value": 44.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T16:00:00Z",
+      "value": 45.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T17:00:00Z",
+      "value": 44.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T18:00:00Z",
+      "value": 42.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T19:00:00Z",
+      "value": 41.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T20:00:00Z",
+      "value": 41.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T21:00:00Z",
+      "value": 40.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T22:00:00Z",
+      "value": 41.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T23:00:00Z",
+      "value": 42.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T00:00:00Z",
+      "value": 45.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T01:00:00Z",
+      "value": 47.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T02:00:00Z",
+      "value": 49.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T03:00:00Z",
+      "value": 49.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T04:00:00Z",
+      "value": 49.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T05:00:00Z",
+      "value": 50.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T06:00:00Z",
+      "value": 49.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T07:00:00Z",
+      "value": 51.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T08:00:00Z",
+      "value": 54.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T09:00:00Z",
+      "value": 56.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T10:00:00Z",
+      "value": 59.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T11:00:00Z",
+      "value": 60.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T12:00:00Z",
+      "value": 61.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T13:00:00Z",
+      "value": 67.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T14:00:00Z",
+      "value": 72.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T15:00:00Z",
+      "value": 73.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T16:00:00Z",
+      "value": 67.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T17:00:00Z",
+      "value": 146.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T18:00:00Z",
+      "value": 145.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T19:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T20:00:00Z",
+      "value": 111.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T21:00:00Z",
+      "value": 92.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T22:00:00Z",
+      "value": 47.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T23:00:00Z",
+      "value": 28.0,
+      "flagged": false,
+      "imputed": false
+     },
      {
       "ts_utc": "2025-07-10T00:00:00Z",
       "value": 28.333333333333332,
@@ -3527,6 +7474,1290 @@
      }
     ],
     "cleaned": [
+     {
+      "ts_utc": "2025-07-01T00:00:00Z",
+      "value": 95.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T01:00:00Z",
+      "value": 95.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T02:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T03:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T04:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T05:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T06:00:00Z",
+      "value": 95.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T07:00:00Z",
+      "value": 95.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T08:00:00Z",
+      "value": 94.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T09:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T10:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T11:00:00Z",
+      "value": 94.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T12:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T13:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T14:00:00Z",
+      "value": 94.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T15:00:00Z",
+      "value": 95.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T16:00:00Z",
+      "value": 95.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T17:00:00Z",
+      "value": 95.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T18:00:00Z",
+      "value": 96.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T19:00:00Z",
+      "value": 96.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T20:00:00Z",
+      "value": 97.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T21:00:00Z",
+      "value": 98.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T22:00:00Z",
+      "value": 98.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T23:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T01:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T02:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T03:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T04:00:00Z",
+      "value": 102.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T05:00:00Z",
+      "value": 101.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T06:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T07:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T08:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T09:00:00Z",
+      "value": 98.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T10:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T11:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T12:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T13:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T14:00:00Z",
+      "value": 99.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T16:00:00Z",
+      "value": 101.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T17:00:00Z",
+      "value": 101.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T18:00:00Z",
+      "value": 103.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T19:00:00Z",
+      "value": 105.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T20:00:00Z",
+      "value": 105.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T21:00:00Z",
+      "value": 106.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T22:00:00Z",
+      "value": 107.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-02T23:00:00Z",
+      "value": 108.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T00:00:00Z",
+      "value": 108.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T01:00:00Z",
+      "value": 109.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T02:00:00Z",
+      "value": 110.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T03:00:00Z",
+      "value": 111.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T04:00:00Z",
+      "value": 112.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T05:00:00Z",
+      "value": 111.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T06:00:00Z",
+      "value": 111.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T07:00:00Z",
+      "value": 109.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T08:00:00Z",
+      "value": 108.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T09:00:00Z",
+      "value": 107.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T10:00:00Z",
+      "value": 107.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T11:00:00Z",
+      "value": 107.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T12:00:00Z",
+      "value": 107.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T13:00:00Z",
+      "value": 107.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T14:00:00Z",
+      "value": 108.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T15:00:00Z",
+      "value": 109.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T16:00:00Z",
+      "value": 110.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T17:00:00Z",
+      "value": 112.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T18:00:00Z",
+      "value": 113.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T19:00:00Z",
+      "value": 115.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T20:00:00Z",
+      "value": 117.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T21:00:00Z",
+      "value": 119.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T22:00:00Z",
+      "value": 120.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-03T23:00:00Z",
+      "value": 122.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T00:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T01:00:00Z",
+      "value": 125.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T02:00:00Z",
+      "value": 127.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T03:00:00Z",
+      "value": 128.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T04:00:00Z",
+      "value": 129.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T05:00:00Z",
+      "value": 129.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T06:00:00Z",
+      "value": 128.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T07:00:00Z",
+      "value": 126.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T08:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T09:00:00Z",
+      "value": 121.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T10:00:00Z",
+      "value": 121.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T11:00:00Z",
+      "value": 121.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T12:00:00Z",
+      "value": 122.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T13:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T14:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T15:00:00Z",
+      "value": 125.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T16:00:00Z",
+      "value": 127.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T17:00:00Z",
+      "value": 129.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T18:00:00Z",
+      "value": 130.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T19:00:00Z",
+      "value": 132.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T20:00:00Z",
+      "value": 135.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T21:00:00Z",
+      "value": 137.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T22:00:00Z",
+      "value": 139.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-04T23:00:00Z",
+      "value": 142.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T00:00:00Z",
+      "value": 143.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T01:00:00Z",
+      "value": 145.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T02:00:00Z",
+      "value": 147.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T03:00:00Z",
+      "value": 150.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T04:00:00Z",
+      "value": 151.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T05:00:00Z",
+      "value": 150.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T06:00:00Z",
+      "value": 149.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T07:00:00Z",
+      "value": 146.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T08:00:00Z",
+      "value": 144.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T09:00:00Z",
+      "value": 142.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T10:00:00Z",
+      "value": 141.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T11:00:00Z",
+      "value": 142.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T12:00:00Z",
+      "value": 143.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T13:00:00Z",
+      "value": 144.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T14:00:00Z",
+      "value": 145.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T15:00:00Z",
+      "value": 146.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T16:00:00Z",
+      "value": 148.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T17:00:00Z",
+      "value": 150.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T18:00:00Z",
+      "value": 151.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T19:00:00Z",
+      "value": 154.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T20:00:00Z",
+      "value": 156.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T21:00:00Z",
+      "value": 159.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T22:00:00Z",
+      "value": 161.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T23:00:00Z",
+      "value": 163.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T00:00:00Z",
+      "value": 166.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T01:00:00Z",
+      "value": 169.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T02:00:00Z",
+      "value": 172.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T03:00:00Z",
+      "value": 175.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T04:00:00Z",
+      "value": 177.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T05:00:00Z",
+      "value": 176.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T06:00:00Z",
+      "value": 175.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T07:00:00Z",
+      "value": 171.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T08:00:00Z",
+      "value": 170.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T09:00:00Z",
+      "value": 169.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T10:00:00Z",
+      "value": 167.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T11:00:00Z",
+      "value": 167.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T12:00:00Z",
+      "value": 168.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T13:00:00Z",
+      "value": 170.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T14:00:00Z",
+      "value": 173.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T15:00:00Z",
+      "value": 174.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T16:00:00Z",
+      "value": 175.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T17:00:00Z",
+      "value": 177.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T18:00:00Z",
+      "value": 178.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T19:00:00Z",
+      "value": 183.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T20:00:00Z",
+      "value": 184.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T21:00:00Z",
+      "value": 186.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T22:00:00Z",
+      "value": 187.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T23:00:00Z",
+      "value": 191.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T00:00:00Z",
+      "value": 193.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T01:00:00Z",
+      "value": 197.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T02:00:00Z",
+      "value": 133.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T03:00:00Z",
+      "value": 4.333333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T04:00:00Z",
+      "value": 10.333333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T05:00:00Z",
+      "value": 10.666666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T06:00:00Z",
+      "value": 6.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T07:00:00Z",
+      "value": 2.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T08:00:00Z",
+      "value": 199.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T09:00:00Z",
+      "value": 198.33333333333334,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T10:00:00Z",
+      "value": 199.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T11:00:00Z",
+      "value": 199.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T12:00:00Z",
+      "value": 133.66666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T13:00:00Z",
+      "value": 3.3333333333333335,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T14:00:00Z",
+      "value": 7.666666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T15:00:00Z",
+      "value": 9.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T16:00:00Z",
+      "value": 10.666666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T17:00:00Z",
+      "value": 11.666666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T18:00:00Z",
+      "value": 11.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T19:00:00Z",
+      "value": 12.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T20:00:00Z",
+      "value": 15.666666666666666,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T21:00:00Z",
+      "value": 17.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T22:00:00Z",
+      "value": 20.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T23:00:00Z",
+      "value": 20.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T00:00:00Z",
+      "value": 21.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T01:00:00Z",
+      "value": 23.333333333333332,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T02:00:00Z",
+      "value": 25.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T03:00:00Z",
+      "value": 28.333333333333332,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T04:00:00Z",
+      "value": 31.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T05:00:00Z",
+      "value": 31.333333333333332,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T06:00:00Z",
+      "value": 29.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T07:00:00Z",
+      "value": 28.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T08:00:00Z",
+      "value": 30.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T09:00:00Z",
+      "value": 31.666666666666668,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T10:00:00Z",
+      "value": 32.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T11:00:00Z",
+      "value": 34.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T12:00:00Z",
+      "value": 35.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T13:00:00Z",
+      "value": 38.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T14:00:00Z",
+      "value": 42.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T15:00:00Z",
+      "value": 44.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T16:00:00Z",
+      "value": 45.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T17:00:00Z",
+      "value": 44.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T18:00:00Z",
+      "value": 42.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T19:00:00Z",
+      "value": 41.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T20:00:00Z",
+      "value": 41.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T21:00:00Z",
+      "value": 40.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T22:00:00Z",
+      "value": 41.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T23:00:00Z",
+      "value": 42.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T00:00:00Z",
+      "value": 45.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T01:00:00Z",
+      "value": 47.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T02:00:00Z",
+      "value": 49.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T03:00:00Z",
+      "value": 49.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T04:00:00Z",
+      "value": 49.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T05:00:00Z",
+      "value": 50.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T06:00:00Z",
+      "value": 49.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T07:00:00Z",
+      "value": 51.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T08:00:00Z",
+      "value": 54.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T09:00:00Z",
+      "value": 56.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T10:00:00Z",
+      "value": 59.666666666666664,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T11:00:00Z",
+      "value": 60.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T12:00:00Z",
+      "value": 61.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T13:00:00Z",
+      "value": 67.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T14:00:00Z",
+      "value": 72.33333333333333,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T15:00:00Z",
+      "value": 73.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T16:00:00Z",
+      "value": 67.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T17:00:00Z",
+      "value": 146.5,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T18:00:00Z",
+      "value": 145.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T19:00:00Z",
+      "value": 123.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T20:00:00Z",
+      "value": 111.66666666666667,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T21:00:00Z",
+      "value": 92.0,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T22:00:00Z",
+      "value": 47.333333333333336,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T23:00:00Z",
+      "value": 28.0,
+      "flagged": false,
+      "imputed": false
+     },
      {
       "ts_utc": "2025-07-10T00:00:00Z",
       "value": 28.333333333333332,
@@ -4733,6 +9964,18 @@
      "ts_utc": "2025-07-14T23:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "D3.1.gateway_66/node_1.shared_fields",
+     "parcel_id": "D3.1",
+     "kind": "derived",
+     "label_en": "Fields in the DS2 feed served by this same soil probe",
+     "label_el": "Αγροτεμάχια στα δεδομένα DS2 που εξυπηρετεί ο ίδιος αισθητήρας εδάφους",
+     "value": 6.0,
+     "unit": null,
+     "ts_utc": null,
+     "origin": "real",
+     "badge": "DS2-PATTERN"
     }
    ],
    "series": {
@@ -4740,6 +9983,540 @@
     "variable": "soil_tension",
     "unit": "kPa",
     "raw": [
+     {
+      "ts_utc": "2025-07-01T00:00:00Z",
+      "value": 1.961533745129903,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T01:00:00Z",
+      "value": 1.2753161191940308,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T02:00:00Z",
+      "value": 0.9765729109446207,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T03:00:00Z",
+      "value": 0.9413270950317383,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T04:00:00Z",
+      "value": 1.0819997390111287,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T05:00:00Z",
+      "value": 1.2226259311040242,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T06:00:00Z",
+      "value": 1.7495509386062622,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T15:00:00Z",
+      "value": 6.892613410949707,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T16:00:00Z",
+      "value": 6.769111792246501,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T17:00:00Z",
+      "value": 6.591557661692302,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T18:00:00Z",
+      "value": 6.555786927541097,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T19:00:00Z",
+      "value": 6.573672294616699,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T20:00:00Z",
+      "value": 6.627328395843506,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T21:00:00Z",
+      "value": 6.626725514729817,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T22:00:00Z",
+      "value": 6.662496248881022,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T23:00:00Z",
+      "value": 6.768555800120036,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T00:00:00Z",
+      "value": 6.840003490447998,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T01:00:00Z",
+      "value": 6.840003490447998,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T02:00:00Z",
+      "value": 6.840003490447998,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T03:00:00Z",
+      "value": 6.892613410949707,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T04:00:00Z",
+      "value": 7.124423185984294,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T05:00:00Z",
+      "value": 7.230778853098552,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T06:00:00Z",
+      "value": 7.301712512969971,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T07:00:00Z",
+      "value": 7.231530984242757,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T08:00:00Z",
+      "value": 7.231530984242757,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T09:00:00Z",
+      "value": 7.159890015920003,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T10:00:00Z",
+      "value": 7.088249047597249,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T11:00:00Z",
+      "value": 7.088249047597249,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T12:00:00Z",
+      "value": 7.052074909210205,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T13:00:00Z",
+      "value": 7.088249047597249,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T14:00:00Z",
+      "value": 7.231530984242757,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T15:00:00Z",
+      "value": 7.196064154307048,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T16:00:00Z",
+      "value": 7.160597324371338,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T17:00:00Z",
+      "value": 7.052074909210205,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T18:00:00Z",
+      "value": 6.945223331451416,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T19:00:00Z",
+      "value": 7.124423185984294,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T20:00:00Z",
+      "value": 7.266997814178467,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T21:00:00Z",
+      "value": 7.336427211761475,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T22:00:00Z",
+      "value": 7.444233735402425,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T23:00:00Z",
+      "value": 7.620412985483806,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T00:00:00Z",
+      "value": 7.799442291259766,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T01:00:00Z",
+      "value": 7.942564646402995,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T02:00:00Z",
+      "value": 8.048432032267252,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T03:00:00Z",
+      "value": 8.262356440226236,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T04:00:00Z",
+      "value": 8.547822952270508,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T05:00:00Z",
+      "value": 8.796442349751791,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T06:00:00Z",
+      "value": 9.011048316955566,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T07:00:00Z",
+      "value": 9.082112312316895,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T08:00:00Z",
+      "value": 9.11812655131022,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T09:00:00Z",
+      "value": 9.082112312316895,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T10:00:00Z",
+      "value": 9.082112312316895,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T11:00:00Z",
+      "value": 9.154140790303549,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T12:00:00Z",
+      "value": 9.25982666015625,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T13:00:00Z",
+      "value": 9.347602844238281,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T14:00:00Z",
+      "value": 9.472063700358072,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T15:00:00Z",
+      "value": 9.900391896565756,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T16:00:00Z",
+      "value": 9.899841944376627,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T17:00:00Z",
+      "value": 9.68645159403483,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T18:00:00Z",
+      "value": 9.68645159403483,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T19:00:00Z",
+      "value": 9.972041447957357,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T20:00:00Z",
+      "value": 10.205013751983643,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T06:00:00Z",
+      "value": 11.357270405210297,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T07:00:00Z",
+      "value": 12.012527465820312,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T08:00:00Z",
+      "value": 11.760473251342773,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T09:00:00Z",
+      "value": 11.72380797068278,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T10:00:00Z",
+      "value": 11.472636540730795,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T11:00:00Z",
+      "value": 11.260489145914713,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T12:00:00Z",
+      "value": 10.90155283610026,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T13:00:00Z",
+      "value": 10.545196533203125,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T14:00:00Z",
+      "value": 10.096675872802734,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T15:00:00Z",
+      "value": 9.722767194112143,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T16:00:00Z",
+      "value": 9.188738187154135,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T17:00:00Z",
+      "value": 8.546682675679525,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T18:00:00Z",
+      "value": 7.798787275950114,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T19:00:00Z",
+      "value": 7.158987522125244,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T20:00:00Z",
+      "value": 6.555759906768799,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T21:00:00Z",
+      "value": 5.810476620992024,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T22:00:00Z",
+      "value": 5.349262475967407,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T23:00:00Z",
+      "value": 4.890536467234294,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T00:00:00Z",
+      "value": 4.430370648701985,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T01:00:00Z",
+      "value": 3.9360429445902505,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T02:00:00Z",
+      "value": 3.546945333480835,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T03:00:00Z",
+      "value": 3.3348090648651123,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T12:00:00Z",
+      "value": 2.890161703372824,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T13:00:00Z",
+      "value": 2.8063666820526123,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T14:00:00Z",
+      "value": 2.8061792850494385,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T15:00:00Z",
+      "value": 2.965659022331238,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T16:00:00Z",
+      "value": 2.983229080835978,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T17:00:00Z",
+      "value": 2.9480889638264975,
+      "flagged": false,
+      "imputed": false
+     },
      {
       "ts_utc": "2025-07-10T03:00:00Z",
       "value": 3.291816053719356,
@@ -5174,6 +10951,540 @@
      }
     ],
     "cleaned": [
+     {
+      "ts_utc": "2025-07-01T00:00:00Z",
+      "value": 1.961533745129903,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T01:00:00Z",
+      "value": 1.2753161191940308,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T02:00:00Z",
+      "value": 0.9765729109446207,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T03:00:00Z",
+      "value": 0.9413270950317383,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T04:00:00Z",
+      "value": 1.0819997390111287,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T05:00:00Z",
+      "value": 1.2226259311040242,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-01T06:00:00Z",
+      "value": 1.7495509386062622,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T15:00:00Z",
+      "value": 6.892613410949707,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T16:00:00Z",
+      "value": 6.769111792246501,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T17:00:00Z",
+      "value": 6.591557661692302,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T18:00:00Z",
+      "value": 6.555786927541097,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T19:00:00Z",
+      "value": 6.573672294616699,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T20:00:00Z",
+      "value": 6.627328395843506,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T21:00:00Z",
+      "value": 6.626725514729817,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T22:00:00Z",
+      "value": 6.662496248881022,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-05T23:00:00Z",
+      "value": 6.768555800120036,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T00:00:00Z",
+      "value": 6.840003490447998,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T01:00:00Z",
+      "value": 6.840003490447998,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T02:00:00Z",
+      "value": 6.840003490447998,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T03:00:00Z",
+      "value": 6.892613410949707,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T04:00:00Z",
+      "value": 7.124423185984294,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T05:00:00Z",
+      "value": 7.230778853098552,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T06:00:00Z",
+      "value": 7.301712512969971,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T07:00:00Z",
+      "value": 7.231530984242757,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T08:00:00Z",
+      "value": 7.231530984242757,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T09:00:00Z",
+      "value": 7.159890015920003,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T10:00:00Z",
+      "value": 7.088249047597249,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T11:00:00Z",
+      "value": 7.088249047597249,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T12:00:00Z",
+      "value": 7.052074909210205,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T13:00:00Z",
+      "value": 7.088249047597249,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T14:00:00Z",
+      "value": 7.231530984242757,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T15:00:00Z",
+      "value": 7.196064154307048,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T16:00:00Z",
+      "value": 7.160597324371338,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T17:00:00Z",
+      "value": 7.052074909210205,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T18:00:00Z",
+      "value": 6.945223331451416,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T19:00:00Z",
+      "value": 7.124423185984294,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T20:00:00Z",
+      "value": 7.266997814178467,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T21:00:00Z",
+      "value": 7.336427211761475,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T22:00:00Z",
+      "value": 7.444233735402425,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-06T23:00:00Z",
+      "value": 7.620412985483806,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T00:00:00Z",
+      "value": 7.799442291259766,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T01:00:00Z",
+      "value": 7.942564646402995,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T02:00:00Z",
+      "value": 8.048432032267252,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T03:00:00Z",
+      "value": 8.262356440226236,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T04:00:00Z",
+      "value": 8.547822952270508,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T05:00:00Z",
+      "value": 8.796442349751791,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T06:00:00Z",
+      "value": 9.011048316955566,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T07:00:00Z",
+      "value": 9.082112312316895,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T08:00:00Z",
+      "value": 9.11812655131022,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T09:00:00Z",
+      "value": 9.082112312316895,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T10:00:00Z",
+      "value": 9.082112312316895,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T11:00:00Z",
+      "value": 9.154140790303549,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T12:00:00Z",
+      "value": 9.25982666015625,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T13:00:00Z",
+      "value": 9.347602844238281,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T14:00:00Z",
+      "value": 9.472063700358072,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T15:00:00Z",
+      "value": 9.900391896565756,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T16:00:00Z",
+      "value": 9.899841944376627,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T17:00:00Z",
+      "value": 9.68645159403483,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T18:00:00Z",
+      "value": 9.68645159403483,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T19:00:00Z",
+      "value": 9.972041447957357,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-07T20:00:00Z",
+      "value": 10.205013751983643,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T06:00:00Z",
+      "value": 11.357270405210297,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T07:00:00Z",
+      "value": 12.012527465820312,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T08:00:00Z",
+      "value": 11.760473251342773,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T09:00:00Z",
+      "value": 11.72380797068278,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T10:00:00Z",
+      "value": 11.472636540730795,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T11:00:00Z",
+      "value": 11.260489145914713,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T12:00:00Z",
+      "value": 10.90155283610026,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T13:00:00Z",
+      "value": 10.545196533203125,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T14:00:00Z",
+      "value": 10.096675872802734,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T15:00:00Z",
+      "value": 9.722767194112143,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T16:00:00Z",
+      "value": 9.188738187154135,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T17:00:00Z",
+      "value": 8.546682675679525,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T18:00:00Z",
+      "value": 7.798787275950114,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T19:00:00Z",
+      "value": 7.158987522125244,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T20:00:00Z",
+      "value": 6.555759906768799,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T21:00:00Z",
+      "value": 5.810476620992024,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T22:00:00Z",
+      "value": 5.349262475967407,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-08T23:00:00Z",
+      "value": 4.890536467234294,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T00:00:00Z",
+      "value": 4.430370648701985,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T01:00:00Z",
+      "value": 3.9360429445902505,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T02:00:00Z",
+      "value": 3.546945333480835,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T03:00:00Z",
+      "value": 3.3348090648651123,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T12:00:00Z",
+      "value": 2.890161703372824,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T13:00:00Z",
+      "value": 2.8063666820526123,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T14:00:00Z",
+      "value": 2.8061792850494385,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T15:00:00Z",
+      "value": 2.965659022331238,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T16:00:00Z",
+      "value": 2.983229080835978,
+      "flagged": false,
+      "imputed": false
+     },
+     {
+      "ts_utc": "2025-07-09T17:00:00Z",
+      "value": 2.9480889638264975,
+      "flagged": false,
+      "imputed": false
+     },
      {
       "ts_utc": "2025-07-10T03:00:00Z",
       "value": 3.291816053719356,
