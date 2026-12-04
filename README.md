@@ -23,8 +23,15 @@ Raw IoT sensor feeds (gaps, flatlined probes, unit drift, mixed timestamps) brea
 ## Quick Start
 ```bash
 uv sync
-make contract-check   # contract + fixtures + tool tests
+make test
+make snapshot-synthetic
 ```
+
+To fetch real AgroNIT data, set `DS2_TOKEN_SOIL_WEATHER` and
+`DS2_TOKEN_IRRIGATION` in your local `.env` and run `make snapshot-real`.
+
+To generate spoken briefs after building a snapshot, run
+`uv run --with edge-tts python scripts/make_audio.py --engine edge-tts`.
 
 ## Data pipeline (Person A)
 

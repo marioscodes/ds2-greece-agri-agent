@@ -50,7 +50,7 @@ CROPS = {  # normalizedCrop -> (en, el)
     "grape": ("grape", "αμπέλι"), "vineyard": ("grape", "αμπέλι"), "almond": ("almond", "αμυγδαλιά"),
     "walnut": ("walnut", "καρυδιά"), "tomato": ("tomato", "ντομάτα"), "alfalfa": ("alfalfa", "μηδική"),
     "clingstone_peach": ("clingstone peach", "συμπύρηνη ροδακινιά"), "potato": ("potato", "πατάτα"),
-    "wine_grape": ("wine grape", "οινοποιήσιμο αμπέλι"), "table_grape": ("table grape", "επιτραπέζιο αμπέλι"),
+    "wine_grape": ("wine grape", "οινοποιήσιμο σταφύλι"), "table_grape": ("table grape", "επιτραπέζιο σταφύλι"),
     "plum": ("plum", "δαμασκηνιά"), "pistachio": ("pistachio", "φιστικιά"), "quince": ("quince", "κυδωνιά"),
 }
 

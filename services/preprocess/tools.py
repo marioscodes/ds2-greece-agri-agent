@@ -95,7 +95,7 @@ def resolve_parcel(query: str) -> Parcel | ToolError:
     return ToolError(
         code="ambiguous_parcel",
         message_en=f"'{query}' matches several parcels.",
-        message_el=f"Το «{query}» ταιριάζει σε πολλά αγροτεμάχια.",
+        message_el=f"Το «{query}» αντιστοιχεί σε περισσότερα από ένα αγροτεμάχια.",
         candidates=[p.parcel_id for p in loose],
     )
 
@@ -158,9 +158,14 @@ def simulate_irrigation_plan(
 
     facts = [
         f("planned_mm", "Planned dose", "Προγραμματισμένη δόση", mm, "mm", kind="assumption", origin="assumed"),
-        f("delta_m3", "Water difference vs calendar", "Διαφορά νερού έναντι ημερολογίου", delta_m3, "m3"),
-        f("delta_eur", "Cost difference vs calendar", "Διαφορά κόστους έναντι ημερολογίου", delta_eur, "EUR"),
+        f("delta_m3", "Water difference vs calendar", "Διαφορά νερού έναντι σταθερού προγράμματος", delta_m3, "m3"),
+        f("delta_eur", "Cost difference vs calendar", "Διαφορά κόστους έναντι σταθερού προγράμματος", delta_eur, "EUR"),
         f("hours", "Irrigation run time", "Διάρκεια ποτίσματος", hours, "h"),
+        f("baseline_mm", "Calendar schedule dose (config default)", "Δόση σταθερού προγράμματος (προεπιλεγμένη ρύθμιση)",
+          a.baseline_mm, "mm", kind="assumption", origin="assumed"),
+        f("area_ha", "Parcel area", "Έκταση αγροτεμαχίου", a.area_ha, "ha", kind="assumption", origin="assumed"),
+        f("horizon_days", "Scenario horizon", "Χρονικός ορίζοντας σεναρίου", a.horizon_days, "days",
+          kind="assumption", origin="assumed"),
     ]
     return SimulationResult(
         parcel_id=pid, planned_mm=mm, baseline_mm=a.baseline_mm, delta_mm=delta_mm,

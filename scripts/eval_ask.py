@@ -32,7 +32,7 @@ from services.preprocess import tools
 QUESTIONS = ROOT / "evals" / "ask_questions.yaml"
 SNAPSHOT = ROOT / "data" / "snapshots" / "latest"
 BUDGET_MS = 3000
-SIM_FACT = r"\.sim\.\d+(?:_\d+)?\.(?:planned_mm|delta_m3|delta_eur|hours)"
+SIM_FACT = r"\.sim\.\d+(?:_\d+)?\.(?:planned_mm|delta_m3|delta_eur|hours|baseline_mm|area_ha|horizon_days)"
 VERDICT_WORDS = {
     "CHECK_SENSOR": {
         "en": ["check sensor", "check the sensor", "check probe", "check the probe", "sensor fault"],

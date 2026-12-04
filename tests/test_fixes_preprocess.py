@@ -153,3 +153,17 @@ def test_synth_duplicate_uses_nearest_received_row_when_target_is_lost():
     assert dup["ts_utc"] != target
     assert abs(dup["ts_utc"] - target) == min(abs(r["ts_utc"] - target) for r in received)
     assert sum("DUPLICATE_CONFLICT" in r["qc_flags"] for r in store.dedupe(rows)) == 1
+
+
+def test_simulation_cites_baseline_area_horizon(monkeypatch):
+    """Issue #6: every quantity printed in a savings answer has a fact."""
+    from services.preprocess import tools
+    monkeypatch.setenv("DATA_SOURCE", "fixtures")
+    pid = tools.get_farm_status().parcels[0].parcel_id
+    r = tools.simulate_irrigation_plan(pid, "25,5 mm")
+    facts = {f.fact_id.rsplit(".", 1)[-1]: f for f in r.facts}
+    assert (facts["baseline_mm"].value, facts["baseline_mm"].unit) == (r.baseline_mm, "mm")
+    assert (facts["area_ha"].value, facts["area_ha"].unit) == (r.area_ha, "ha")
+    assert (facts["horizon_days"].value, facts["horizon_days"].unit) == (r.horizon_days, "days")
+    assert all(facts[k].kind == "assumption" and facts[k].origin == "assumed" for k in ("baseline_mm", "area_ha", "horizon_days"))
+    assert set(r.fact_ids) == {f.fact_id for f in r.facts}

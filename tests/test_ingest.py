@@ -2,8 +2,10 @@ import json
 from datetime import UTC, datetime
 
 import duckdb
+import httpx
 
 from contracts.models import Observation, VerifyLiveResponse
+from services.ds2_ingest import client
 from services.ds2_ingest.mapper import map_raw, write_raw_obs
 from services.ds2_ingest.verify_live import verify_live
 
@@ -60,12 +62,21 @@ def test_map_flat_localizes_and_quarantines_dst(tmp_path, caplog):
     assert "Quarantined 2 rows" in caplog.text
 
 
-def test_verify_live_unreachable(monkeypatch):
-    monkeypatch.setenv("DS2_BASE_URL", "http://127.0.0.1:9")
+def test_verify_live_unreachable(monkeypatch, tmp_path):
+    from services.ds2_ingest import verify_live as _vl
+    monkeypatch.setattr(_vl, "SNAPSHOT", tmp_path / "obs_long.parquet")  # pretend a snapshot is served
+
+    def unreachable(request):
+        raise httpx.ConnectError("simulated connection failure", request=request)
+
+    monkeypatch.setattr(client, "load_env", lambda: None)
+    monkeypatch.setenv("DS2_BASE_URL", "https://ds2.invalid")
     monkeypatch.setenv("DS2_AUTH_MODE", "none")
     monkeypatch.setenv("DS2_VERIFY_SOURCE", "thingsboard_example")
     monkeypatch.setenv("DS2_VERIFY_PATH", "/telemetry")
-    response = VerifyLiveResponse.model_validate(verify_live().model_dump())
+    with httpx.Client(transport=httpx.MockTransport(unreachable)) as mock_client:
+        monkeypatch.setattr(client.httpx, "stream", mock_client.stream)
+        response = VerifyLiveResponse.model_validate(verify_live().model_dump())
     assert response.call_status == "unavailable"
     assert response.coverage is None
     assert response.overlap_count == 0

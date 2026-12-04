@@ -13,8 +13,15 @@ from services.ds2_ingest.fetch import render_params
 from services.ds2_ingest.mapper import _load_schema, map_raw
 
 ROOT = Path(__file__).resolve().parents[2]
-_snap = Path(os.environ.get("SNAPSHOT_DIR", "data/snapshots/latest"))
-SNAPSHOT = (_snap if _snap.is_absolute() else ROOT / _snap) / "obs_long.parquet"
+# Test override; otherwise resolved per call from the same env the API serves (DATA_SOURCE/SNAPSHOT_DIR).
+SNAPSHOT: Path | None = None
+
+
+def _snapshot() -> Path:
+    if SNAPSHOT is not None:
+        return Path(SNAPSHOT)
+    snap = Path(os.environ.get("SNAPSHOT_DIR", "data/snapshots/latest"))
+    return (snap if snap.is_absolute() else ROOT / snap) / "obs_long.parquet"
 # compare sensor-fault flags only: GAP_SHORT / PENDING_CONFIRMATION depend on the window length
 FAULT_FLAGS = {"OUT_OF_RANGE", "OUTAGE", "STUCK", "SPIKE", "DUPLICATE_CONFLICT"}
 
@@ -34,7 +41,7 @@ def _snapshot_flags():
     with duckdb.connect() as conn:
         conn.execute("SET TimeZone = 'UTC'")
         rows = conn.execute(
-            "SELECT parcel_id, sensor_id, variable, ts_utc, qc_flags FROM read_parquet(?)", [str(SNAPSHOT)]
+            "SELECT parcel_id, sensor_id, variable, ts_utc, qc_flags FROM read_parquet(?)", [str(_snapshot())]
         ).fetchall()
     return _flag_sets(
         {"parcel_id": parcel, "sensor_id": sensor, "variable": variable, "ts_utc": ts, "qc_flags": flags}
@@ -46,7 +53,7 @@ def _snapshot_end():
     try:
         with duckdb.connect() as conn:
             conn.execute("SET TimeZone = 'UTC'")
-            return conn.execute("SELECT max(ts_utc) FROM read_parquet(?)", [str(SNAPSHOT)]).fetchone()[0]
+            return conn.execute("SELECT max(ts_utc) FROM read_parquet(?)", [str(_snapshot())]).fetchone()[0]
     except Exception:
         return None
 
@@ -80,7 +87,7 @@ def _verify_agronit(checked_at) -> VerifyLiveResponse:
     try:
         from services.preprocess.qc import qc_observations
 
-        bundle = json.loads((SNAPSHOT.parent / "bundle_state.json").read_text())
+        bundle = json.loads((_snapshot().parent / "bundle_state.json").read_text())
         hero = bundle["manifest"]["hero_parcel_id"]
         meta = yaml.safe_load(agronit.FIELDS_YAML.read_text())["parcels"].get(hero, {})
         end = _snapshot_end() or checked_at
@@ -94,7 +101,7 @@ def _verify_agronit(checked_at) -> VerifyLiveResponse:
             conn.execute("SET TimeZone = 'UTC'")
             snap = conn.execute(
                 "SELECT parcel_id, sensor_id, variable, ts_utc, value, qc_flags FROM read_parquet(?) WHERE parcel_id = ?",
-                [str(SNAPSHOT), hero]).fetchall()
+                [str(_snapshot()), hero]).fetchall()
         snap_map = {(pa, se, va, ts): (v, set(f or []) & FAULT_FLAGS) for pa, se, va, ts, v, f in snap}
         live = {_key(r): r for r in qc_observations(rows)}
         overlap = [k for k in live if k in snap_map]
@@ -123,6 +130,13 @@ def verify_live() -> VerifyLiveResponse:
     from services.ds2_ingest.client import load_env
 
     load_env()
+    if SNAPSHOT is None and (os.getenv("DATA_SOURCE", "fixtures") == "fixtures" or not _snapshot().exists()):
+        # the UI is showing fixtures (or no snapshot): never report a comparison against other data
+        return VerifyLiveResponse(
+            call_status="unavailable", coverage=None, ds2_component=None, endpoint_path=None,
+            window_start_utc=None, window_end_utc=None, overlap_count=0, flags_agree=None,
+            message_en="No comparable snapshot is being served (fixture data); live check skipped.",
+            checked_at_utc=checked_at)
     if os.getenv("DS2_TOKEN_SOIL_WEATHER") and "agronit" in agronit._base():
         return _verify_agronit(checked_at)
     endpoint = os.getenv("DS2_VERIFY_PATH")
