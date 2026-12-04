@@ -3,6 +3,17 @@ sources:
   thingsboard_example:
     format: thingsboard
     dataset_id: thingsboard-example
+    title: AgroNIT Thessaly soil tension (ThingsBoard)
+    ds2_component: null          # e.g. "DS2 Data Share (DSHARE)" once confirmed
+    # RAW readings only (agg=NONE): aggregated/interval data forward-fills and hides outages.
+    endpoint_path: /api/plugins/telemetry/DEVICE/<device-uuid>/values/timeseries
+    params:
+      keys: tension
+      startTs: "{start_ms}"
+      endTs: "{end_ms}"
+      agg: NONE
+      limit: 100000
+      orderBy: ASC
     timezone: Europe/Athens
     timestamp_format: epoch_ms
     origin: real

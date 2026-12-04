@@ -77,7 +77,14 @@ def main() -> int:
                         payload = {}
                     paths = payload.get("paths") if isinstance(payload, dict) else None
                     if isinstance(paths, dict):
-                        matches.extend(endpoint for endpoint in paths if MATCH.search(endpoint))
+                        spec = CATALOG.with_name("openapi" + path.replace("/", "_").rstrip("_") + ".json")
+                        spec.parent.mkdir(parents=True, exist_ok=True)
+                        spec.write_text(json.dumps(payload))
+                        hits = [e for e in paths if MATCH.search(e)]
+                        # agri-looking paths first, then every GET path (telemetry APIs are often generic)
+                        gets = [e for e, ops in paths.items() if isinstance(ops, dict) and "get" in ops]
+                        matches.extend(hits + [e for e in gets if e not in hits])
+                        statuses.append(f"{path}: {len(paths)} paths saved to {spec}")
             statuses.append(f"{path} OK")
         except (httpx.HTTPError, OSError, ValueError, KeyError) as error:
             statuses.append(f"{path} unavailable ({type(error).__name__})")

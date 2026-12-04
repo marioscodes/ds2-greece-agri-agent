@@ -1,7 +1,7 @@
 """Compare a single DS2 telemetry fetch against the saved observations."""
 
 import os
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -9,6 +9,7 @@ import duckdb
 
 from contracts.models import VerifyLiveResponse
 from services.ds2_ingest.client import DS2Client
+from services.ds2_ingest.fetch import render_params
 from services.ds2_ingest.mapper import _load_schema, map_raw
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,6 +42,15 @@ def _snapshot_flags():
     )
 
 
+def _snapshot_end():
+    try:
+        with duckdb.connect() as conn:
+            conn.execute("SET TimeZone = 'UTC'")
+            return conn.execute("SELECT max(ts_utc) FROM read_parquet(?)", [str(SNAPSHOT)]).fetchone()[0]
+    except Exception:
+        return None
+
+
 def _flags_agree(rows, snapshot, overlap):
     try:
         from services.preprocess.qc import qc_observations
@@ -66,7 +76,10 @@ def verify_live() -> VerifyLiveResponse:
         with TemporaryDirectory() as directory:
             raw_path = Path(directory) / "live.json"
             stage = "request"
-            provenance = client.save_raw(endpoint, source.get("params"), raw_path)
+            # ask DS2 for the snapshot's last 48 h so the comparison can overlap
+            end = _snapshot_end() or checked_at
+            params = render_params(source.get("params"), end - timedelta(hours=48), end)
+            provenance = client.save_raw(endpoint, params, raw_path)
             endpoint = provenance["endpoint_path"]
             stage = "mapping"
             rows = map_raw(raw_path, source_key)

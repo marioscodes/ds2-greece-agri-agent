@@ -9,6 +9,17 @@ from time import monotonic
 import httpx
 
 
+def load_env(path: Path = Path(__file__).resolve().parents[2] / ".env") -> None:
+    """Minimal .env loader (no extra dependency); real environment variables win."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
 def _required(name):
     value = os.getenv(name)
     if not value:
@@ -18,6 +29,7 @@ def _required(name):
 
 class DS2Client:
     def __init__(self, timeout: float = 5.0):
+        load_env()
         self.base_url = _required("DS2_BASE_URL")
         self.mode = os.getenv("DS2_AUTH_MODE", "none").lower()
         self.timeout = timeout
@@ -29,12 +41,18 @@ class DS2Client:
             self._auth = httpx.BasicAuth(_required("DS2_USERNAME"), _required("DS2_PASSWORD"))
         elif self.mode == "api_key":
             self._headers["X-API-Key"] = _required("DS2_API_KEY")
-        elif self.mode not in {"keycloak", "none"}:
+        elif self.mode not in {"keycloak", "thingsboard", "none"}:
             raise ValueError("Unsupported DS2_AUTH_MODE")
 
     def _bearer(self):
         started = monotonic()
         if self._token and started < self._refresh_at:
+            return self._token
+        if self.mode == "thingsboard":  # POST /api/auth/login -> JWT, sent as X-Authorization
+            response = httpx.post(f"{self.base_url.rstrip('/')}/api/auth/login", timeout=self.timeout,
+                                  json={"username": _required("DS2_USERNAME"), "password": _required("DS2_PASSWORD")})
+            response.raise_for_status()
+            self._token, self._refresh_at = response.json()["token"], started + 600
             return self._token
         data = {"client_id": _required("DS2_KEYCLOAK_CLIENT_ID"), "grant_type": "client_credentials"}
         if username := os.getenv("DS2_USERNAME"):
@@ -56,6 +74,8 @@ class DS2Client:
         headers = self._headers.copy()
         if self.mode == "keycloak":
             headers["Authorization"] = f"Bearer {self._bearer()}"
+        elif self.mode == "thingsboard":
+            headers["X-Authorization"] = f"Bearer {self._bearer()}"
         url = f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
         return {"url": url, "params": params, "headers": headers, "auth": self._auth, "timeout": self.timeout}
 
