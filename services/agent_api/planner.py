@@ -12,7 +12,7 @@ from contracts.models import AskRequest, AskResponse, FallbackReason, ToolName
 from services.agent_api.ask import answer_question, question_tool
 from services.preprocess.tools import normalize
 
-PLANNER_TIMEOUT = 2.4
+PLANNER_TIMEOUT = 1.3
 TOOL_NAMES = get_args(ToolName)
 MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
@@ -21,7 +21,7 @@ class OffTopic(Exception):
     """The model judged the question unrelated to the farm."""
 
 
-ROUTE_TIMEOUT = 1.6
+ROUTE_TIMEOUT = 1.3
 TOTAL_BUDGET = 3.0
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 
@@ -110,6 +110,59 @@ async def gemini_phrase(question: str, answer_text: str, locale: str, api_key: s
     return text
 
 
+ISSUE_WORDS = {"STUCK": "stuck on one value", "SPIKE": "sudden spikes", "OUT_OF_RANGE": "impossible values",
+               "AIR_GAP": "did not react to watering", "OUTAGE": "stopped sending data", "RANGE": "impossible values"}
+
+
+def answer_context(result: AskResponse) -> str:
+    """Everything the checked tools know for this answer, as plain lines. Gemini may use only this."""
+    from services.preprocess import tools
+    lines = [f"CHECKED ANSWER: {result.answer_text}"]
+    label = "label_el" if result.locale == "el" else "label_en"
+    for fact in result.facts:
+        if fact.value is not None:
+            lines.append(f"- {getattr(fact, label)}: {fact.value}{(' ' + fact.unit) if fact.unit else ''}")
+    call = result.tool_call
+    pid = (call.args or {}).get("parcel") if call else None
+    if pid:
+        p = next((x for x in tools.load_bundle().parcels if x.parcel_id == pid), None)
+        if p is not None:
+            lines.append(f"FIELD {p.parcel_id}: {p.crop_en} ({p.crop_el}), area {p.assumptions.area_ha} ha, "
+                         f"{p.assumptions.irrigation_type} irrigation")
+            lines.append(f"VERDICT: {p.card.verdict}; raw sensor alone would say {p.verdict_pair.raw}")
+            lines.append(f"HEADLINE: {getattr(p.card, 'headline_' + result.locale)}")
+            if p.series:
+                lines.append(f"WARNING: {getattr(p.series, 'callout_' + result.locale) or p.series.callout_en}")
+            for sc in p.scorecards:
+                lines.append(f"SENSOR {sc.variable} (#{sc.sensor_id.split('/')[0].split('_')[-1]}): trust {sc.grade}, "
+                             f"{sc.score}/100, problem: {ISSUE_WORDS.get(sc.top_issue or '', 'none')}, "
+                             f"used for advice: {'no' if sc.excluded_from_advice else 'yes'}")
+            lines.append(f"WATER WHEN SOIL DRYNESS REACHES {p.assumptions.kpa_refill} kPa; "
+                         f"SOIL IS FULL AT {p.assumptions.kpa_fc} kPa")
+    return "\n".join(lines)
+
+
+async def gemini_answer(question: str, result: AskResponse, api_key: str, model: str, timeout: float) -> str:
+    """Answer the farmer's actual question from the checked context. Numbers must come from that context."""
+    context = answer_context(result)
+    language = "Greek" if result.locale == "el" else "English"
+    system = (
+        f"You are a friendly, practical field agronomist answering a farmer in {language}. Answer the QUESTION "
+        "directly in 1-3 short sentences, using ONLY the CONTEXT (checked sensor data). Lead with what to do. "
+        "Never invent, round or compute numbers: copy numbers exactly from the CONTEXT. If the CONTEXT does not "
+        "contain the answer, say so briefly and give the recommended action. Plain words, no jargon: say "
+        "'how dry the soil is' not 'tension', 'sensor' not gateway ids, 'field' not 'parcel'. Keep field codes "
+        "like O11.1. If several fields are listed, mention every field, most urgent first. "
+        'Return JSON {"answer": text}.'
+    )
+    schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+    out = await _generate(api_key, model, system, f"QUESTION: {question}\nCONTEXT:\n{context}", schema, timeout)
+    text = str(out["answer"]).strip()
+    if not text or len(text) > 700 or not _numbers(text) <= _numbers(context):
+        raise ValueError("Answer failed the number guard")
+    return text
+
+
 async def answer(request: AskRequest) -> AskResponse:
     started = perf_counter()
     expected = question_tool(normalize(request.question))
@@ -152,8 +205,7 @@ async def answer(request: AskRequest) -> AskResponse:
         if remaining > 0.5:
             try:
                 async with asyncio.timeout(remaining):
-                    phrased = await gemini_phrase(request.question, result.answer_text, result.locale, key, model,
-                                                  remaining)
+                    phrased = await gemini_answer(request.question, result, key, model, remaining)
                 result = result.model_copy(update={"answer_text": phrased})
             except Exception:  # keep the checked deterministic wording
                 pass

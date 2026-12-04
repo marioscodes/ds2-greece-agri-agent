@@ -60,10 +60,6 @@ export function Stage({ status, ...field }: StageProps) {
           <a className="route-button" href={pageUrl("mobile", field.parcel.parcel_id, field.locale)}>
             <ArrowUpRight size={18} aria-hidden="true" />{field.locale === "el" ? "Προβολή κινητού" : "Mobile view"}
           </a>
-          <Button aria-expanded={open} aria-controls="xray" onClick={toggle}>
-            {open ? <PanelRightClose size={18} aria-hidden="true" /> : <PanelRightOpen size={18} aria-hidden="true" />}
-            {advancedDetailsCopy[field.locale]}
-          </Button>
         </div>
       </header>
       <main className={"stage-grid" + (open ? " stage-grid-open" : "")}>

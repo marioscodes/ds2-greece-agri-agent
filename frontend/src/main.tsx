@@ -28,14 +28,7 @@ function MobileField({ status, ...field }: Omit<FieldProps, "lens" | "embedded">
   return (
     <main className="mobile-route">
       <FieldView {...field} lens="cleaned" onParcel={id => { setLens(undefined); field.onParcel(id); }}
-        beforeTranscript={<>
-          <Button className="mobile-evidence-toggle" variant="outline" aria-expanded={open} aria-controls="xray"
-            onClick={() => setOpen(value => !value)}>
-            {advancedDetailsCopy[field.locale]}<Chevron size={19} aria-hidden="true" />
-          </Button>
-          <XRayPanel open={open} parcel={field.parcel} status={status} lens={lens ?? defaultEvidenceLens(field.parcel)}
-            onLens={setLens} locale={field.locale} />
-        </>} />
+        />
     </main>
   );
 }
