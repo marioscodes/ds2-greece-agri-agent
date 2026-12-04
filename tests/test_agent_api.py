@@ -51,6 +51,47 @@ def test_bilingual_ask(client, case):
     assert errors == []
 
 
+@pytest.mark.parametrize("question", [
+    "Should I water parcel X99.1?",
+    "Should I water the banana?",
+    "Χρειάζεται πότισμα η μπανάνα;",
+])
+def test_ask_clarifies_an_unknown_target_despite_the_open_parcel(client, monkeypatch, question):
+    def unexpected_tool(*_):
+        pytest.fail("An unknown target called a parcel tool")
+
+    monkeypatch.setattr(tools, "get_parcel_diagnostics", unexpected_tool)
+    payload = client.post("/api/ask", json={"question": question, "parcel_id": "O11.1"}).json()
+    assert payload["status"] == "clarification"
+    assert payload["tool_call"] is None and payload["clarification_options"]
+
+
+def test_ask_contextual_hint_and_bilingual_farm_priority(client):
+    parcel = client.post("/api/ask", json={
+        "question": "Do I need to water this parcel tonight?", "parcel_id": "O11.1",
+    }).json()
+    assert parcel["tool_call"]["args"]["parcel"] == "O11.1"
+
+    farm = client.post("/api/ask", json={
+        "question": "Ποιο αγροτεμάχιο χρειάζεται πότισμα πρώτο;", "parcel_id": "O11.1",
+    }).json()
+    assert farm["status"] == "answered" and farm["tool_call"]["name"] == "get_farm_status"
+
+
+def test_ask_clarification_round_trip_keeps_the_simulation_dose(client):
+    first = client.post("/api/ask", json={
+        "question": "Simulate 25.5 mm on peach or wine grape", "parcel_id": "O11.1",
+    }).json()
+    assert first["status"] == "clarification" and len(first["clarification_options"]) == 2
+
+    selected = client.post("/api/ask", json={
+        "question": "Simulate 25.5 mm on Z1.1 or Z1.1", "parcel_id": "Z1.1",
+    }).json()
+    assert selected["status"] == "answered"
+    assert selected["tool_call"]["name"] == "simulate_irrigation_plan"
+    assert selected["tool_call"]["args"] == {"parcel": "Z1.1", "planned_mm": "25.5"}
+
+
 @pytest.mark.parametrize(("provider_action", "mode", "reason"), [
     ("accept", "llm", None),
     ("wrong_tool", "deterministic_fallback", "invalid_args"),

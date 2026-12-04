@@ -1,42 +1,60 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  CalendarDays, Check, ChevronDown, Droplets, MapPin, Pause, Sprout, TriangleAlert, Volume2,
+  CalendarDays, Check, Droplets, MapPin, Pause, Sprout, TriangleAlert, Volume2,
 } from "lucide-react";
 import { audioUrl } from "../api";
-import { localDate, verdictCopy, type Lens } from "../presentation";
+import { factValue, localDate, productName, verdictCopy, type Lens } from "../presentation";
 import type { AudioClip, Locale, Parcel, ParcelSummary } from "../types/contracts";
+import { ParcelPicker } from "./parcel-picker";
 import { Button, Card, cn } from "./ui";
 
 const words = {
   en: {
-    title: "Field check", date: "Demo clock", label: "Parcel", region: "Thessaly · AgroNIT",
-    tank: "Tension reserve", trust: "Sensor trust", saved: "Water savings", unavailable: "Unavailable",
-    language: "Language", raw: "Raw readings suggest watering", rawNote: "Unfiltered sensor reading",
-    airGap: "The probe stayed at its dry limit after irrigation.", listen: "Listen", pause: "Pause",
-    transcript: "Transcript", noAudio: "Audio is unavailable. You can still read the transcript.",
+    title: "Field check", date: "Demo clock", label: "Farm parcels", region: "AgroNIT · Greece",
+    tank: "Tension reserve", trust: "Sensor trust", saved: "Water savings", notMeasured: "Not measured", notAssessed: "Not assessed",
+    trusted: "Trusted", caution: "Use with care", flagged: "Not trusted",
+    language: "Language", raw: "Raw sensor alone", ignored: "not used for advice",
+    dose: "Planned dose", defaultDose: "config default", athens: "Athens time",
+    nextCheck: (probe?: string) => `Check ${probe ? "probe #" + probe : "the sensor"} and its contact with the soil before deciding whether to water.`,
+    listen: "Listen", pause: "Pause", transcript: "Read transcript", noClip: "Audio wasn’t recorded for this field.",
+    noAudio: "Audio is unavailable. You can still read the transcript.",
     parcelError: "Unable to load that parcel. Try choosing it again.", fixture: "Synthetic fixture",
   },
   el: {
-    title: "Έλεγχος αγρού", date: "Ημερομηνία δείγματος", label: "Αγροτεμάχιο", region: "Θεσσαλία · AgroNIT",
-    tank: "Απόθεμα υγρασίας", trust: "Αξιοπιστία αισθητήρα", saved: "Εξοικονόμηση νερού", unavailable: "Μη διαθέσιμο",
-    language: "Γλώσσα", raw: "Οι αρχικές μετρήσεις δείχνουν πότισμα", rawNote: "Αφιλτράριστη μέτρηση",
-    airGap: "Η ένδειξη έμεινε στο όριο ξηρότητας μετά το πότισμα.", listen: "Άκουσε", pause: "Παύση",
-    transcript: "Κείμενο", noAudio: "Ο ήχος δεν είναι διαθέσιμος. Το κείμενο είναι διαθέσιμο παρακάτω.",
+    title: "Έλεγχος αγρού", date: "Ημερομηνία δείγματος", label: "Αγροτεμάχια", region: "AgroNIT · Ελλάδα",
+    tank: "Απόθεμα υγρασίας", trust: "Αξιοπιστία αισθητήρα", saved: "Εξοικονόμηση νερού", notMeasured: "Δεν μετρήθηκε", notAssessed: "Δεν εκτιμήθηκε",
+    trusted: "Αξιόπιστος", caution: "Με επιφύλαξη", flagged: "Μη αξιόπιστος",
+    language: "Γλώσσα", raw: "Μόνο η αρχική ένδειξη", ignored: "δεν χρησιμοποιείται για τη σύσταση",
+    dose: "Δόση ποτίσματος", defaultDose: "προεπιλογή", athens: "Ώρα Αθήνας",
+    nextCheck: (probe?: string) => `Ελέγξτε ${probe ? "τον αισθητήρα #" + probe : "τον αισθητήρα"} και την επαφή του με το έδαφος πριν αποφασίσετε αν θα ποτίσετε.`,
+    listen: "Άκουσε", pause: "Παύση", transcript: "Διάβασε το κείμενο", noClip: "Δεν υπάρχει ηχογράφηση για αυτό το αγροτεμάχιο.",
+    noAudio: "Ο ήχος δεν είναι διαθέσιμος. Μπορείς να διαβάσεις το κείμενο.",
     parcelError: "Δεν φορτώθηκε το αγροτεμάχιο. Επιλέξτε το ξανά.", fixture: "Συνθετικό δείγμα",
   },
 };
 
 export function Brand() {
-  return <div className="field-brand"><span className="brand-icon"><Sprout size={24} aria-hidden="true" /></span>Greench</div>;
+  return <div className="field-brand"><span className="brand-icon"><Sprout size={24} aria-hidden="true" /></span>{productName}</div>;
 }
 
-const wave = [9, 15, 22, 12, 26, 17, 28, 21, 14, 24, 12, 16, 8];
+export function LocaleSwitch({ locale, onLocale }: Pick<FieldProps, "locale" | "onLocale">) {
+  return <div className="locale-switch" role="group" aria-label={words[locale].language}>
+    <button type="button" lang="en" aria-pressed={locale === "en"} onClick={() => onLocale("en")}>EN</button>
+    <button type="button" lang="el" aria-pressed={locale === "el"} onClick={() => onLocale("el")}>ΕΛ</button>
+  </div>;
+}
+
+export function DemoClock({ demoClock, locale }: Pick<FieldProps, "demoClock" | "locale">) {
+  return <p className="field-clock"><CalendarDays size={16} aria-hidden="true" />
+    <span>{words[locale].date} · <time dateTime={demoClock}>{localDate(demoClock, locale)}</time></span>
+  </p>;
+}
 
 function stamp(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 }
 
-function AudioBrief({ clip, transcript, locale }: { clip?: AudioClip; transcript: string; locale: Locale }) {
+function AudioBrief({ clip, transcript, locale }: { clip: AudioClip; transcript: string; locale: Locale }) {
   const copy = words[locale];
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -53,32 +71,21 @@ function AudioBrief({ clip, transcript, locale }: { clip?: AudioClip; transcript
   }
 
   return (
-    <Card className="audio-card" aria-label={copy.transcript}>
-      {clip && <>
+    <div className="verdict-audio">
         <audio ref={audio} src={audioUrl(clip.audio_path)} preload="none"
           onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
           onTimeUpdate={event => setElapsed(event.currentTarget.currentTime)}
           onEnded={() => { setPlaying(false); setElapsed(0); }}
           onError={() => { setPlaying(false); setFailed(true); }} />
-        <div className="audio-controls">
-          <Button className="audio-button" onClick={toggleAudio}>
-            {playing ? <Pause size={19} aria-hidden="true" /> : <Volume2 size={19} aria-hidden="true" />}
-            {playing ? copy.pause : copy.listen}
-          </Button>
-          <div className="waveform" aria-hidden="true">{wave.map((height, index) =>
-            <i key={index} className={elapsed / clip.duration_s >= (index + 1) / wave.length ? "wave-played" : ""}
-              style={{ height }} />
-          )}</div>
+        <Button className="audio-button" onClick={toggleAudio}
+          style={{ "--played": `${clip.duration_s > 0 ? Math.min(elapsed / clip.duration_s, 1) * 100 : 0}%` } as CSSProperties}>
+          {playing ? <Pause size={19} aria-hidden="true" /> : <Volume2 size={19} aria-hidden="true" />}
+          {playing ? copy.pause : copy.listen}
           <span className="audio-time">{playing ? stamp(elapsed) + " / " : ""}{stamp(Math.round(clip.duration_s))}</span>
-        </div>
-      </>}
-      <div className="transcript">
-        <span>{copy.transcript}</span>
-        <p>{transcript}</p>
-        {playing && locale === "el" && clip && <p className="audio-caption" lang="en">{clip.caption_en}</p>}
+        </Button>
         {failed && <p className="audio-unavailable" role="status">{copy.noAudio}</p>}
-      </div>
-    </Card>
+        <details className="transcript"><summary>{copy.transcript}</summary><p>{transcript}</p></details>
+    </div>
   );
 }
 
@@ -98,66 +105,77 @@ export type FieldProps = {
 
 export function FieldView({
   parcel, parcels, locale, lens, demoClock, embedded, pending, parcelError, synthetic, onParcel, onLocale,
-  beforeTranscript, afterTranscript,
-}: FieldProps & { beforeTranscript?: ReactNode; afterTranscript?: ReactNode }) {
+  beforeTranscript,
+}: FieldProps & { beforeTranscript?: ReactNode }) {
   const copy = words[locale];
   const verdict = parcel.verdict_pair[lens];
-  const rawComparison = lens === "raw" && verdict !== parcel.verdict_pair.cleaned;
-  const airGap = parcel.scorecards.some(score => score.variable === "soil_tension" && score.flag_counts.AIR_GAP > 0);
+  const rawComparison = lens === "raw";
   const VerdictIcon = verdict === "CHECK_SENSOR" ? TriangleAlert : verdict === "WATER" ? Droplets : Check;
   const Title = embedded ? "h2" : "h1";
   const talk = locale === "el" ? parcel.card.spoken_brief_el : parcel.card.spoken_brief_en;
+  const clip = parcel.card.audio.find(item => item.locale === locale);
+  const dose = parcel.facts.find(fact => fact.fact_id === parcel.parcel_id + ".plan.mm" && fact.value !== null);
+  const when = parcel.facts.find(fact => fact.fact_id === parcel.parcel_id + ".plan.when" && fact.value !== null);
+  const probe = parcel.series?.sensor_id.match(/^gateway_(\d+)\//)?.[1];
   const metrics = parcel.card.kpis;
-  const savings = metrics.find(kpi => kpi.key === "water_savings");
 
   return (
     <div className="field-view" lang={locale}>
+      {!embedded &&
       <header className="field-header">
         <Brand />
-        <div className="locale-switch" role="group" aria-label={copy.language}>
-          <button type="button" lang="en" aria-pressed={locale === "en"} onClick={() => onLocale("en")}>EN</button>
-          <button type="button" lang="el" aria-pressed={locale === "el"} onClick={() => onLocale("el")}>ΕΛ</button>
-        </div>
-      </header>
+        <LocaleSwitch locale={locale} onLocale={onLocale} />
+      </header>}
       <div className="field-content">
         <div className="field-context">
           <p className="field-region"><MapPin size={14} aria-hidden="true" /> {synthetic ? copy.fixture : copy.region}</p>
-          <Title>{copy.title}</Title>
-          <p className="field-clock"><CalendarDays size={16} aria-hidden="true" />
-            <span>{copy.date} · <time dateTime={demoClock}>{localDate(demoClock, locale)}</time></span>
-          </p>
+          <Title className="sr-only">{copy.title}</Title>
+          {!embedded && <DemoClock demoClock={demoClock} locale={locale} />}
         </div>
-        <label className="parcel-picker">
-          <span>{copy.label}</span>
-          <select value={parcel.parcel_id} onChange={event => onParcel(event.target.value)} disabled={pending}>
-            {parcels.map(item => (
-              <option key={item.parcel_id} value={item.parcel_id}>{locale === "el" ? item.name_el : item.name_en.replace(" " + item.parcel_id, " · " + item.parcel_id)}</option>
-            ))}
-          </select>
-          <ChevronDown size={20} aria-hidden="true" />
-        </label>
+        <ParcelPicker label={copy.label} locale={locale} parcels={parcels}
+          value={parcel.parcel_id} pending={pending} onChange={onParcel} />
         {parcelError && <p className="field-error" role="status">{copy.parcelError}</p>}
-        <section className={cn("field-verdict", "verdict-" + verdict.toLowerCase())} aria-live="polite">
-          <p className="verdict-label"><VerdictIcon size={19} aria-hidden="true" />{verdictCopy[verdict][locale]}</p>
-          <h2>{rawComparison ? copy.raw : locale === "el" ? parcel.card.headline_el : parcel.card.headline_en}</h2>
-          {rawComparison ? <p>{copy.rawNote}</p> : airGap && <p>{copy.airGap}</p>}
+        <section className={cn("field-verdict", rawComparison ? "field-verdict-raw" : "verdict-" + verdict.toLowerCase())} aria-live="polite">
+          <p className="verdict-label"><VerdictIcon size={19} aria-hidden="true" />{rawComparison ? copy.raw : verdictCopy[verdict][locale]}</p>
+          <h2 title={rawComparison ? undefined : parcel.card.fact_ids.join(", ")}>
+            {rawComparison ? verdictCopy[verdict][locale] : locale === "el" ? parcel.card.headline_el : parcel.card.headline_en}
+          </h2>
+          {rawComparison ? <p>{copy.ignored}</p> : <>
+            {verdict === "CHECK_SENSOR" && <p className="verdict-next" title={parcel.card.fact_ids.join(", ")}>{copy.nextCheck(probe)}</p>}
+            {verdict === "WATER" && (dose || when) && <div className="verdict-plan">
+              {dose && <div title={dose.fact_id}><strong>{factValue(dose, locale)}</strong>
+                <span>{copy.dose}{dose.origin === "assumed" && " · " + copy.defaultDose}</span></div>}
+              {when && <div title={when.fact_id}><strong>{factValue(when, locale).replace(/ Europe\/Athens$/, "")}</strong><span>{copy.athens}</span></div>}
+            </div>}
+            {parcel.verdict_pair.raw !== verdict && <p className="verdict-comparison">
+              {copy.raw} · <s>{verdictCopy[parcel.verdict_pair.raw][locale]}</s> · {copy.ignored}
+            </p>}
+            {clip && <AudioBrief key={parcel.parcel_id + locale} clip={clip} transcript={talk} locale={locale} />}
+          </>}
         </section>
         <dl className="field-kpis">
-          {([["water_tank", copy.tank], ["sensor_trust", copy.trust]] as const).map(([key, label]) => {
+          {([["water_tank", copy.tank], ["sensor_trust", copy.trust], ["water_savings", copy.saved]] as const).map(([key, label]) => {
             const metric = metrics.find(item => item.key === key);
-            return <div className="kpi-card" key={key}>
+            const state = metric?.status ?? "unavailable";
+            const detail = locale === "el" ? metric?.detail_el : metric?.detail_en;
+            return <div className={cn("kpi-card", "kpi-" + state, key === "water_savings" && "savings-card")}
+              key={key} title={metric?.fact_ids.join(", ")}>
               <dt>{label}</dt>
-              <dd>{!metric || metric.status === "unavailable" ? copy.unavailable : locale === "el" ? metric.display_el : metric.display_en}</dd>
+              <dd>{!metric || state === "unavailable" ? key === "water_tank" ? copy.notMeasured : copy.notAssessed
+                : key === "sensor_trust" ? <><span className="grade-tile">{metric.value}</span>
+                  <span>{state === "flagged" ? copy.flagged : state === "caution" ? copy.caution : copy.trusted}</span></>
+                : locale === "el" ? metric.display_el : metric.display_en}
+                {key === "water_tank" && state !== "unavailable" && typeof metric?.value === "number" &&
+                  <meter min={0} max={100} value={metric.value} aria-label={label} />}
+              </dd>
+              {detail && (state === "unavailable" || key === "water_savings") && <dd className="kpi-detail">{detail}</dd>}
             </div>;
           })}
-          <div className="savings-card">
-            <div><dt>{copy.saved}</dt><dd className="kpi-detail">{locale === "el" ? savings?.detail_el : savings?.detail_en}</dd></div>
-            <dd>{(locale === "el" ? savings?.display_el : savings?.display_en) ?? "—"}</dd>
-          </div>
         </dl>
         {beforeTranscript}
-        <AudioBrief key={parcel.parcel_id + locale} clip={parcel.card.audio.find(clip => clip.locale === locale)} transcript={talk} locale={locale} />
-        {afterTranscript}
+        {!clip && <Card className="audio-card"><p className="panel-copy">{copy.noClip}</p>
+          <details className="transcript"><summary>{copy.transcript}</summary><p>{talk}</p></details>
+        </Card>}
       </div>
     </div>
   );
