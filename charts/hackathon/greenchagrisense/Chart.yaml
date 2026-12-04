@@ -1,6 +1,6 @@
 apiVersion: v2
-name: agrisense
-description: AgriSense DS2 - trustworthy irrigation advice from DS2 Greece pilot sensor data (FluxCD HelmRelease on ds2modulebase4)
+name: greenchagrisense
+description: Team Greench - AgriSense DS2 - trustworthy irrigation advice from DS2 Greece pilot sensor data (FluxCD HelmRelease on ds2modulebase4)
 
 # A chart can be either an 'application' or a 'library' chart.
 #
@@ -25,4 +25,4 @@ appVersion: "0.1.0"
 
 annotations:
   category: "Hackathon"
-  frontendUrlPrefix: "agrisenseui"
+  frontendUrlPrefix: "greenchagrisenseui"

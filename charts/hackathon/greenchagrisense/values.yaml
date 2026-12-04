@@ -4,7 +4,7 @@
 # Optional secrets (send to the mentors separately, never commit them):
 #   LLM_API_KEY             Gemini key -> Ask phrasing via LLM planner (otherwise deterministic fallback)
 #   DS2_TOKEN_SOIL_WEATHER  AgroNIT soil & weather token -> enables the "Verify Live DS2" button
-agrisensecomponent1:
+greenchagrisensecomponent1:
   config:
     DATA_SOURCE: "snapshot"
     SNAPSHOT_DIR: "/app/data/snapshots/latest"

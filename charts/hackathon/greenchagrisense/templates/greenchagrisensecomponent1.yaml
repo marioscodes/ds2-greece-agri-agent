@@ -1,7 +1,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: {{ .Release.Name }}-agrisensecomponent1
+  name: {{ .Release.Name }}-greenchagrisensecomponent1
   namespace: {{ .Release.Namespace }}
 spec:
   interval: 10m
@@ -16,14 +16,14 @@ spec:
       interval: 10m
   values:
     app:
-      name: agrisensecomponent1
+      name: greenchagrisensecomponent1
       port: 8000            # uvicorn listens on 0.0.0.0:8000 inside the container
       env: true
     image:
-      name: agrisense-ds2   # image saved with: docker save -o agrisense-ds2_0.1.0.tar agrisense-ds2:0.1.0
+      name: greench-agrisense   # image saved with: docker save -o greench-agrisense_0.1.0.tar greench-agrisense:0.1.0
       tag: "0.1.0"
     service:
       port: 8080
     module:
       name: {{ .Release.Name }}
-    {{- toYaml .Values.agrisensecomponent1 | nindent 4 }}
+    {{- toYaml .Values.greenchagrisensecomponent1 | nindent 4 }}

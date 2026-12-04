@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "agrisense.name" -}}
+{{- define "greenchagrisense.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -10,7 +10,7 @@ Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.
 */}}
-{{- define "agrisense.fullname" -}}
+{{- define "greenchagrisense.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -26,16 +26,16 @@ If release name contains chart name it will be used as a full name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "agrisense.chart" -}}
+{{- define "greenchagrisense.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "agrisense.labels" -}}
-helm.sh/chart: {{ include "agrisense.chart" . }}
-{{ include "agrisense.selectorLabels" . }}
+{{- define "greenchagrisense.labels" -}}
+helm.sh/chart: {{ include "greenchagrisense.chart" . }}
+{{ include "greenchagrisense.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -45,17 +45,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "agrisense.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "agrisense.name" . }}
+{{- define "greenchagrisense.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "greenchagrisense.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "agrisense.serviceAccountName" -}}
+{{- define "greenchagrisense.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "agrisense.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "greenchagrisense.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
