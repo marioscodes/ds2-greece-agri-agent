@@ -3,7 +3,7 @@
 **Trustworthy irrigation advice from DS2 sensor data, with an AI agronomist that explains it in plain English or Greek.**
 Team Greench · DS2 Hackathon 2026 · Greece Precision Agriculture pilot (AgroNIT, Thessaly)
 
-[Submission brief](./docs/SUBMISSION.md) · [Marketplace and sandbox deployment](./docs/MARKETPLACE.md) · [Data findings](./docs/DATA_FINDINGS.md)
+[Submission brief](./docs/SUBMISSION.md) · [Data findings](./docs/DATA_FINDINGS.md)
 
 ## What it does
 
@@ -37,14 +37,14 @@ Open `http://localhost:8000/` (desktop) or `http://localhost:8000/mobile` (phone
 
 Run `make test` for the test suite and `make final-check` for the full pre-submission check.
 
-## Docker and DS2 Marketplace
+## Docker and Helm
 
 ```bash
 docker build -t greench:0.1.0 .
 docker run -p 8000:8000 greench:0.1.0
 ```
 
-The container listens on port 8000, runs as a non-root user and works on a read-only filesystem. The sandbox Helm chart is `charts/hackathon/greench/` (`app.name: greenchcomponent1`, expected URL `https://greenchcomponent1.hackathon.ds2.icelab.cloud`). See [MARKETPLACE.md](./docs/MARKETPLACE.md).
+The container listens on port 8000, runs as a non-root user and works on a read-only filesystem. A Helm chart based on the hackathon template is in `charts/hackathon/greench/`.
 
 ## Architecture
 
