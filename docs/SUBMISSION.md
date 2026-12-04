@@ -11,7 +11,7 @@ AgriSense DS2 turns real AgroNIT telemetry from Thessaly into irrigation guidanc
 | Z1.1 | Wine grape | `WATER` | `WATER` |
 | D3.1 | Potato | `NO_WATER` | `NO_WATER` |
 
-**QC and limits.** QC checks ranges, flat runs, missing hours, Hampel spikes, and dry readings that persist after logged irrigation. Hourly means lack uplink IDs, so the feed supports gap-based outage detection and flat-run flags, with packet-based stuck-versus-outage confirmation unavailable. The `-1000` error sentinel can also contaminate hourly means. Parcels assigned to the same gateway and node share readings from one physical sensor. Refill thresholds are indicative. Method references are Shock & Wang (2011) for soil-water tension and Pearson et al. (2016) for the Hampel filter.
+**QC and limits.** QC checks ranges, flat runs, missing hours, Hampel spikes, and dry readings that persist after logged irrigation. Hourly means lack uplink IDs, so the feed supports gap-based outage detection and flat-run flags, with packet-based stuck-versus-outage confirmation unavailable. The `-1000` error sentinel can also contaminate hourly means. Parcels assigned to the same gateway and node share readings from one physical sensor. Refill thresholds are indicative. Method references are Shock & Wang (2011) for soil-water tension and Pearson et al. (2016) for the Hampel filter. Known gap: on 7 July 2025 Z1.1's probe jumps between about 3 and 200 kPa within hours (an intermittent open circuit, not soil drying) and these readings pass QC. A drying-rate rule catches them but also drops Z1.1's trust from B to D, so it is not shipped yet ([issue #10](https://github.com/marioscodes/ds2-greece-agri-agent/issues/10)).
 
 **Run from `main`.** With the release image available, run:
 
