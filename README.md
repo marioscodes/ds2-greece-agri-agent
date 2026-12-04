@@ -1,20 +1,25 @@
-# DS2 Greece Precision Agriculture AI Agent
+# Greench
 
-[Hackathon submission](./docs/SUBMISSION.md) · [Marketplace publishing and sandbox deployment](./docs/MARKETPLACE.md)
+**Trustworthy irrigation advice from DS2 sensor data, with an AI agronomist that explains it in plain English or Greek.**
+Team Greench · DS2 Hackathon 2026 · Greece Precision Agriculture pilot (AgroNIT, Thessaly)
 
-A **preprocessing-first AI agent** built on the **DS2 (DataSpace, DataShare 2.0)** APIs for the **Greece Precision Agriculture Pilot** (AgroNIT / DigiAgro DS).
+[Submission brief](./docs/SUBMISSION.md) · [Marketplace and sandbox deployment](./docs/MARKETPLACE.md) · [Data findings](./docs/DATA_FINDINGS.md)
 
-## Architecture
+## What it does
 
-- `services/ds2_ingest/` fetches AgroNIT records and verifies snapshot readings against live DS2.
-- `services/preprocess/` builds the DuckDB `obs_long` data product, flags sensor faults, and produces verdicts and evidence for the deterministic tools.
-- `services/agent_api/` serves the snapshot and handles English and Greek questions with an optional Gemini planner.
-- `frontend/` provides the mobile field view at `/mobile` and the X-Ray evidence view at `/`.
-- `contracts/` defines the shared schemas. `Dockerfile` packages the app. `charts/hackathon/greench/` targets the DS2 sandbox, and `charts/agrisense-ds2/` is the generic standalone Helm chart.
+Farm sensors fail quietly. A soil probe stuck at its dry maximum looks exactly like a field that needs water, so raw data would tell the farmer to irrigate a field that is fine.
+Greench checks the sensors first, then gives one clear action per field.
 
-## Quick Start
+- **Sensor checks before advice:** stuck values, impossible readings, data gaps, spikes, and probes that do not react to watering are flagged. A faulty sensor turns the advice into **Check the sensor** instead of a false **Water**.
+- **One action per field:** *Water 25 mm before dawn*, *No need to water*, or *Check the sensor*, plus a farm overview ranked by urgency.
+- **AI agronomist (Gemini):** answers questions and follow-ups (“why not today?”, “how much?”, “and the peaches?”) in plain English or Greek and handles greetings and small talk. Python and DuckDB compute every number; Gemini only chooses the tool and words the answer. A guard rejects any answer containing a number that is not in the checked data, and the app falls back to built-in answers without a key.
+- **Plain language:** technical labels are reworded for farmers on the fly by Gemini, with the built-in wording as the fallback.
+- **Live DS2 check:** fetches recent readings from the DS2 data service and confirms they match the saved data (shown with a `DS2-LIVE` badge only after success).
+- **Two views:** a phone field view at `/mobile` and a desktop view at `/` with the phone, evidence chart, sensor health, readings, field setup, farm overview and data sources.
 
-From the repository root, start the app with the included AgroNIT snapshot. The frontend build uses Node.js 22, as in the Docker image.
+The demo uses real AgroNIT data up to **15 July 2025** for three fields: peach **O11.1** (probe #24 stuck at 200 kPa → check the sensor), wine grape **Z1.1** (water 25 mm before dawn) and potato **D3.1** (no water needed).
+
+## Quick start
 
 ```bash
 uv sync
@@ -23,36 +28,42 @@ npm --prefix frontend run build
 DATA_SOURCE=snapshot SNAPSHOT_DIR=data/snapshots/latest uv run uvicorn services.agent_api.app:app --port 8000
 ```
 
-Open `http://localhost:8000/` or `http://localhost:8000/mobile`. The bundled snapshot and deterministic English and Greek Ask answers work without keys. Verify Live in X-Ray's **DS2 verification** tab uses `DS2_TOKEN_SOIL_WEATHER`. Optional Gemini planner settings are `LLM_PROVIDER`, `LLM_API_KEY`, and `LLM_MODEL_MAIN` (evaluated model `gemini-3.5-flash-lite`).
+Open `http://localhost:8000/` (desktop) or `http://localhost:8000/mobile` (phone). Everything works without keys. Optional settings in `.env`:
 
-Run `make test` for the test suite or `make snapshot-synthetic` to build an offline synthetic snapshot.
+| Variable | Enables |
+|---|---|
+| `LLM_PROVIDER=gemini`, `LLM_API_KEY`, `LLM_MODEL_MAIN` (`gemini-3.5-flash-lite`) | AI agronomist and on-the-fly plain wording |
+| `DS2_TOKEN_SOIL_WEATHER` | Live DS2 check |
 
-To fetch real AgroNIT data, set `DS2_TOKEN_SOIL_WEATHER` and
-`DS2_TOKEN_IRRIGATION` in your local `.env` and run `make snapshot-real`.
+Run `make test` for the test suite and `make final-check` for the full pre-submission check.
 
-To generate spoken briefs after building a snapshot, run
-`uv run --with edge-tts python scripts/make_audio.py --engine edge-tts`.
+## Docker and DS2 Marketplace
 
-## Data pipeline (Person A)
+```bash
+docker build -t greench:0.1.0 .
+docker run -p 8000:8000 greench:0.1.0
+```
 
-The real feed comes from the AgroNIT DS2 public dataplane. Each dataset has
-its own token in `.env`, sent raw in the `Authorization` header.
+The container listens on port 8000, runs as a non-root user and works on a read-only filesystem. The sandbox Helm chart is `charts/hackathon/greench/` (`app.name: greenchcomponent1`, expected URL `https://greenchcomponent1.hackathon.ds2.icelab.cloud`). See [MARKETPLACE.md](./docs/MARKETPLACE.md).
 
-- `make snapshot-real` fetches field and irrigation records and hourly telemetry for 1–15 July 2025 (end date exclusive), then builds the four-parcel snapshot.
-- `make snapshot-synthetic` builds the seeded demo snapshot offline.
-- `make audio` generates spoken briefs from the latest snapshot.
+## Architecture
 
-On peach parcel O11.1, probe #24 stayed at its dry ceiling for 99.4% of
-7,393 hourly readings from 1 April 2024 onward, across 11 irrigations
-totalling 784.2 mm. QC changes the raw `WATER` verdict to `CHECK_SENSOR`.
+- `services/ds2_ingest/` fetches AgroNIT records and runs the live DS2 check.
+- `services/preprocess/` builds the DuckDB `obs_long` data product, runs the sensor checks and produces verdicts and facts for the three deterministic tools.
+- `services/agent_api/` serves the API (`/api/status`, `/api/parcels`, `/api/ask`, `/api/plain`, `/api/ds2/verify-live`) and the Gemini planner.
+- `frontend/` is the React app.
+- `contracts/` holds the shared schemas (`make contracts` regenerates the TypeScript types).
 
-Hourly means lack uplink IDs, so QC detects outages from gaps and flags flat
-runs without packet-level confirmation. Fields assigned to the same gateway
-and node share readings from one physical sensor. See the [data findings](./docs/DATA_FINDINGS.md).
+## Data notes
 
-## Exporting Cleanly to the Official Hackathon Repo
-When ready to transfer code to the official DS2 Hackathon submission repository:
+- `make snapshot-real` fetches AgroNIT field, irrigation and hourly telemetry for 1–15 July 2025 (needs `DS2_TOKEN_SOIL_WEATHER` and `DS2_TOKEN_IRRIGATION`) and builds the three-field snapshot. `make snapshot-synthetic` builds an offline demo snapshot.
+- On peach field O11.1, probe #24 sat at its dry maximum for 99.4% of 7,393 hourly readings from 1 April 2024, through 11 irrigations totalling 784.2 mm. The same probe serves 18 fields.
+- Hourly means lack uplink IDs, so outages are detected from gaps. Details in [DATA_FINDINGS.md](./docs/DATA_FINDINGS.md).
+
+## Export to the official hackathon repo
+
 ```bash
 ./scripts/export_to_hackathon_repo.sh /path/to/official-hackathon-repo-clone
 ```
-This runs a secret scan and exports a clean tracked snapshot via `git archive` (no `.env`, no raw caches, no private commit history).
+
+This runs a secret scan and exports a clean tracked snapshot (no `.env`, no raw caches, no history).
