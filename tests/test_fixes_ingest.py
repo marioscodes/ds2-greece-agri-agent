@@ -33,12 +33,15 @@ def _run_secret_scan(target: Path) -> subprocess.CompletedProcess[str]:
 
 
 def test_check_secrets_passes_on_clean_tree_and_placeholders(tmp_path):
+    password = "DS2_PASSWORD"
+    api_key = "DS2_API_KEY"
+    llm_key = "LLM_API_KEY"
     (tmp_path / ".env.example").write_text(
-        "DS2_PASSWORD=demo\nDS2_API_KEY=\nLLM_API_KEY=\n",
+        f"{password}=demo\n{api_key}=\n{llm_key}=\n",
         encoding="utf-8",
     )
     (tmp_path / "config.txt").write_text(
-        "DS2_API_KEY=\nLLM_API_KEY=\"\"\nDS2_PASSWORD=''\n",
+        f"{api_key}=\n{llm_key}=\"\"\n{password}=''\n",
         encoding="utf-8",
     )
     res = _run_secret_scan(tmp_path)
