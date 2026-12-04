@@ -1,8 +1,8 @@
 # DS2 Greece Precision Agriculture AI Agent
 
-A **preprocessing-first AI agent** built on top of the **DS2 (DataSpace, DataShare 2.0)** APIs for the **Greece Precision Agriculture Pilot** (Thessaly / AgroNIT / DigiAgro DS).
+[Hackathon submission](./docs/SUBMISSION.md) · [Marketplace publishing and sandbox deployment](./docs/MARKETPLACE.md)
 
-[Hackathon submission and run instructions](./docs/SUBMISSION.md)
+A **preprocessing-first AI agent** built on the **DS2 (DataSpace, DataShare 2.0)** APIs for the **Greece Precision Agriculture Pilot** (AgroNIT / DigiAgro DS).
 
 ## Architecture
 
@@ -10,11 +10,11 @@ A **preprocessing-first AI agent** built on top of the **DS2 (DataSpace, DataSha
 - `services/preprocess/` builds the DuckDB `obs_long` data product, flags sensor faults, and produces verdicts and evidence for the deterministic tools.
 - `services/agent_api/` serves the snapshot and handles English and Greek questions with an optional Gemini planner.
 - `frontend/` provides the mobile field view at `/mobile` and the X-Ray evidence view at `/`.
-- `contracts/` defines the shared schemas. `Dockerfile` and `charts/agrisense-ds2/` package the app.
+- `contracts/` defines the shared schemas. `Dockerfile` packages the app. `charts/hackathon/greenchagrisense/` targets the DS2 sandbox, and `charts/agrisense-ds2/` is the generic standalone Helm chart.
 
 ## Quick Start
 
-From `main`, start the app with the included AgroNIT snapshot:
+From the repository root, start the app with the included AgroNIT snapshot. The frontend build uses Node.js 22, as in the Docker image.
 
 ```bash
 uv sync
@@ -23,7 +23,7 @@ npm --prefix frontend run build
 DATA_SOURCE=snapshot SNAPSHOT_DIR=data/snapshots/latest uv run uvicorn services.agent_api.app:app --port 8000
 ```
 
-Open `http://localhost:8000/` or `http://localhost:8000/mobile`. Ask uses deterministic fallback by default. Optional Gemini planner settings are `LLM_PROVIDER`, `LLM_API_KEY`, and `LLM_MODEL_MAIN` (evaluated model `gemini-3.5-flash-lite`).
+Open `http://localhost:8000/` or `http://localhost:8000/mobile`. The bundled snapshot and deterministic English and Greek Ask answers work without keys. Verify Live in X-Ray's **DS2 verification** tab uses `DS2_TOKEN_SOIL_WEATHER`. Optional Gemini planner settings are `LLM_PROVIDER`, `LLM_API_KEY`, and `LLM_MODEL_MAIN` (evaluated model `gemini-3.5-flash-lite`).
 
 Run `make test` for the test suite or `make snapshot-synthetic` to build an offline synthetic snapshot.
 
