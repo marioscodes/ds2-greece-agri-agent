@@ -13,16 +13,16 @@ const days = {
 
 const words = {
   en: {
-    label: "Sensor readings shown in Athens time", cleaned: "No accepted readings", raw: "No raw readings",
-    noObservations: "No observations are available for this window.", flagged: "Flagged by quality checks", rawLine: "Raw sensor readings", cleanedLine: "Accepted readings",
-    time: "Time shown in Europe/Athens", excluded: "Quality checks excluded all readings in this window.",
-    showRaw: "Show raw readings", ceiling: "Dry ceiling (200 kPa)",
+    label: "Sensor readings shown in Athens time", cleaned: "No trusted readings", raw: "No readings",
+    noObservations: "No readings for this period.", flagged: "Readings we don't trust", rawLine: "All readings", cleanedLine: "Trusted readings",
+    time: "Times shown in Athens time", excluded: "We don't trust any of the readings in this period.",
+    showRaw: "Show all readings", ceiling: "Sensor maximum (200 kPa)",
   },
   el: {
-    label: "Μετρήσεις αισθητήρα σε ώρα Αθήνας", cleaned: "Καμία αποδεκτή μέτρηση", raw: "Καμία αρχική μέτρηση",
-    noObservations: "Δεν υπάρχουν μετρήσεις για αυτή την περίοδο.", flagged: "Επισημάνθηκαν από τον έλεγχο", rawLine: "Αρχικές μετρήσεις", cleanedLine: "Αποδεκτές μετρήσεις",
-    time: "Ώρα Αθήνας", excluded: "Ο ποιοτικός έλεγχος απέκλεισε όλες τις μετρήσεις αυτής της περιόδου.",
-    showRaw: "Δες τις αρχικές μετρήσεις", ceiling: "Όριο ξηρότητας (200 kPa)",
+    label: "Μετρήσεις αισθητήρα σε ώρα Αθήνας", cleaned: "Καμία αξιόπιστη μέτρηση", raw: "Καμία μέτρηση",
+    noObservations: "Δεν υπάρχουν μετρήσεις για αυτή την περίοδο.", flagged: "Μετρήσεις που δεν εμπιστευόμαστε", rawLine: "Όλες οι μετρήσεις", cleanedLine: "Αξιόπιστες μετρήσεις",
+    time: "Ώρα Αθήνας", excluded: "Δεν εμπιστευόμαστε καμία μέτρηση αυτής της περιόδου.",
+    showRaw: "Δες όλες τις μετρήσεις", ceiling: "Μέγιστο του αισθητήρα (200 kPa)",
   },
 };
 

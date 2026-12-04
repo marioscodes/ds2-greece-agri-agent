@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { plainText } from "../presentation";
 import type { Locale, ParcelSummary } from "../types/contracts";
 
 const cap = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
@@ -24,7 +25,7 @@ export function ParcelPicker({ label, locale, parcels, value, pending, onChange 
             <span className="farm-dot" aria-hidden="true" />
             <strong>{cap(locale === "el" ? parcel.crop_el : parcel.crop_en)} · {parcel.parcel_id}</strong>
             <ChevronRight className="farm-chevron" size={16} aria-hidden="true" />
-            <span className="farm-headline">{locale === "el" ? parcel.headline_el : parcel.headline_en}</span>
+            <span className="farm-headline">{plainText(locale === "el" ? parcel.headline_el : parcel.headline_en, locale)}</span>
           </button>
         </li>;
       })}

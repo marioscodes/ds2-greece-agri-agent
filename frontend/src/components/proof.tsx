@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Activity, ArrowUpRight, Check, Minus } from "lucide-react";
 import { api } from "../api";
-import { localDate } from "../presentation";
+import { badgeHelp, localDate, plainTest } from "../presentation";
 import type { Locale, StatusResponse, VerifyLiveResponse } from "../types/contracts";
 import "../styles/xray.css";
 import { Badge, Button, Card } from "./ui";
@@ -14,32 +14,38 @@ const methodLinks = [
 
 const words = {
   en: {
-    title: "Verify DS2 data", button: "Verify live with DS2", retry: "Try again", checking: "Checking the DS2 endpoint…",
-    unavailable: "Live check unavailable. The saved snapshot is still available.", comparable: "Comparable response",
-    noOverlap: "Connected without comparable data", checked: "Checked", window: "Observation window",
-    provenance: "Snapshot provenance", fetched: "Fetched", previous: "Historical DS2 fetch", synthetic: "Synthetic",
-    regression: "Regression check", falseEvents: "Clean false events", capabilities: "Feed capabilities",
-    available: "Available", missing: "Unavailable", catalog: "Local Catalog guide", intro: "Compare our saved readings with the live DS2 service.", sources: "Data sources", details: "Details", ok: "Live check passed",
+    title: "Check the data", button: "Check against the live DS2 data", retry: "Try again", checking: "Checking the live DS2 data…",
+    unavailable: "The live check isn't available right now. Your saved readings are still shown.", comparable: "Live data matches our saved readings",
+    noOverlap: "Connected, but no overlapping readings to compare", checked: "Checked", window: "Period covered",
+    provenance: "Where the saved data came from", fetched: "Downloaded", previous: "Earlier DS2 download", synthetic: "Simulated",
+    regression: "Test on simulated faults", falseEvents: "False alarms on healthy data", capabilities: "What this data can tell us",
+    available: "Yes", missing: "No", catalog: "Guide to the data catalogue", intro: "This asks the live DS2 data service for recent readings and compares them with the ones we saved.", sources: "Where the data comes from", details: "More details", ok: "Live check passed", cantYet: "Can't estimate yet",
   },
   el: {
-    title: "Επαλήθευση δεδομένων DS2", button: "Ζωντανός έλεγχος DS2", retry: "Δοκιμάστε ξανά", checking: "Έλεγχος του DS2…",
-    unavailable: "Ο ζωντανός έλεγχος δεν είναι διαθέσιμος. Το αποθηκευμένο στιγμιότυπο παραμένει διαθέσιμο.",
-    comparable: "Συγκρίσιμη απάντηση", noOverlap: "Σύνδεση χωρίς συγκρίσιμα δεδομένα",
-    checked: "Έλεγχος", window: "Περίοδος μετρήσεων", provenance: "Προέλευση στιγμιότυπου",
-    fetched: "Ανάκτηση", previous: "Προηγούμενη ανάκτηση από το DS2", synthetic: "Συνθετικό",
-    regression: "Δοκιμή παλινδρόμησης", falseEvents: "Ψευδείς σημάνσεις", capabilities: "Δυνατότητες ροής",
-    available: "Διαθέσιμο", missing: "Μη διαθέσιμο", catalog: "Οδηγός Local Catalog", intro: "Σύγκριση των αποθηκευμένων μετρήσεων με την ζωντανή υπηρεσία DS2.", sources: "Πηγές δεδομένων", details: "Λεπτομέρειες", ok: "Ο ζωντανός έλεγχος πέτυχε",
+    title: "Έλεγχος δεδομένων", button: "Έλεγχος με τα ζωντανά δεδομένα DS2", retry: "Δοκιμάστε ξανά", checking: "Έλεγχος με τα ζωντανά δεδομένα DS2…",
+    unavailable: "Ο ζωντανός έλεγχος δεν είναι διαθέσιμος αυτή τη στιγμή. Οι αποθηκευμένες μετρήσεις εμφανίζονται κανονικά.",
+    comparable: "Τα ζωντανά δεδομένα συμφωνούν με τις αποθηκευμένες μετρήσεις", noOverlap: "Η σύνδεση πέτυχε, αλλά δεν υπάρχουν κοινές μετρήσεις για σύγκριση",
+    checked: "Έλεγχος", window: "Περίοδος", provenance: "Από πού προήλθαν τα αποθηκευμένα δεδομένα",
+    fetched: "Λήψη", previous: "Προηγούμενη λήψη από το DS2", synthetic: "Προσομοίωση",
+    regression: "Δοκιμή με προσομοιωμένες βλάβες", falseEvents: "Λανθασμένοι συναγερμοί σε υγιή δεδομένα", capabilities: "Τι μπορούν να μας πουν τα δεδομένα",
+    available: "Ναι", missing: "Όχι", catalog: "Οδηγός καταλόγου δεδομένων", intro: "Ζητάει από την ζωντανή υπηρεσία δεδομένων DS2 πρόσφατες μετρήσεις και τις συγκρίνει με αυτές που έχουμε αποθηκεύσει.", sources: "Από πού προέρχονται τα δεδομένα", details: "Περισσότερα", ok: "Ο ζωντανός έλεγχος πέτυχε", cantYet: "Δεν μπορούμε να εκτιμήσουμε ακόμα",
   },
 };
 
 const capabilityLabels: Record<string, Record<Locale, string>> = {
-  soil_tension: { en: "Soil tension", el: "Τάση νερού στο έδαφος" },
-  stuck_vs_outage_test: { en: "Stuck probe vs. outage test", el: "Διάκριση κολλημένου αισθητήρα και διακοπής" },
+  soil_tension: { en: "How dry the soil is", el: "Πόσο ξερό είναι το έδαφος" },
+  stuck_vs_outage_test: { en: "Telling a stuck sensor from one that stopped sending", el: "Διάκριση κολλημένου αισθητήρα από αισθητήρα που σταμάτησε να στέλνει" },
   air_temp_rh: { en: "Air temperature and humidity", el: "Θερμοκρασία και υγρασία αέρα" },
   rain: { en: "Rain", el: "Βροχή" },
   irrigation_log: { en: "Irrigation log", el: "Ημερολόγιο ποτίσματος" },
-  et0_comparison: { en: "Reference evapotranspiration comparison", el: "Σύγκριση εξατμισοδιαπνοής αναφοράς" },
+  et0_comparison: { en: "Comparison with expected water loss from the field", el: "Σύγκριση με την αναμενόμενη απώλεια νερού" },
 };
+
+const reasons: Record<string, Record<Locale, string>> = {
+  "Feed has no uplink IDs": { en: "this data doesn't say when a sensor tried to send", el: "τα δεδομένα δεν δείχνουν πότε προσπάθησε να στείλει ο αισθητήρας" },
+  "Not assessed in MVP": { en: "can't estimate yet", el: "δεν μπορούμε να εκτιμήσουμε ακόμα" },
+};
+const reasonText = (reason: string, locale: Locale) => reasons[reason]?.[locale] ?? reason;
 
 function observationWindow(start: string | null, end: string | null, locale: Locale) {
   return [start, end].flatMap(value => value ? [localDate(value, locale)] : []).join(" → ");
@@ -83,7 +89,7 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
         return <li key={item.source_dataset_id}>
           <div className="panel-heading">
             <strong lang="en">{item.title}</strong>
-            <Badge variant="slate">
+            <Badge variant="slate" title={badgeHelp[item.origin === "synthetic" ? "synthetic" : item.badge]?.[locale]}>
               {item.origin === "synthetic" ? copy.synthetic : item.badge === "DS2-LIVE" ? copy.previous : item.badge}
             </Badge>
           </div>
@@ -97,7 +103,7 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
       <div aria-live="polite">
         {unavailable && <div className="xr-result fail"><p>{copy.unavailable}</p></div>}
         {result && result.call_status === "ok" && <div className="xr-result">
-          <div className="xr-ok"><h4><span lang="en">{result.message_en}</span></h4><Badge>DS2-LIVE</Badge></div>
+          <div className="xr-ok"><h4><span lang="en">{result.message_en}</span></h4><Badge title={badgeHelp["DS2-LIVE"][locale]}>DS2-LIVE</Badge></div>
           <p>{result.coverage === "comparable" ? copy.comparable : copy.noOverlap}</p>
           {window && <p>{copy.window} · {window}</p>}
           <p>{copy.checked} · <time dateTime={result.checked_at_utc}>{localDate(result.checked_at_utc, locale)}</time></p>
@@ -108,8 +114,8 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
       <summary>{copy.details}</summary>
       <div className="xr-details-body">
       <dl className="proof-fields">
-        <div><dt>{copy.regression}</dt><dd lang="en">{status.proof_stats.regression}</dd></div>
-        <div><dt>{copy.falseEvents}</dt><dd lang="en">{status.proof_stats.clean_false_events}</dd></div>
+        <div><dt>{copy.regression}</dt><dd>{plainTest(status.proof_stats.regression, locale)}</dd></div>
+        <div><dt>{copy.falseEvents}</dt><dd>{/not assessed/i.test(String(status.proof_stats.clean_false_events)) ? copy.cantYet : status.proof_stats.clean_false_events}</dd></div>
       </dl>
       <h4 className="xr-label">{copy.capabilities}</h4>
       <ul className="capability-list">{status.capability_report.items.map(item => {
@@ -117,7 +123,7 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
         return <li key={item.capability}>
           <Icon size={16} aria-hidden="true" />
           <span>{capabilityLabels[item.capability]?.[locale] ?? item.capability} · {item.available ? copy.available : copy.missing}
-            {item.reason_en && <> · <span lang="en">{item.reason_en}</span></>}
+            {item.reason_en && <> · {reasonText(item.reason_en, locale)}</>}
           </span>
         </li>;
       })}</ul>
@@ -125,7 +131,7 @@ export function ProofPanel({ status, locale }: { status: StatusResponse; locale:
         <a href={catalog} target="_blank" rel="noreferrer"><ArrowUpRight size={17} aria-hidden="true" />{copy.catalog}</a>
         {methodLinks.filter(method => status.citations.some(citation => method.match.test(citation.short + " " + citation.used_for_en))).map(method =>
           <a href={method.url} key={method.url} target="_blank" rel="noreferrer">
-            <ArrowUpRight size={17} aria-hidden="true" /><span lang="en">METHOD-REF · {method.title}</span>
+            <ArrowUpRight size={17} aria-hidden="true" /><span lang="en" title={badgeHelp["METHOD-REF"][locale]}>METHOD-REF · {method.title}</span>
           </a>)}
       </div>
       </div>
