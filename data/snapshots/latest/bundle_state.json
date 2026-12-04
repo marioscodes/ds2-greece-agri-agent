@@ -90,7 +90,7 @@
     "verdict": "CHECK_SENSOR",
     "urgency_rank": 1,
     "headline_en": "Check probe #24 before watering",
-    "headline_el": "Ελέγξτε τον αισθητήρα #24",
+    "headline_el": "Ελέγξτε τον αισθητήρα #24 πριν ποτίσετε",
     "spoken_brief_en": "Probe 24 stayed bone-dry after 94 mm of irrigation on 4 July. Check it before you water.",
     "spoken_brief_el": "Ο αισθητήρας 24 δεν αντέδρασε σε πότισμα 94 mm. Ελέγξτε τον πριν ποτίσετε.",
     "params": {
@@ -481,7 +481,7 @@
      "parcel_id": "O11.1",
      "kind": "observed",
      "label_en": "Irrigation logged (DS2 irrigation dataset)",
-     "label_el": "Καταγεγραμμένο πότισμα (σύνολο δεδομένων DS2)",
+     "label_el": "Καταγεγραμμένο πότισμα (δεδομένα ποτίσματος DS2)",
      "value": 94.2,
      "unit": "mm",
      "ts_utc": "2025-07-04T03:00:00Z",
@@ -589,7 +589,7 @@
      "parcel_id": "O11.1",
      "kind": "assumption",
      "label_en": "Calendar schedule dose",
-     "label_el": "Δόση ημερολογίου",
+     "label_el": "Δόση σταθερού προγράμματος",
      "value": 28.2,
      "unit": "mm",
      "ts_utc": null,
@@ -1854,7 +1854,7 @@
      }
     ],
     "callout_en": "Probe #24 ignored 94 mm irrigation → excluded",
-    "callout_el": "Αισθητήρας #24 αγνόησε πότισμα 94 mm → εξαιρέθηκε",
+    "callout_el": "Αισθητήρας #24: δεν αντέδρασε σε πότισμα 94 mm → εξαιρέθηκε",
     "callout_ts_utc": "2025-07-04T03:00:00Z"
    },
    "assumptions": {
@@ -1887,7 +1887,7 @@
     "verdict": "CHECK_SENSOR",
     "urgency_rank": 2,
     "headline_en": "Check probe #56 before watering",
-    "headline_el": "Ελέγξτε τον αισθητήρα #56",
+    "headline_el": "Ελέγξτε τον αισθητήρα #56 πριν ποτίσετε",
     "spoken_brief_en": "Probe 56 has sent no data for 103 hours. Check it before you water.",
     "spoken_brief_el": "Ο αισθητήρας 56 δεν στέλνει δεδομένα 103 ώρες. Ελέγξτε τον πριν ποτίσετε.",
     "params": {
@@ -2071,7 +2071,7 @@
      "parcel_id": "A49.1",
      "kind": "derived",
      "label_en": "Spikes removed",
-     "label_el": "Αιχμές που αφαιρέθηκαν",
+     "label_el": "Ακραίες τιμές που αφαιρέθηκαν",
      "value": 1.0,
      "unit": null,
      "ts_utc": "2025-07-14T23:00:00Z",
@@ -2191,7 +2191,7 @@
      "parcel_id": "A49.1",
      "kind": "derived",
      "label_en": "Spikes removed",
-     "label_el": "Αιχμές που αφαιρέθηκαν",
+     "label_el": "Ακραίες τιμές που αφαιρέθηκαν",
      "value": 1.0,
      "unit": null,
      "ts_utc": "2025-07-14T23:00:00Z",
@@ -2311,7 +2311,7 @@
      "parcel_id": "A49.1",
      "kind": "assumption",
      "label_en": "Calendar schedule dose",
-     "label_el": "Δόση ημερολογίου",
+     "label_el": "Δόση σταθερού προγράμματος",
      "value": 16.2,
      "unit": "mm",
      "ts_utc": null,
@@ -2388,7 +2388,7 @@
      }
     ],
     "callout_en": "Probe #56 flat 143h → excluded",
-    "callout_el": "Αισθητήρας #56 σταθερός 143ω → εξαιρέθηκε",
+    "callout_el": "Αισθητήρας #56 κολλημένος 143 ώρες → εξαιρέθηκε",
     "callout_ts_utc": "2025-07-08T13:00:00Z"
    },
    "assumptions": {
@@ -2408,9 +2408,9 @@
   {
    "parcel_id": "Z1.1",
    "name_en": "Wine grape field Z1.1",
-   "name_el": "Αγροτεμάχιο Z1.1 (οινοποιήσιμο αμπέλι)",
+   "name_el": "Αγροτεμάχιο Z1.1 (οινοποιήσιμο σταφύλι)",
    "crop_en": "wine grape",
-   "crop_el": "οινοποιήσιμο αμπέλι",
+   "crop_el": "οινοποιήσιμο σταφύλι",
    "aliases": [
     "6825b7dddfdf4d2d6e6a24e5",
     "z1.1",
@@ -2468,7 +2468,7 @@
       "display_en": "+79 m³",
       "display_el": "+79 m³",
       "detail_en": "vs calendar, 0.79 ha, next 7 d",
-      "detail_el": "έναντι ημερολογίου, 0.79 ha, επόμενες 7 ημ.",
+      "detail_el": "έναντι σταθερού προγράμματος, 0.79 ha, επόμενες 7 ημ.",
       "estimated": false,
       "fact_ids": [
        "Z1.1.savings_m3"
@@ -2619,7 +2619,7 @@
      "parcel_id": "Z1.1",
      "kind": "derived",
      "label_en": "Spikes removed",
-     "label_el": "Αιχμές που αφαιρέθηκαν",
+     "label_el": "Ακραίες τιμές που αφαιρέθηκαν",
      "value": 2.0,
      "unit": null,
      "ts_utc": "2025-07-14T23:00:00Z",
@@ -2679,7 +2679,7 @@
      "parcel_id": "Z1.1",
      "kind": "assumption",
      "label_en": "Calendar schedule dose",
-     "label_el": "Δόση ημερολογίου",
+     "label_el": "Δόση σταθερού προγράμματος",
      "value": 35.0,
      "unit": "mm",
      "ts_utc": null,
@@ -2715,7 +2715,7 @@
      "parcel_id": "Z1.1",
      "kind": "derived",
      "label_en": "Scenario difference vs calendar",
-     "label_el": "Διαφορά σεναρίου έναντι ημερολογίου",
+     "label_el": "Διαφορά σεναρίου έναντι σταθερού προγράμματος",
      "value": 79.0,
      "unit": "m3",
      "ts_utc": "2025-07-14T23:00:00Z",
@@ -2727,7 +2727,7 @@
      "parcel_id": "Z1.1",
      "kind": "derived",
      "label_en": "Cost difference vs calendar",
-     "label_el": "Διαφορά κόστους έναντι ημερολογίου",
+     "label_el": "Διαφορά κόστους έναντι σταθερού προγράμματος",
      "value": 11.85,
      "unit": "EUR",
      "ts_utc": "2025-07-14T23:00:00Z",
@@ -2739,7 +2739,7 @@
      "parcel_id": "Z1.1",
      "kind": "assumption",
      "label_en": "Planned dose (config default)",
-     "label_el": "Προγραμματισμένη δόση (προεπιλογή ρυθμίσεων)",
+     "label_el": "Προγραμματισμένη δόση (προεπιλεγμένη ρύθμιση)",
      "value": 25.0,
      "unit": "mm",
      "ts_utc": null,
@@ -4184,7 +4184,7 @@
      }
     ],
     "callout_en": "Spike on probe #1 → removed",
-    "callout_el": "Αιχμή στον αισθητήρα #1 → αφαιρέθηκε",
+    "callout_el": "Ακραία τιμή στον αισθητήρα #1 → αφαιρέθηκε",
     "callout_ts_utc": "2025-07-10T01:00:00Z"
    },
    "assumptions": {
@@ -4264,7 +4264,7 @@
       "display_en": "+230 m³",
       "display_el": "+230 m³",
       "detail_en": "vs calendar, 0.98 ha, next 7 d",
-      "detail_el": "έναντι ημερολογίου, 0.98 ha, επόμενες 7 ημ.",
+      "detail_el": "έναντι σταθερού προγράμματος, 0.98 ha, επόμενες 7 ημ.",
       "estimated": false,
       "fact_ids": [
        "D3.1.savings_m3"
@@ -4597,7 +4597,7 @@
      "parcel_id": "D3.1",
      "kind": "assumption",
      "label_en": "Calendar schedule dose",
-     "label_el": "Δόση ημερολογίου",
+     "label_el": "Δόση σταθερού προγράμματος",
      "value": 23.5,
      "unit": "mm",
      "ts_utc": null,
@@ -4633,7 +4633,7 @@
      "parcel_id": "D3.1",
      "kind": "derived",
      "label_en": "Scenario difference vs calendar",
-     "label_el": "Διαφορά σεναρίου έναντι ημερολογίου",
+     "label_el": "Διαφορά σεναρίου έναντι σταθερού προγράμματος",
      "value": 230.3,
      "unit": "m3",
      "ts_utc": "2025-07-14T23:00:00Z",
@@ -4645,7 +4645,7 @@
      "parcel_id": "D3.1",
      "kind": "derived",
      "label_en": "Cost difference vs calendar",
-     "label_el": "Διαφορά κόστους έναντι ημερολογίου",
+     "label_el": "Διαφορά κόστους έναντι σταθερού προγράμματος",
      "value": 34.55,
      "unit": "EUR",
      "ts_utc": "2025-07-14T23:00:00Z",
@@ -5526,7 +5526,7 @@
      }
     ],
     "callout_en": "Probe #66 silent 10h → outage, not stuck",
-    "callout_el": "Αισθητήρας #66 σιωπηλός 10ω → διακοπή, όχι κόλλημα",
+    "callout_el": "Αισθητήρας #66 χωρίς σήμα 10 ώρες → διακοπή, όχι κόλλημα",
     "callout_ts_utc": "2025-07-09T17:00:00Z"
    },
    "assumptions": {

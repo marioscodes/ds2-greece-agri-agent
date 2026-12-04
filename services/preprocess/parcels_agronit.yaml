@@ -3013,11 +3013,11 @@ parcels:
     - αμπελι
     area_ha: 0.43
     baseline_mm: 19.8
-    crop_el: οινοποιήσιμο αμπέλι
+    crop_el: οινοποιήσιμο σταφύλι
     crop_en: wine grape
     default_mm: 78.2
     field_id: 6581c69123ec1130821bfab2
-    name_el: Αγροτεμάχιο PG12.1 (οινοποιήσιμο αμπέλι)
+    name_el: Αγροτεμάχιο PG12.1 (οινοποιήσιμο σταφύλι)
     name_en: Wine grape field PG12.1
     season_year: 2025
   PG13.1:
@@ -3428,10 +3428,10 @@ parcels:
     - z1.1
     - αμπελι
     area_ha: 0.79
-    crop_el: οινοποιήσιμο αμπέλι
+    crop_el: οινοποιήσιμο σταφύλι
     crop_en: wine grape
     field_id: 6825b7dddfdf4d2d6e6a24e5
-    name_el: Αγροτεμάχιο Z1.1 (οινοποιήσιμο αμπέλι)
+    name_el: Αγροτεμάχιο Z1.1 (οινοποιήσιμο σταφύλι)
     name_en: Wine grape field Z1.1
     season_year: 2025
   Α3.1:

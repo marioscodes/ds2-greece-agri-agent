@@ -201,7 +201,7 @@ def kpi_savings(m3, a: Assumptions, fids):
         key="water_savings", status="ok" if m3 >= 0 else "caution", value=m3, unit="m3",
         display_en=f"{sign}{abs(m3):.0f} m³", display_el=f"{sign}{abs(m3):.0f} m³",
         detail_en=f"vs calendar, {a.area_ha:g} ha, next {a.horizon_days} d",
-        detail_el=f"έναντι ημερολογίου, {a.area_ha:g} ha, επόμενες {a.horizon_days} ημ.",
+        detail_el=f"έναντι σταθερού προγράμματος, {a.area_ha:g} ha, επόμενες {a.horizon_days} ημ.",
         fact_ids=fids,
     )
 
@@ -225,11 +225,12 @@ def _series(rows: list[dict], sid: str, clock: datetime, ev: list[Event]) -> Cha
         mm = getattr(e, "irrigation_mm", 0)
         callout = {
             "AIR_GAP": (f"Probe #{n} ignored {mm:.0f} mm irrigation → excluded",
-                        f"Αισθητήρας #{n} αγνόησε πότισμα {mm:.0f} mm → εξαιρέθηκε"),
-            "STUCK": (f"Probe #{n} flat {e.hours:.0f}h → excluded", f"Αισθητήρας #{n} σταθερός {e.hours:.0f}ω → εξαιρέθηκε"),
+                        f"Αισθητήρας #{n}: δεν αντέδρασε σε πότισμα {mm:.0f} mm → εξαιρέθηκε"),
+            "STUCK": (f"Probe #{n} flat {e.hours:.0f}h → excluded",
+                      f"Αισθητήρας #{n} κολλημένος {e.hours:.0f} ώρες → εξαιρέθηκε"),
             "OUTAGE": (f"Probe #{n} silent {e.hours:.0f}h → outage, not stuck",
-                       f"Αισθητήρας #{n} σιωπηλός {e.hours:.0f}ω → διακοπή, όχι κόλλημα"),
-            "SPIKE": (f"Spike on probe #{n} → removed", f"Αιχμή στον αισθητήρα #{n} → αφαιρέθηκε"),
+                       f"Αισθητήρας #{n} χωρίς σήμα {e.hours:.0f} ώρες → διακοπή, όχι κόλλημα"),
+            "SPIKE": (f"Spike on probe #{n} → removed", f"Ακραία τιμή στον αισθητήρα #{n} → αφαιρέθηκε"),
         }[e.flag] + (e.start,)
         break
     return ChartSeries(sensor_id=sid, variable=rows[0]["variable"], unit=rows[0]["unit"], raw=raw, cleaned=cleaned,
@@ -290,7 +291,7 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
                 facts.append(F(f"{tag}.air_gap_hours", "derived", "Hours pinned at dry ceiling after irrigation",
                                "Ώρες στο ανώτατο όριο ξηρότητας μετά το πότισμα", e.hours, "h", e.end))
                 facts.append(F("irrigation_mm", "observed", "Irrigation logged (DS2 irrigation dataset)",
-                               "Καταγεγραμμένο πότισμα (σύνολο δεδομένων DS2)", e.irrigation_mm, "mm", e.start))
+                               "Καταγεγραμμένο πότισμα (δεδομένα ποτίσματος DS2)", e.irrigation_mm, "mm", e.start))
                 continue
             if e.flag not in ("STUCK", "OUTAGE"):
                 continue
@@ -301,7 +302,7 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
                 facts.append(F(f"{tag}.{key}", "derived", en, el, e.hours, "h", e.end))
         spikes = sum(1 for e in s.events if e.flag == "SPIKE")
         if spikes:
-            facts.append(F(f"{tag}.spike_count", "derived", "Spikes removed", "Αιχμές που αφαιρέθηκαν", spikes, None, clock))
+            facts.append(F(f"{tag}.spike_count", "derived", "Spikes removed", "Ακραίες τιμές που αφαιρέθηκαν", spikes, None, clock))
 
     verdict_raw = "CHECK_SENSOR"
     reserve = None
@@ -309,7 +310,7 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
     if P:
         if P.uplink_rate is not None:
             facts.append(F(f"{primary}.uplink_rate", "derived", "Received uplinks vs expected (48 h)",
-                           "Ληφθέντα πακέτα έναντι αναμενόμενων (48 ω)", P.uplink_rate, "ratio", clock))
+                           "Πακέτα που λήφθηκαν έναντι αναμενόμενων (48 ώρες)", P.uplink_rate, "ratio", clock))
         label_en, label_el, unit = ("Soil moisture", "Υγρασία εδάφους", "pct") if is_vwc else (
             "Soil tension", "Τάση εδάφους", "kPa")
         facts.append(F(f"{primary}.latest", "observed", f"{label_en} (probe #{n}), last reading",
@@ -371,7 +372,7 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
     for key, en, el, val, unit in [
         ("area_ha", "Parcel area", "Έκταση αγροτεμαχίου", a.area_ha, "ha"),
         ("tariff", "Water tariff", "Τιμή νερού", a.tariff_eur_m3, "EUR/m3"),
-        ("baseline_mm", "Calendar schedule dose", "Δόση ημερολογίου", a.baseline_mm, "mm"),
+        ("baseline_mm", "Calendar schedule dose", "Δόση σταθερού προγράμματος", a.baseline_mm, "mm"),
         ("kpa_refill", "Refill threshold", "Όριο ποτίσματος", a.kpa_refill, "kPa"),
         ("kpa_fc", "Field-capacity tension", "Τάση υδατοϊκανότητας", a.kpa_fc, "kPa"),
     ]:
@@ -404,12 +405,12 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
             s_el = f"Ο αισθητήρας {n} δεν στέλνει δεδομένα {hrs_txt} ώρες. Ελέγξτε τον πριν ποτίσετε."
         elif reason == "no_probe":
             s_en = "No soil probe reports for this field. Check the sensors before you water."
-            s_el = "Κανένας αισθητήρας εδάφους δεν στέλνει. Ελέγξτε τους πριν ποτίσετε."
+            s_el = "Κανένας αισθητήρας εδάφους δεν στέλνει δεδομένα. Ελέγξτε τους πριν ποτίσετε."
         else:
             s_en = f"Probe {n} readings are unreliable. Check it before you water."
             s_el = f"Οι μετρήσεις του αισθητήρα {n} δεν είναι αξιόπιστες. Ελέγξτε τον πριν ποτίσετε."
         h_en = f"Check probe #{n} before watering" if P else "Check soil sensors before watering"
-        h_el = f"Ελέγξτε τον αισθητήρα #{n}" if P else "Ελέγξτε τους αισθητήρες"
+        h_el = f"Ελέγξτε τον αισθητήρα #{n} πριν ποτίσετε" if P else "Ελέγξτε τους αισθητήρες εδάφους πριν ποτίσετε"
         fids = [x for x in (ev_key, f"{pid}.irrigation_mm" if reason == "air_gap" else None,
                             f"{pid}.{primary}.uplink_rate", grade_fid) if x and any(f.fact_id == x for f in facts)]
         if reason == "air_gap" and pinned_fact_id:
@@ -418,8 +419,8 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         planned = a.default_mm if verdict == "WATER" else 0.0
         m3 = round((a.baseline_mm - planned) * 10 * a.area_ha, 1)
         facts.append(F("savings_m3", "derived", "Scenario difference vs calendar",
-                       "Διαφορά σεναρίου έναντι ημερολογίου", m3, "m3", clock))
-        facts.append(F("savings_eur", "derived", "Cost difference vs calendar", "Διαφορά κόστους έναντι ημερολογίου",
+                       "Διαφορά σεναρίου έναντι σταθερού προγράμματος", m3, "m3", clock))
+        facts.append(F("savings_eur", "derived", "Cost difference vs calendar", "Διαφορά κόστους έναντι σταθερού προγράμματος",
                        round(m3 * a.tariff_eur_m3, 2), "EUR", clock))
         if verdict == "WATER":
             when = next_predawn(clock)
@@ -438,7 +439,7 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         fids = [f"{pid}.{primary}.latest", f"{pid}.reserve_pct", grade_fid]
         if verdict == "WATER":
             facts.append(F("plan.mm", "assumption", "Planned dose (config default)",
-                           "Προγραμματισμένη δόση (προεπιλογή ρυθμίσεων)", params.mm, "mm", o="assumed"))
+                           "Προγραμματισμένη δόση (προεπιλεγμένη ρύθμιση)", params.mm, "mm", o="assumed"))
             facts.append(F("plan.when", "derived", "Scheduled irrigation time", "Προγραμματισμένη ώρα ποτίσματος",
                            f"{when.astimezone(ATHENS):%H:%M} Europe/Athens", ts=when))
             fids.extend([f"{pid}.plan.mm", f"{pid}.plan.when"])

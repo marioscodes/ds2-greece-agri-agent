@@ -95,7 +95,7 @@ def resolve_parcel(query: str) -> Parcel | ToolError:
     return ToolError(
         code="ambiguous_parcel",
         message_en=f"'{query}' matches several parcels.",
-        message_el=f"Το «{query}» ταιριάζει σε πολλά αγροτεμάχια.",
+        message_el=f"Το «{query}» αντιστοιχεί σε περισσότερα από ένα αγροτεμάχια.",
         candidates=[p.parcel_id for p in loose],
     )
 
