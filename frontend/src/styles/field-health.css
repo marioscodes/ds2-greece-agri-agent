@@ -1,0 +1,33 @@
+.fh-root{display:grid;gap:12px;color:#17221C;font-size:14px;font-variant-numeric:tabular-nums}
+.fh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fh-wide{grid-column:1/-1}
+.fh-card{background:#fff;border:1px solid #E3E8E4;border-radius:14px;padding:14px;min-width:0}
+.fh-h{margin:0 0 10px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5C6B62;display:flex;align-items:center;gap:8px}
+.fh-muted{color:#5C6B62;font-size:13px;margin:0}
+.fh-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.fh-sensors{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.fh-sensor{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.fh-grade{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:16px}
+.fh-ok{background:#E8F5EC;color:#123D26;border:1px solid #2F855A}
+.fh-warn{background:#FFF4D6;color:#5A3B00;border:1px solid #B7791F}
+.fh-bad{background:#FBE9E9;color:#7A1C1C;border:1px solid #C53030}
+.fh-sensor-main{min-width:0;flex:1}
+.fh-sensor-head{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.fh-sensor-meta{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:3px;font-size:13px}
+.fh-issue{color:#7A1C1C;font-weight:600}
+.fh-okText{color:#2F855A;font-weight:600}
+.fh-chip{font-size:11px;padding:1px 6px;border-radius:999px;background:#F6F7F5;border:1px solid #E3E8E4;color:#5C6B62}
+.fh-tag{font-size:11px;font-weight:500;text-transform:none;letter-spacing:0;padding:1px 6px;border-radius:999px;background:#FFF4D6;color:#5A3B00;margin-left:6px}
+.fh-h .fh-tag{margin-left:0}
+.fh-tag-bad{background:#FBE9E9;color:#7A1C1C;margin-left:0}
+.fh-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #EEF1EE;align-items:baseline}
+.fh-row:last-child{border-bottom:0}
+.fh-label{color:#5C6B62;min-width:0}
+.fh-val{font-weight:600;text-align:right;flex:none;max-width:50%}
+.fh-toggle{margin-top:8px;border:0;background:none;color:#1F5C45;font-weight:600;cursor:pointer;padding:4px 0;font-size:13px}
+.fh-latest{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff;border:1px solid #E3E8E4;border-radius:14px;padding:10px 14px}
+.fh-latest .fh-h{margin:0}
+.fh-latest-date{font-weight:600}
+.fh-pill{font-size:13px;padding:2px 10px;border-radius:999px;background:#F6F7F5;border:1px solid #E3E8E4}
+.fh-pill-brand{background:#E8F5EC;border-color:#2F855A;color:#123D26}
+@media (max-width:760px){.fh-grid,.fh-sensors{grid-template-columns:1fr}}
