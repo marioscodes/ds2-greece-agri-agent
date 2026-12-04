@@ -6,7 +6,8 @@ import { audioUrl } from "../api";
 import { factValue, localDate, productName, verdictCopy, type Lens } from "../presentation";
 import type { AudioClip, Locale, Parcel, ParcelSummary } from "../types/contracts";
 import { ParcelPicker } from "./parcel-picker";
-import { Button, Card, cn } from "./ui";
+import { Button, cn } from "./ui";
+import "../styles/field.css";
 
 const words = {
   en: {
@@ -21,7 +22,7 @@ const words = {
     parcelError: "Unable to load that parcel. Try choosing it again.", fixture: "Synthetic fixture",
   },
   el: {
-    title: "Έλεγχος αγρού", date: "Ημερομηνία δείγματος", label: "Αγροτεμάχια", region: "AgroNIT · Ελλάδα",
+    title: "Έλεγχος αγρού", date: "Μετρήσεις", label: "Αγροτεμάχια", region: "AgroNIT · Ελλάδα",
     tank: "Απόθεμα υγρασίας", trust: "Αξιοπιστία αισθητήρα", saved: "Εξοικονόμηση νερού", notMeasured: "Δεν μετρήθηκε", notAssessed: "Δεν εκτιμήθηκε",
     trusted: "Αξιόπιστος", caution: "Με επιφύλαξη", flagged: "Μη αξιόπιστος",
     language: "Γλώσσα", raw: "Μόνο η αρχική ένδειξη", ignored: "δεν χρησιμοποιείται για τη σύσταση",
@@ -136,21 +137,17 @@ export function FieldView({
           value={parcel.parcel_id} pending={pending} onChange={onParcel} />
         {parcelError && <p className="field-error" role="status">{copy.parcelError}</p>}
         <section className={cn("field-verdict", rawComparison ? "field-verdict-raw" : "verdict-" + verdict.toLowerCase())} aria-live="polite">
-          <p className="verdict-label"><VerdictIcon size={19} aria-hidden="true" />{rawComparison ? copy.raw : verdictCopy[verdict][locale]}</p>
+          <p className="verdict-label"><VerdictIcon size={16} aria-hidden="true" />{rawComparison ? copy.raw : verdictCopy[verdict][locale]}</p>
           <h2 title={rawComparison ? undefined : parcel.card.fact_ids.join(", ")}>
             {rawComparison ? verdictCopy[verdict][locale] : locale === "el" ? parcel.card.headline_el : parcel.card.headline_en}
           </h2>
           {rawComparison ? <p>{copy.ignored}</p> : <>
             {verdict === "CHECK_SENSOR" && <p className="verdict-next" title={parcel.card.fact_ids.join(", ")}>{copy.nextCheck(probe)}</p>}
-            {verdict === "WATER" && (dose || when) && <div className="verdict-plan">
-              {dose && <div title={dose.fact_id}><strong>{factValue(dose, locale)}</strong>
-                <span>{copy.dose}{dose.origin === "assumed" && " · " + copy.defaultDose}</span></div>}
-              {when && <div title={when.fact_id}><strong>{factValue(when, locale).replace(/ Europe\/Athens$/, "")}</strong><span>{copy.athens}</span></div>}
-            </div>}
-            {parcel.verdict_pair.raw !== verdict && <p className="verdict-comparison">
-              {copy.raw} · <s>{verdictCopy[parcel.verdict_pair.raw][locale]}</s> · {copy.ignored}
-            </p>}
-            {clip && <AudioBrief key={parcel.parcel_id + locale} clip={clip} transcript={talk} locale={locale} />}
+            {clip ? <AudioBrief key={parcel.parcel_id + locale} clip={clip} transcript={talk} locale={locale} />
+              : <div className="verdict-audio verdict-no-audio">
+                <p className="no-clip-note">{copy.noClip}</p>
+                <details className="transcript"><summary>{copy.transcript}</summary><p>{talk}</p></details>
+              </div>}
           </>}
         </section>
         <dl className="field-kpis">
@@ -159,7 +156,7 @@ export function FieldView({
             const state = metric?.status ?? "unavailable";
             const detail = locale === "el" ? metric?.detail_el : metric?.detail_en;
             return <div className={cn("kpi-card", "kpi-" + state, key === "water_savings" && "savings-card")}
-              key={key} title={metric?.fact_ids.join(", ")}>
+              key={key} title={[detail, metric?.fact_ids.join(", ")].filter(Boolean).join(" | ") || undefined}>
               <dt>{label}</dt>
               <dd>{!metric || state === "unavailable" ? key === "water_tank" ? copy.notMeasured : copy.notAssessed
                 : key === "sensor_trust" ? <><span className="grade-tile">{metric.value}</span>
@@ -168,14 +165,10 @@ export function FieldView({
                 {key === "water_tank" && state !== "unavailable" && typeof metric?.value === "number" &&
                   <meter min={0} max={100} value={metric.value} aria-label={label} />}
               </dd>
-              {detail && (state === "unavailable" || key === "water_savings") && <dd className="kpi-detail">{detail}</dd>}
             </div>;
           })}
         </dl>
         {beforeTranscript}
-        {!clip && <Card className="audio-card"><p className="panel-copy">{copy.noClip}</p>
-          <details className="transcript"><summary>{copy.transcript}</summary><p>{talk}</p></details>
-        </Card>}
       </div>
     </div>
   );

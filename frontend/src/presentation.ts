@@ -25,7 +25,7 @@ export function localDate(value: string, locale: Locale = "en") {
   return new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit",
     minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Athens",
-  }).format(new Date(value)) + (locale === "el" ? " ώρα Αθήνας" : " Athens time");
+  }).format(new Date(value)) + (locale === "el" ? " (Αθήνα)" : " Athens time");
 }
 
 const units: Record<string, string> = { m3: "m³", pct: "%", EUR: "€", degC: "°C" };
