@@ -3,7 +3,7 @@ import {
   CalendarDays, Check, Droplets, MapPin, Pause, Sprout, TriangleAlert, Volume2,
 } from "lucide-react";
 import { audioUrl } from "../api";
-import { factValue, localDate, productName, verdictCopy, type Lens } from "../presentation";
+import { factValue, localDate, plainText, productName, verdictCopy, type Lens } from "../presentation";
 import type { AudioClip, Locale, Parcel, ParcelSummary } from "../types/contracts";
 import { ParcelPicker } from "./parcel-picker";
 import { AskButton } from "./ask";
@@ -12,26 +12,26 @@ import "../styles/field.css";
 
 const words = {
   en: {
-    title: "Field check", date: "Demo clock", label: "Farm parcels", region: "AgroNIT · Greece",
-    tank: "Tension reserve", trust: "Sensor trust", saved: "Water savings", notMeasured: "Not measured", notAssessed: "Not assessed",
+    title: "Field check", date: "Latest reading", label: "Farm parcels", region: "AgroNIT · Greece",
+    tank: "Water left in soil", trust: "Sensor trust", saved: "Water savings", notMeasured: "No reliable reading", notAssessed: "Can't estimate yet",
     trusted: "Trusted", caution: "Use with care", flagged: "Not trusted",
-    language: "Language", raw: "Raw sensor alone", ignored: "not used for advice",
-    dose: "Planned dose", defaultDose: "config default", athens: "Athens time",
-    nextCheck: (probe?: string) => `Check ${probe ? "probe #" + probe : "the sensor"} and its contact with the soil before deciding whether to water.`,
+    language: "Language", raw: "Sensor alone says", ignored: "not used for advice",
+    dose: "Planned dose", defaultDose: "usual amount", athens: "Athens time",
+    nextCheck: (probe?: string) => `Check ${probe ? "sensor #" + probe : "the sensor"} and its contact with the soil before deciding whether to water.`,
     listen: "Listen", pause: "Pause", transcript: "Read transcript", noClip: "Audio wasn’t recorded for this field.",
     noAudio: "Audio is unavailable. You can still read the transcript.",
-    parcelError: "Unable to load that parcel. Try choosing it again.", fixture: "Synthetic fixture",
+    parcelError: "Unable to load that parcel. Try choosing it again.", fixture: "Simulated example",
   },
   el: {
-    title: "Έλεγχος αγρού", date: "Μετρήσεις", label: "Αγροτεμάχια", region: "AgroNIT · Ελλάδα",
-    tank: "Απόθεμα υγρασίας", trust: "Αξιοπιστία αισθητήρα", saved: "Εξοικονόμηση νερού", notMeasured: "Δεν μετρήθηκε", notAssessed: "Δεν εκτιμήθηκε",
+    title: "Έλεγχος αγρού", date: "Τελευταία μέτρηση", label: "Αγροτεμάχια", region: "AgroNIT · Ελλάδα",
+    tank: "Νερό που απομένει στο έδαφος", trust: "Αξιοπιστία αισθητήρα", saved: "Εξοικονόμηση νερού", notMeasured: "Καμία αξιόπιστη μέτρηση", notAssessed: "Δεν εκτιμάται ακόμα",
     trusted: "Αξιόπιστος", caution: "Με επιφύλαξη", flagged: "Μη αξιόπιστος",
-    language: "Γλώσσα", raw: "Μόνο η αρχική ένδειξη", ignored: "δεν χρησιμοποιείται για τη σύσταση",
-    dose: "Δόση ποτίσματος", defaultDose: "προεπιλογή", athens: "Ώρα Αθήνας",
+    language: "Γλώσσα", raw: "Ο αισθητήρας μόνος του λέει", ignored: "δεν χρησιμοποιείται για τη σύσταση",
+    dose: "Δόση ποτίσματος", defaultDose: "συνηθισμένη ποσότητα", athens: "Ώρα Αθήνας",
     nextCheck: (probe?: string) => `Ελέγξτε ${probe ? "τον αισθητήρα #" + probe : "τον αισθητήρα"} και την επαφή του με το έδαφος πριν αποφασίσετε αν θα ποτίσετε.`,
     listen: "Άκουσε", pause: "Παύση", transcript: "Διάβασε το κείμενο", noClip: "Δεν υπάρχει ηχογράφηση για αυτό το αγροτεμάχιο.",
     noAudio: "Ο ήχος δεν είναι διαθέσιμος. Μπορείς να διαβάσεις το κείμενο.",
-    parcelError: "Δεν φορτώθηκε το αγροτεμάχιο. Επιλέξτε το ξανά.", fixture: "Συνθετικό δείγμα",
+    parcelError: "Δεν φορτώθηκε το αγροτεμάχιο. Επιλέξτε το ξανά.", fixture: "Προσομοιωμένο παράδειγμα",
   },
 };
 
@@ -143,7 +143,7 @@ export function FieldView({
         <section className={cn("field-verdict", rawComparison ? "field-verdict-raw" : "verdict-" + verdict.toLowerCase())} aria-live="polite">
           <p className="verdict-label"><VerdictIcon size={16} aria-hidden="true" />{rawComparison ? copy.raw : verdictCopy[verdict][locale]}</p>
           <h2 title={rawComparison ? undefined : parcel.card.fact_ids.join(", ")}>
-            {rawComparison ? verdictCopy[verdict][locale] : locale === "el" ? parcel.card.headline_el : parcel.card.headline_en}
+            {rawComparison ? verdictCopy[verdict][locale] : plainText(locale === "el" ? parcel.card.headline_el : parcel.card.headline_en, locale)}
           </h2>
           {rawComparison ? <p>{copy.ignored}</p> : <>
             {verdict === "CHECK_SENSOR" && <p className="verdict-next" title={parcel.card.fact_ids.join(", ")}>{copy.nextCheck(probe)}</p>}

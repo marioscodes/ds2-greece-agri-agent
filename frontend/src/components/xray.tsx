@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type Ref } from "react";
 import { ArrowRight, TriangleAlert } from "lucide-react";
-import { advancedDetailsCopy, factValue, localDate, verdictCopy, type Lens } from "../presentation";
+import { advancedDetailsCopy, factValue, localDate, plainText, verdictCopy, type Lens } from "../presentation";
 import type { GroundedFact, Locale, Parcel, StatusResponse } from "../types/contracts";
 import "../styles/xray.css";
 import { FarmOverview } from "./farm-overview";
@@ -11,36 +11,36 @@ import { Badge, Button, Card } from "./ui";
 const EvidenceChart = lazy(() => import("./evidence-chart"));
 const words = {
   en: {
-    fixture: "Synthetic walkthrough data", snapshot: "Historical pilot data · AgroNIT, Greece",
-    evidence: "Sensor evidence", verify: "DS2 verification", sections: "Evidence sections",
-    flagged: "Why we flagged this probe", shared: "Fields served by the same probe", noGapTest: "The feed has no uplink IDs to distinguish an outage from a stuck probe.",
-    scorecards: "Sensor trust by variable", variable: "Variable", score: "Score", issue: "Top issue", flags: "Flag counts", advice: "Advice", excluded: "Excluded",
-    air_temp: "Air temperature", soil_temp: "Soil temperature", rh: "Relative humidity", rain: "Rain", leaf_wet: "Leaf wetness",
-    gap: (probe: string | undefined, duration: string) => `${probe ? "Probe #" + probe + ": " : ""}No readings for ${duration}.`,
-    soil_tension: "Soil tension", soil_moisture: "Soil moisture", readings: "Sensor readings", probe: "Probe",
-    drier: "higher means drier", lens: "Evidence view", raw: "Raw", cleaned: "Cleaned",
+    fixture: "Synthetic walkthrough data", snapshot: "Saved sensor readings · AgroNIT, Greece",
+    evidence: "What the sensors show", verify: "Check the data", sections: "Evidence sections",
+    flagged: "Why we doubt this sensor", shared: "Fields measured by the same sensor", noGapTest: "We can't tell whether this sensor stopped sending data or got stuck.",
+    scorecards: "How much we trust each sensor", variable: "What it measures", score: "Trust", issue: "Main problem", flags: "Problems found", advice: "Used for advice?", excluded: "Not used",
+    air_temp: "Air temperature", soil_temp: "Soil temperature", rh: "Air humidity", rain: "Rain", leaf_wet: "Leaf wetness",
+    gap: (probe: string | undefined, duration: string) => `${probe ? "Sensor #" + probe + ": " : ""}No data received for ${duration}.`,
+    soil_tension: "How dry the soil is", soil_moisture: "Soil moisture", readings: "Sensor readings", probe: "Sensor",
+    drier: "higher = drier", lens: "Which readings to show", raw: "All readings", cleaned: "Trusted readings", rawSays: "Sensor alone says", cleanedSays: "After our checks",
     loading: "Loading chart", noChart: "This parcel has no sensor chart in the snapshot.",
-    facts: "Source facts", details: "Details", whyTitle: "Why we think so",
+    facts: "Where the numbers come from", details: "More details", whyTitle: "Why we say this",
     irrigation: "irrigation", latest: "latest reading",
-    grade: "Grade", trust: "sensor trust",
-    real: "real", assumed: "assumed", synthetic: "synthetic", observed: "observed",
-    derived: "derived", assumption: "assumption", reference: "reference",
+    grade: "Grade", trust: "how much we trust this sensor",
+    real: "real", assumed: "assumed", synthetic: "simulated", observed: "measured",
+    derived: "calculated", assumption: "assumption", reference: "reference",
   },
   el: {
-    fixture: "Συνθετικά δεδομένα επίδειξης", snapshot: "Ιστορικά δεδομένα · AgroNIT, Ελλάδα",
-    evidence: "Στοιχεία αισθητήρα", verify: "Επαλήθευση DS2", sections: "Ενότητες τεκμηρίωσης",
-    flagged: "Γιατί επισημάνθηκε ο αισθητήρας", shared: "Αγροτεμάχια με τον ίδιο αισθητήρα", noGapTest: "Η ροή δεν περιέχει αναγνωριστικά μεταδόσεων για διάκριση διακοπής και κολλημένου αισθητήρα.",
-    scorecards: "Αξιοπιστία ανά μεταβλητή", variable: "Μεταβλητή", score: "Βαθμολογία", issue: "Κύριο πρόβλημα", flags: "Πλήθος σημάνσεων", advice: "Σύσταση", excluded: "Εξαιρέθηκε",
+    fixture: "Συνθετικά δεδομένα επίδειξης", snapshot: "Αποθηκευμένες μετρήσεις · AgroNIT, Ελλάδα",
+    evidence: "Τι δείχνουν οι αισθητήρες", verify: "Έλεγχος δεδομένων", sections: "Ενότητες",
+    flagged: "Γιατί δεν εμπιστευόμαστε τον αισθητήρα", shared: "Αγροτεμάχια που μετρά ο ίδιος αισθητήρας", noGapTest: "Δεν μπορούμε να ξέρουμε αν ο αισθητήρας σταμάτησε να στέλνει ή κόλλησε.",
+    scorecards: "Πόσο εμπιστευόμαστε κάθε αισθητήρα", variable: "Τι μετράει", score: "Εμπιστοσύνη", issue: "Κύριο πρόβλημα", flags: "Προβλήματα που βρέθηκαν", advice: "Χρήση στη σύσταση;", excluded: "Δεν χρησιμοποιείται",
     air_temp: "Θερμοκρασία αέρα", soil_temp: "Θερμοκρασία εδάφους", rh: "Σχετική υγρασία", rain: "Βροχή", leaf_wet: "Διαβροχή φύλλων",
-    gap: (probe: string | undefined, duration: string) => `${probe ? "Αισθητήρας #" + probe + ": " : ""}Δεν υπάρχουν μετρήσεις για ${duration}.`,
-    soil_tension: "Τάση νερού στο έδαφος", soil_moisture: "Υγρασία εδάφους", readings: "Μετρήσεις αισθητήρα",
-    probe: "Αισθητήρας", drier: "μεγαλύτερη τιμή σημαίνει πιο ξηρό έδαφος", lens: "Προβολή μετρήσεων",
-    raw: "Αρχικές", cleaned: "Ελεγμένες", loading: "Φόρτωση γραφήματος",
+    gap: (probe: string | undefined, duration: string) => `${probe ? "Αισθητήρας #" + probe + ": " : ""}Δεν λάβαμε δεδομένα για ${duration}.`,
+    soil_tension: "Πόσο ξερό είναι το έδαφος", soil_moisture: "Υγρασία εδάφους", readings: "Μετρήσεις αισθητήρα",
+    probe: "Αισθητήρας", drier: "μεγαλύτερη τιμή = πιο ξερό", lens: "Ποιες μετρήσεις να εμφανίζονται",
+    raw: "Όλες οι μετρήσεις", cleaned: "Αξιόπιστες μετρήσεις", rawSays: "Ο αισθητήρας μόνος του λέει", cleanedSays: "Μετά τους ελέγχους μας", loading: "Φόρτωση γραφήματος",
     noChart: "Δεν υπάρχει γράφημα αισθητήρα για αυτό το αγροτεμάχιο στο στιγμιότυπο.",
-    facts: "Πηγές στοιχείων", details: "Λεπτομέρειες", whyTitle: "Γιατί το πιστεύουμε",
+    facts: "Από πού βγαίνουν οι αριθμοί", details: "Περισσότερα", whyTitle: "Γιατί το λέμε αυτό",
     irrigation: "πότισμα",
-    latest: "τελευταία μέτρηση", grade: "Βαθμός", trust: "αξιοπιστία αισθητήρα",
-    real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "συνθετικό", observed: "μετρημένο",
+    latest: "τελευταία μέτρηση", grade: "Βαθμός", trust: "πόσο εμπιστευόμαστε τον αισθητήρα",
+    real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "προσομοιωμένο", observed: "μετρημένο",
     derived: "υπολογισμένο", assumption: "παραδοχή", reference: "αναφορά",
   },
 };
@@ -110,11 +110,11 @@ function SourceFacts({ parcel, locale }: { parcel: Parcel; locale: Locale }) {
 }
 
 const flagNames: Record<string, Record<Locale, string>> = {
-  STUCK: { en: "Stuck", el: "Κολλημένος" },
-  SPIKE: { en: "Spike", el: "Απότομη αιχμή" },
-  OUT_OF_RANGE: { en: "Out of range", el: "Εκτός ορίων" },
-  AIR_GAP: { en: "Gap in data", el: "Κενό δεδομένων" },
-  OUTAGE: { en: "Outage", el: "Διακοπή" },
+  STUCK: { en: "Stuck on one value", el: "Κολλημένος στην ίδια τιμή" },
+  SPIKE: { en: "Sudden jumps", el: "Απότομα άλματα" },
+  OUT_OF_RANGE: { en: "Impossible values", el: "Αδύνατες τιμές" },
+  AIR_GAP: { en: "Didn't react to watering", el: "Δεν αντέδρασε στο πότισμα" },
+  OUTAGE: { en: "Stopped sending data", el: "Σταμάτησε να στέλνει δεδομένα" },
 };
 const flagName = (code: string, locale: Locale) => flagNames[code]?.[locale] ?? code.toLowerCase().replace(/_/g, " ");
 
@@ -175,16 +175,16 @@ function Evidence({ parcel, lens, status, locale, onLens, onParcel }: {
         </div>
       </div>
       <div className="verdict-pair">
-        <div className="pair-raw"><span>{copy.raw}</span><strong>{differentVerdicts ? <s>{rawVerdict}</s> : rawVerdict}</strong></div>
+        <div className="pair-raw"><span>{copy.rawSays}</span><strong>{differentVerdicts ? <s>{rawVerdict}</s> : rawVerdict}</strong></div>
         <ArrowRight size={17} aria-hidden="true" />
-        <div className={"verdict-" + parcel.verdict_pair.cleaned.toLowerCase()}><span>{copy.cleaned}</span><strong>{verdictCopy[parcel.verdict_pair.cleaned][locale]}</strong></div>
+        <div className={"verdict-" + parcel.verdict_pair.cleaned.toLowerCase()}><span>{copy.cleanedSays}</span><strong>{verdictCopy[parcel.verdict_pair.cleaned][locale]}</strong></div>
       </div>
       {series ? <Suspense fallback={<div className="xray-chart" aria-label={copy.loading} />}>
         <EvidenceChart series={series} lens={lens} cadence={status.manifest.cadence_s} locale={locale} onLens={onLens} />
       </Suspense> : <p className="stage-note">{copy.noChart}</p>}
       {callout && <p className="chart-callout" title={uncertainOutage ? gap?.fact_id : parcel.card.fact_ids.join(", ")}><TriangleAlert size={19} aria-hidden="true" />
         <span>{series?.callout_ts_utc && <>{localDate(series.callout_ts_utc, locale)} · </>}
-          <span lang={!uncertainOutage && !translatedCallout ? "en" : locale}>{callout}</span></span>
+          <span lang={!uncertainOutage && !translatedCallout ? "en" : locale}>{plainText(callout, locale === "el" && !translatedCallout ? "en" : locale)}</span></span>
       </p>}
     </Card>
     <FieldHealth key={parcel.parcel_id} parcel={parcel} locale={locale} />

@@ -1,32 +1,32 @@
 import { useState } from "react";
-import { factValue, localDate, verdictCopy } from "../presentation";
+import { badgeHelp, factValue, localDate, verdictCopy } from "../presentation";
 import type { FactKind, GroundedFact, Locale, Parcel, SensorScorecard, TrustGrade } from "../types/contracts";
 import "../styles/field-health.css";
 
 const T = {
   en: {
-    health: "Sensor health", readings: "Key readings", setup: "Field setup", latest: "Latest observation",
-    raw: "Raw data says", cleaned: "Cleaned data says", excluded: "excluded from advice", ok: "OK",
-    assumed: "assumed", synthetic: "synthetic", notAssessed: "not assessed", probe: "Probe",
-    showAll: (n: number) => `Show all ${n} facts`, showLess: "Show fewer", score: "score",
-    observed: "Measured", derived: "Calculated", reference: "Reference", assumption: "Assumption",
-    area: "Area", irrigation: "Irrigation type", tariff: "Water tariff", baseline: "Calendar baseline dose",
-    horizon: "Scenario horizon", dose: "Default dose", fc: "Field-capacity tension", refill: "Refill threshold", flow: "Flow",
+    health: "How the sensors are doing", readings: "Key readings", setup: "Field settings", latest: "Latest reading",
+    raw: "Sensor alone says", cleaned: "After our checks", excluded: "not used for advice", ok: "OK",
+    assumed: "assumed", synthetic: "simulated", notAssessed: "can't estimate yet", probe: "Sensor", noReading: "No reliable reading", trust: "trust",
+    showAll: (n: number) => `Show all ${n} readings`, showLess: "Show fewer", score: "trust",
+    observed: "Measured", derived: "Calculated", reference: "Reference", assumption: "Assumption", of100: "/100",
+    area: "Area", irrigation: "Irrigation type", tariff: "Water tariff", baseline: "Usual scheduled watering",
+    horizon: "Savings counted over", dose: "Usual dose", fc: "Soil is full of water at", refill: "Water when soil reaches", flow: "Water delivered per hour",
     days: "days", drip: "Drip", sprinkler: "Sprinkler",
-    vars: { soil_tension: "Soil tension", soil_moisture: "Soil moisture", air_temp: "Air temperature", rh: "Humidity", rain: "Rain", soil_temp: "Soil temperature", leaf_wet: "Leaf wetness" } as Record<string, string>,
-    issues: { STUCK: "stuck value", SPIKE: "spikes", OUT_OF_RANGE: "out of range", AIR_GAP: "ignored irrigation", OUTAGE: "data gap" } as Record<string, string>,
+    vars: { soil_tension: "How dry the soil is", soil_moisture: "Soil moisture", air_temp: "Air temperature", rh: "Air humidity", rain: "Rain", soil_temp: "Soil temperature", leaf_wet: "Leaf wetness" } as Record<string, string>,
+    issues: { STUCK: "stuck on one value", SPIKE: "sudden jumps", OUT_OF_RANGE: "impossible values", AIR_GAP: "didn't react to watering", OUTAGE: "stopped sending data" } as Record<string, string>,
   },
   el: {
-    health: "Υγεία αισθητήρων", readings: "Βασικές μετρήσεις", setup: "Ρυθμίσεις αγροτεμαχίου", latest: "Τελευταία παρατήρηση",
-    raw: "Τα ακατέργαστα δεδομένα λένε", cleaned: "Τα ελεγμένα δεδομένα λένε", excluded: "εκτός συστάσεων", ok: "Εντάξει",
-    assumed: "υπόθεση", synthetic: "συνθετικό", notAssessed: "δεν αξιολογήθηκε", probe: "Αισθητήρας",
-    showAll: (n: number) => `Εμφάνιση και των ${n} στοιχείων`, showLess: "Λιγότερα", score: "βαθμός",
-    observed: "Μετρημένα", derived: "Υπολογισμένα", reference: "Αναφορά", assumption: "Υπόθεση",
-    area: "Έκταση", irrigation: "Τύπος άρδευσης", tariff: "Τιμή νερού", baseline: "Βασική δόση προγράμματος",
-    horizon: "Ορίζοντας σεναρίου", dose: "Προεπιλεγμένη δόση", fc: "Τάση υδατοϊκανότητας", refill: "Όριο ποτίσματος", flow: "Παροχή",
+    health: "Πώς πάνε οι αισθητήρες", readings: "Βασικές μετρήσεις", setup: "Ρυθμίσεις αγροτεμαχίου", latest: "Τελευταία μέτρηση",
+    raw: "Ο αισθητήρας μόνος του λέει", cleaned: "Μετά τους ελέγχους μας", excluded: "δεν χρησιμοποιείται για τη σύσταση", ok: "Εντάξει",
+    assumed: "υπόθεση", synthetic: "προσομοίωση", notAssessed: "δεν μπορούμε να εκτιμήσουμε ακόμα", probe: "Αισθητήρας", noReading: "Καμία αξιόπιστη μέτρηση", trust: "εμπιστοσύνη",
+    showAll: (n: number) => `Εμφάνιση και των ${n} μετρήσεων`, showLess: "Λιγότερα", score: "εμπιστοσύνη",
+    observed: "Μετρημένα", derived: "Υπολογισμένα", reference: "Αναφορά", assumption: "Υπόθεση", of100: "/100",
+    area: "Έκταση", irrigation: "Τύπος άρδευσης", tariff: "Τιμή νερού", baseline: "Συνηθισμένο πρόγραμμα ποτίσματος",
+    horizon: "Εξοικονόμηση για", dose: "Συνηθισμένη δόση", fc: "Το έδαφος είναι γεμάτο νερό στα", refill: "Ποτίζουμε όταν το έδαφος φτάσει στα", flow: "Νερό ανά ώρα",
     days: "ημέρες", drip: "Στάγδην", sprinkler: "Καταιονισμός",
-    vars: { soil_tension: "Τάση νερού εδάφους", soil_moisture: "Υγρασία εδάφους", air_temp: "Θερμοκρασία αέρα", rh: "Υγρασία αέρα", rain: "Βροχή", soil_temp: "Θερμοκρασία εδάφους", leaf_wet: "Διαβροχή φύλλων" } as Record<string, string>,
-    issues: { STUCK: "κολλημένη τιμή", SPIKE: "απότομες αιχμές", OUT_OF_RANGE: "εκτός ορίων", AIR_GAP: "αγνόησε το πότισμα", OUTAGE: "κενό δεδομένων" } as Record<string, string>,
+    vars: { soil_tension: "Πόσο ξερό είναι το έδαφος", soil_moisture: "Υγρασία εδάφους", air_temp: "Θερμοκρασία αέρα", rh: "Υγρασία αέρα", rain: "Βροχή", soil_temp: "Θερμοκρασία εδάφους", leaf_wet: "Διαβροχή φύλλων" } as Record<string, string>,
+    issues: { STUCK: "κολλημένος στην ίδια τιμή", SPIKE: "απότομα άλματα", OUT_OF_RANGE: "αδύνατες τιμές", AIR_GAP: "δεν αντέδρασε στο πότισμα", OUTAGE: "σταμάτησε να στέλνει δεδομένα" } as Record<string, string>,
   },
 };
 
@@ -45,7 +45,7 @@ function Health({ s, locale }: { s: SensorScorecard; locale: Locale }) {
       <div className="fh-sensor-main">
         <div className="fh-sensor-head">
           <strong>{t.vars[s.variable] ?? s.variable}</strong>
-          <span className="fh-muted">{n ? `${t.probe} #${n}` : s.sensor_id} · {t.score} {num(s.score, 0, locale)}</span>
+          <span className="fh-muted">{n ? `${t.probe} #${n}` : s.sensor_id} · {t.score} {num(s.score, 0, locale)}/100</span>
         </div>
         <div className="fh-sensor-meta">
           <span className={s.top_issue ? "fh-issue" : "fh-okText"}>{s.top_issue ? (t.issues[s.top_issue] ?? s.top_issue) : t.ok}</span>
@@ -64,8 +64,8 @@ function Row({ fact, locale }: { fact: GroundedFact; locale: Locale }) {
     <li className="fh-row" title={fact.fact_id}>
       <span className="fh-label">{plainLabel(locale === "el" ? fact.label_el : fact.label_en, locale)}</span>
       <span className="fh-val">
-        {fact.value === null ? t.notAssessed : factValue(fact, locale)}
-        {tag && <span className="fh-tag">{tag}</span>}
+        {fact.value === null ? t.noReading : factValue(fact, locale)}
+        {tag && <span className="fh-tag" title={badgeHelp[fact.origin]?.[locale]}>{tag}</span>}
       </span>
     </li>
   );
@@ -114,7 +114,7 @@ export function FieldHealth({ parcel, locale }: { parcel: Parcel; locale: Locale
           </>}
         </section>
         <section className="fh-card">
-          <h3 className="fh-h">{t.setup} <span className="fh-tag">{t.assumed}</span></h3>
+          <h3 className="fh-h">{t.setup} <span className="fh-tag" title={badgeHelp.assumed[locale]}>{t.assumed}</span></h3>
           <ul className="fh-list">
             {setup.map(([l, v]) => <li key={l} className="fh-row"><span className="fh-label">{l}</span><span className="fh-val">{v}</span></li>)}
           </ul>
@@ -130,7 +130,23 @@ const VAR_NAMES: Record<string, [string, string]> = {
   soil_tension: ["soil tension", "τάση εδάφους"], soil_moisture: ["soil moisture", "υγρασία εδάφους"],
 };
 function plainLabel(label: string, locale: Locale) {
-  return label
-    .replace(/\s*\(gateway_(\d+)\/node_\d+\)/g, (_m, n) => (locale === "el" ? " (αισθητήρας #" : " (probe #") + n + ")")
-    .replace(/\b(air_temp|leaf_wet|rain|rh|soil_temp|soil_tension|soil_moisture)\b/g, v => VAR_NAMES[v][locale === "el" ? 1 : 0]);
+  const el = locale === "el";
+  const vn = (v: string) => VAR_NAMES[v]?.[el ? 1 : 0] ?? v.replace(/_/g, " ");
+  const V = "(air_temp|leaf_wet|rain|rh|soil_temp|soil_tension|soil_moisture)";
+  const cap = (x: string) => x.charAt(0).toLocaleUpperCase() + x.slice(1);
+  let m: RegExpMatchArray | null;
+  let out = label.replace(/\s*\(gateway_(\d+)\/node_\d+\)/g, (_m, n) => (el ? " (αισθητήρας #" : " (sensor #") + n + ")");
+  if ((m = out.match(new RegExp("^Latest valid " + V + "(.*)$", "i")))) out = el ? cap(vn(m[1])) + " (τελευταία)" + m[2] : cap(vn(m[1])) + " (latest)" + m[2];
+  else if ((m = out.match(new RegExp("^Readings rejected as out of range \\(" + V + "\\)(.*)$", "i")))) out = el ? "Αδύνατες τιμές που αφαιρέθηκαν: " + vn(m[1]) + m[2] : "Impossible " + vn(m[1]) + " readings removed" + m[2];
+  else if ((m = out.match(/^Hours without received data(.*)$/i))) out = (el ? "Ώρες χωρίς δεδομένα" : "Hours with no data") + m[1];
+  else if ((m = out.match(/^(.*)\bstuck hours\b(.*)$/i))) out = m[1] + (el ? "Ώρες κολλημένης τιμής" : "Hours stuck on one value") + m[2];
+  if (el && (m = out.match(/^Μετρήσεις εκτός ορίων που απορρίφθηκαν \((.*)\)(.*)$/))) out = "Αδύνατες τιμές που αφαιρέθηκαν (" + m[1] + ")" + m[2];
+  if (!el) out = out.replace(/Soil[- ]tension reserve/i, "Water left in soil").replace(/\bvs calendar\b/i, "vs usual schedule")
+    .replace(/Scenario difference/i, "Water difference").replace(/\bprobe #/gi, "sensor #")
+    .replace(/^Soil tension \(sensor #(\d+)\), last reading/i, "How dry the soil is (sensor #$1, latest)");
+  out = out.replace(/\bpinned share\b/i, el ? "ποσοστό κολλημένων τιμών" : "share of stuck readings")
+    .replace(/\bpinned since\b/i, el ? "κολλημένος από" : "stuck since")
+    .replace(/\boutage hours\b/i, el ? "ώρες χωρίς δεδομένα" : "hours with no data")
+    .replace(/\bkPa\b/g, "kPa");
+  return out.replace(new RegExp("\\b" + V + "\\b", "g"), v => vn(v));
 }
