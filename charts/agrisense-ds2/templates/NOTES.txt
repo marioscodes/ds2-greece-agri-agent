@@ -1,0 +1,20 @@
+AgriSense DS2 has been deployed (DATA_SOURCE={{ .Values.env.DATA_SOURCE }}).
+No external services or API keys are required for snapshot mode.
+
+{{- if .Values.ingress.enabled }}
+{{- $scheme := ternary "https" "http" (gt (len .Values.ingress.tls) 0) }}
+{{- $path := trimSuffix "/" (.Values.ingress.path | default "/") }}
+Access the application via Ingress:
+  Split Stage: {{ $scheme }}://{{ .Values.ingress.host }}{{ $path }}/
+  Mobile View: {{ $scheme }}://{{ .Values.ingress.host }}{{ $path }}/mobile
+  Health:      {{ $scheme }}://{{ .Values.ingress.host }}{{ $path }}/healthz
+{{- else }}
+Access the application locally via port-forward:
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "agrisense-ds2.fullname" . }} 8000:{{ .Values.service.port }}
+
+Then open:
+  Split Stage: http://127.0.0.1:8000/
+  Mobile View: http://127.0.0.1:8000/mobile
+  API Status:  http://127.0.0.1:8000/api/status
+  Health:      http://127.0.0.1:8000/healthz
+{{- end }}

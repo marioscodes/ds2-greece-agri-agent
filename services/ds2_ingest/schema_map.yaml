@@ -1,0 +1,61 @@
+# Examples only. Replace dataset IDs and field mappings with the profiled feed.
+sources:
+  thingsboard_example:
+    format: thingsboard
+    dataset_id: thingsboard-example
+    timezone: Europe/Athens
+    timestamp_format: epoch_ms
+    origin: real
+    # ThingsBoard entries often carry only ts/value. These IDs must match the queried device.
+    defaults:
+      sensor_id: example-device
+    device_parcels:
+      example-device: example-parcel
+    fields:
+      timestamp: ts
+      sensor_id: deviceId
+      parcel_id: parcelId
+      value: value
+      unit: unit
+      uplink_id: uplinkId
+    variables:
+      tension:
+        variable: soil_tension
+        unit: kPa
+        expected_cadence_s: 900
+        conversions:
+          cbar: {scale: 1, offset: 0, invert: false, abs: true}
+        input_unit: cbar
+  flat_example:
+    format: flat
+    dataset_id: flat-example
+    timezone: Europe/Athens
+    origin: real
+    records_key: records
+    fields:
+      timestamp: timestamp
+      sensor_id: device_id
+      parcel_id: parcel_id
+      variable: variable
+      value: value
+      unit: unit
+      uplink_id: uplink_id
+    variables:
+      tension:
+        variable: soil_tension
+        unit: kPa
+        expected_cadence_s: 900
+        conversions:
+          cbar: {scale: 1, offset: 0, invert: false, abs: true}
+      temperature:
+        variable: air_temp
+        unit: degC
+        expected_cadence_s: 900
+      humidity:
+        variable: rh
+        unit: pct
+        expected_cadence_s: 900
+      rain:
+        variable: rain
+        unit: mm
+        expected_cadence_s: 900

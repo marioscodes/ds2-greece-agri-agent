@@ -1,0 +1,49 @@
+# Version control & local tooling
+.git
+.gitignore
+.agents
+.claude
+CLAUDE.md
+AGENTS.md
+README.md
+Makefile
+
+# Python environments & caches
+.venv
+venv
+__pycache__
+**/__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+
+# Node / frontend build artifacts
+node_modules
+frontend/node_modules
+frontend/dist
+dist
+
+# Secrets & local env files
+.env
+.env.*
+
+# Raw, cached, and runtime database files (keep data/snapshots/** when present)
+data/*
+!data/.gitkeep
+!data/snapshots
+!data/snapshots/**
+data/raw
+data/cache
+*.duckdb
+**/*.duckdb
+*.duckdb.wal
+**/*.duckdb.wal
+
+# Non-runtime repo directories
+charts
+docs
+evals
+mock_sandbox
+tests
+*.log

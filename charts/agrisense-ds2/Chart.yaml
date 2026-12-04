@@ -1,0 +1,11 @@
+apiVersion: v2
+name: agrisense-ds2
+description: DS2 Greece Precision Agriculture deterministic QC and grounded agronomic agent
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - ds2
+  - precision-agriculture
+  - data-quality
+  - fastapi

@@ -1,0 +1,80 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/marioscodes/agrisense-ds2
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Runtime environment variables. Zero external services are required at startup.
+env:
+  DATA_SOURCE: snapshot
+  SNAPSHOT_DIR: /app/data/snapshots/latest
+  DUCKDB_PATH: /tmp/agri.duckdb
+  # Optional subpath prefix (e.g. "/agrisense") when served behind a stripped-prefix Ingress.
+  APP_BASE_PATH: ""
+
+# Optional existing Kubernetes Secret containing optional LLM_API_KEY, LLM_PROVIDER,
+# LLM_MODEL_MAIN, and/or DS2_* credentials (injected via envFrom.secretRef).
+# Leave empty for zero-key snapshot-only operation.
+existingSecret: ""
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: agrisense.local
+  path: /
+  pathType: Prefix
+  tls: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+probes:
+  readiness:
+    path: /healthz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 15
+    periodSeconds: 20
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+tmpVolumeSizeLimit: 256Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

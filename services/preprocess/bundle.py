@@ -1,0 +1,467 @@
+"""obs_long (QC'd) -> SensorScorecard -> verdict -> facts/KPIs/ActionCard -> BundleState.
+
+Verdict precedence (docs/SCIENCE_AND_PRESENTATION.md §1B, MVP): CHECK_SENSOR > WATER > NO_WATER.
+Every number shown downstream is a GroundedFact with a deterministic fact_id.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import statistics
+from collections import Counter
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import yaml
+
+from contracts.models import (
+    CONTRACT_VERSION,
+    ActionCard,
+    ActionParams,
+    Assumptions,
+    AudioClip,
+    BundleState,
+    Capability,
+    CapabilityReport,
+    ChartSeries,
+    Citation,
+    GroundedFact,
+    KPIValue,
+    Manifest,
+    Parcel,
+    ProofStats,
+    Provenance,
+    SensorScorecard,
+    SeriesPoint,
+    VerdictPair,
+)
+from services.preprocess.qc import Event, QCResult
+
+UTC = timezone.utc
+ATHENS = ZoneInfo("Europe/Athens")
+CONFIG = Path(__file__).with_name("parcels.yaml")
+FAULTS = {"STUCK", "OUTAGE", "OUT_OF_RANGE", "SPIKE", "DUPLICATE_CONFLICT"}
+SCORE_WINDOW = timedelta(hours=48)
+STALE = timedelta(hours=24)
+SERIES_WINDOW = timedelta(days=5)
+VERDICT_ORDER = {"CHECK_SENSOR": 0, "WATER": 1, "NO_WATER": 2}
+CITATIONS = [
+    Citation(short="Shock & Wang (2011), HortScience 46(2)", used_for_en="Watermark refill thresholds"),
+    Citation(short="Pearson et al. (2016), EURASIP", used_for_en="Hampel spike filter"),
+]
+
+
+# --------------------------------------------------------------------------- config
+
+
+def load_config(path: Path = CONFIG) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def parcel_meta(cfg: dict, pid: str) -> dict:
+    d = dict(cfg["defaults"])
+    d.update({"name_en": f"Parcel {pid}", "name_el": f"Αγροτεμάχιο {pid}", "crop_en": "unknown crop",
+              "crop_el": "άγνωστη καλλιέργεια", "aliases": [], "primary_probe": None})
+    d.update(cfg.get("parcels", {}).get(pid, {}))
+    return d
+
+
+def assumptions_of(m: dict) -> Assumptions:
+    if not m["kpa_refill"] > m["kpa_fc"]:
+        raise ValueError("kpa_refill must be > kpa_fc")
+    return Assumptions(**{k: m[k] for k in Assumptions.model_fields if k != "origin"})
+
+
+# --------------------------------------------------------------------------- helpers
+
+
+def _fact(fid, pid, kind, en, el, value, unit=None, ts=None, origin="synthetic", badge="DS2-PATTERN"):
+    return GroundedFact(fact_id=fid, parcel_id=pid, kind=kind, label_en=en, label_el=el,
+                        value=value, unit=unit, ts_utc=ts, origin=origin, badge=badge)
+
+
+def skeleton_hash(pid, verdict, params: ActionParams, fact_ids) -> str:
+    blob = json.dumps([pid, verdict, params.model_dump(mode="json"), sorted(fact_ids)], sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def probe_no(sensor_id: str) -> str:
+    m = re.search(r"(\d+)\D*$", sensor_id)
+    return m.group(1) if m else sensor_id
+
+
+def next_predawn(clock: datetime) -> datetime:
+    local = clock.astimezone(ATHENS)
+    at5 = local.replace(hour=5, minute=0, second=0, microsecond=0)
+    if at5 <= local:
+        at5 += timedelta(days=1)
+    return at5.astimezone(UTC)
+
+
+def _received(r: dict, has_uplinks: bool) -> bool:
+    return r["value"] is not None and (r["uplink_id"] is not None or not has_uplinks)
+
+
+# --------------------------------------------------------------------------- scorecards
+
+
+@dataclass
+class SensorStats:
+    card: SensorScorecard
+    uplink_rate: float | None
+    last_received: datetime | None
+    latest: dict | None  # last row with a value
+    last_valid: dict | None  # last row with no fault flag
+    events: list[Event]
+
+
+def score_sensor(series: list[dict], events: list[Event], clock: datetime) -> SensorStats:
+    first = series[0]
+    has_up = any(r["uplink_id"] for r in series)
+    cad = next((r["expected_cadence_s"] for r in series if r["expected_cadence_s"]), None)
+    recent = [r for r in series if r["ts_utc"] > clock - SCORE_WINDOW]
+    rec = [r for r in recent if _received(r, has_up)]
+    expected = SCORE_WINDOW.total_seconds() / cad if cad else None
+    completeness = min(1.0, len(rec) / expected) if expected else 1.0
+    fault_recent = sum(1 for r in recent if FAULTS & set(r["qc_flags"])) / max(1, len(recent))
+    fault_all = sum(1 for r in series if FAULTS & set(r["qc_flags"])) / len(series)
+    point_faults = sum(1 for r in series if {"SPIKE", "OUT_OF_RANGE", "DUPLICATE_CONFLICT"} & set(r["qc_flags"]))
+
+    score = 100 * completeness * (1 - fault_recent) - 150 * fault_all - 4 * point_faults
+    with_value = [r for r in series if r["value"] is not None]
+    latest = with_value[-1] if with_value else None
+    received_all = [r for r in series if _received(r, has_up)]
+    last_received = received_all[-1]["ts_utc"] if received_all else None
+    if latest and {"STUCK", "OUTAGE", "OUT_OF_RANGE"} & set(latest["qc_flags"]):
+        score = min(score, 30)
+    if last_received is None or clock - last_received > STALE:
+        score = min(score, 40)
+    score = int(max(0, min(100, round(score))))
+    grade = "A" if score >= 90 else "B" if score >= 75 else "C" if score >= 50 else "D"
+
+    counts = Counter(f for r in series for f in r["qc_flags"])
+    faults = [f for f, _ in counts.most_common() if f in FAULTS]
+    top = faults[0] if faults else (counts.most_common(1)[0][0] if counts else None)
+    my_events = [e for e in events if e.sensor_id == first["sensor_id"] and e.variable == first["variable"]
+                 and e.parcel_id == first["parcel_id"]]
+    valid = [r for r in with_value if not FAULTS & set(r["qc_flags"])]
+    return SensorStats(
+        card=SensorScorecard(sensor_id=first["sensor_id"], variable=first["variable"], grade=grade, score=score,
+                             top_issue=top, excluded_from_advice=grade == "D", flag_counts=dict(counts)),
+        uplink_rate=round(completeness, 2) if has_up and expected else None,
+        last_received=last_received, latest=latest, last_valid=valid[-1] if valid else None,
+        events=my_events,
+    )
+
+
+# --------------------------------------------------------------------------- KPIs
+
+
+def kpi_tank(pct, fids):
+    if pct is None:
+        return KPIValue(key="water_tank", status="unavailable", value=None, unit="pct",
+                        display_en="—", display_el="—",
+                        detail_en="No trusted probe, no water-balance inputs",
+                        detail_el="Χωρίς αξιόπιστο αισθητήρα ή ισοζύγιο νερού", fact_ids=fids)
+    status = "flagged" if pct <= 25 else "caution" if pct <= 50 else "ok"
+    return KPIValue(key="water_tank", status=status, value=pct, unit="pct",
+                    display_en=f"{pct:.0f}%", display_el=f"{pct:.0f}%",
+                    detail_en="Soil-tension reserve", detail_el="Απόθεμα τάσης εδάφους", fact_ids=fids)
+
+
+def kpi_trust(grade, fids):
+    if grade is None:
+        return KPIValue(key="sensor_trust", status="unavailable", value=None, unit=None,
+                        display_en="—", display_el="—", detail_en="No soil probe", detail_el="Χωρίς αισθητήρα εδάφους",
+                        fact_ids=fids)
+    status = {"A": "ok", "B": "ok", "C": "caution", "D": "flagged"}[grade]
+    return KPIValue(key="sensor_trust", status=status, value=grade, unit=None,
+                    display_en=f"Grade {grade}", display_el=f"Βαθμός {grade}", fact_ids=fids)
+
+
+def kpi_savings(m3, a: Assumptions, fids):
+    if m3 is None:
+        return KPIValue(key="water_savings", status="unavailable", value=None, unit="m3",
+                        display_en="—", display_el="—",
+                        detail_en="Fix sensor first", detail_el="Πρώτα έλεγχος αισθητήρα", fact_ids=fids)
+    sign = "+" if m3 >= 0 else "−"
+    return KPIValue(
+        key="water_savings", status="ok" if m3 >= 0 else "caution", value=m3, unit="m3",
+        display_en=f"{sign}{abs(m3):.0f} m³", display_el=f"{sign}{abs(m3):.0f} m³",
+        detail_en=f"vs calendar, {a.area_ha:g} ha, next {a.horizon_days} d",
+        detail_el=f"έναντι ημερολογίου, {a.area_ha:g} ha, επόμενες {a.horizon_days} ημ.",
+        fact_ids=fids,
+    )
+
+
+# --------------------------------------------------------------------------- per parcel
+
+
+def _series(rows: list[dict], sid: str, clock: datetime, ev: list[Event]) -> ChartSeries:
+    win = [r for r in rows if r["ts_utc"] > clock - SERIES_WINDOW]
+    raw, cleaned = [], []
+    for r in win:
+        bad = bool(FAULTS & set(r["qc_flags"]))
+        raw.append(SeriesPoint(ts_utc=r["ts_utc"], value=r["value"], flagged=bad, imputed=r["is_imputed"]))
+        cleaned.append(SeriesPoint(ts_utc=r["ts_utc"], value=None if bad else r["value"], flagged=bad,
+                                   imputed=r["is_imputed"]))
+    n = probe_no(sid)
+    callout = (None, None, None)
+    for e in sorted(ev, key=lambda e: {"STUCK": 0, "OUTAGE": 1, "SPIKE": 2}.get(e.flag, 9)):
+        if e.end <= clock - SERIES_WINDOW:
+            continue
+        callout = {
+            "STUCK": (f"Probe #{n} flat {e.hours:.0f}h → excluded", f"Αισθητήρας #{n} σταθερός {e.hours:.0f}ω → εξαιρέθηκε"),
+            "OUTAGE": (f"Probe #{n} silent {e.hours:.0f}h → outage, not stuck",
+                       f"Αισθητήρας #{n} σιωπηλός {e.hours:.0f}ω → διακοπή, όχι κόλλημα"),
+            "SPIKE": (f"Spike on probe #{n} → removed", f"Αιχμή στον αισθητήρα #{n} → αφαιρέθηκε"),
+        }[e.flag] + (e.start,)
+        break
+    unit = rows[0]["unit"] if rows else "kPa"
+    return ChartSeries(sensor_id=sid, variable="soil_tension", unit=unit, raw=raw, cleaned=cleaned,
+                       callout_en=callout[0], callout_el=callout[1], callout_ts_utc=callout[2])
+
+
+def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetime, meta: dict,
+                 audio_dir: Path | None) -> tuple[Parcel, bool]:
+    a = assumptions_of(meta)
+    origin = rows[0]["origin"]
+    badge = "DS2-PATTERN"
+    groups: dict[tuple, list[dict]] = {}
+    for r in rows:
+        groups.setdefault((r["sensor_id"], r["variable"]), []).append(r)
+    stats = {k: score_sensor(sorted(v, key=lambda r: r["ts_utc"]), events, clock) for k, v in groups.items()}
+
+    soil = {sid: s for (sid, var), s in stats.items() if var == "soil_tension"}
+    primary = meta.get("primary_probe") if meta.get("primary_probe") in soil else (
+        max(soil, key=lambda sid: len(groups[(sid, "soil_tension")])) if soil else None)
+    P = soil.get(primary)
+    n = probe_no(primary) if primary else "?"
+
+    def F(suffix, kind, en, el, value, unit=None, ts=None, o=origin):
+        return _fact(f"{pid}.{suffix}", pid, kind, en, el, value, unit, ts, o, badge)
+
+    facts: list[GroundedFact] = []
+    for (sid, var), s in stats.items():
+        tag = sid if var == "soil_tension" else f"{sid}.{var}"
+        facts.append(F(f"{tag}.grade", "derived", f"Sensor trust grade ({sid} {var})",
+                       f"Βαθμός αξιοπιστίας ({sid} {var})", s.card.grade, None, clock))
+        if var != "soil_tension" and s.latest:
+            facts.append(F(f"{tag}.latest", "observed", f"Latest {var} ({sid})", f"Τελευταία τιμή {var} ({sid})",
+                           s.latest["value"], s.latest["unit"], s.latest["ts_utc"]))
+        for e in s.events:
+            if e.flag == "SPIKE":
+                continue
+            key = "stuck_hours" if e.flag == "STUCK" else "outage_hours"
+            if not any(f.fact_id == f"{pid}.{tag}.{key}" for f in facts):
+                en, el = (("Hours with zero variance", "Ώρες χωρίς μεταβολή") if e.flag == "STUCK"
+                          else ("Hours without received data", "Ώρες χωρίς λήψη δεδομένων"))
+                facts.append(F(f"{tag}.{key}", "derived", en, el, e.hours, "h", e.end))
+        spikes = sum(1 for e in s.events if e.flag == "SPIKE")
+        if spikes:
+            facts.append(F(f"{tag}.spike_count", "derived", "Spikes removed", "Αιχμές που αφαιρέθηκαν", spikes, None, clock))
+
+    verdict_raw = "CHECK_SENSOR"
+    reserve = None
+    reason = "no_probe"
+    if P:
+        if P.uplink_rate is not None:
+            facts.append(F(f"{primary}.uplink_rate", "derived", "Received uplinks vs expected (48 h)",
+                           "Ληφθέντα πακέτα έναντι αναμενόμενων (48 ω)", P.uplink_rate, "ratio", clock))
+        facts.append(F(f"{primary}.latest", "observed", f"Soil tension (probe #{n}), last reading",
+                       f"Τάση εδάφους (αισθητήρας #{n}), τελευταία μέτρηση",
+                       P.latest["value"] if P.latest else None, "kPa", P.latest["ts_utc"] if P.latest else None))
+        if P.latest and P.latest["value"] is not None:
+            verdict_raw = "WATER" if P.latest["value"] >= a.kpa_refill else "NO_WATER"
+        stale = P.last_received is None or clock - P.last_received > STALE
+        latest_flags = set(P.latest["qc_flags"]) if P.latest else set()
+        if P.card.grade == "D" or stale or {"STUCK", "OUTAGE", "OUT_OF_RANGE"} & latest_flags:
+            reason = ("stuck" if "STUCK" in latest_flags else "outage" if ("OUTAGE" in latest_flags or stale)
+                      else "unreliable")
+            if stale and P.last_received:
+                hrs = round((clock - P.last_received).total_seconds() / 3600, 1)
+                facts.append(F(f"{primary}.hours_since_data", "derived", "Hours since last received reading",
+                               "Ώρες από την τελευταία μέτρηση", hrs, "h", clock))
+        elif P.last_valid:
+            reason = None
+            kpa = P.last_valid["value"]
+            reserve = round(max(0.0, min(1.0, (a.kpa_refill - kpa) / (a.kpa_refill - a.kpa_fc))) * 100, 1)
+            facts.append(F("reserve_pct", "derived", "Soil-tension reserve", "Απόθεμα τάσης εδάφους", reserve, "pct",
+                           P.last_valid["ts_utc"]))
+            if P.last_valid is not P.latest:
+                facts.append(F(f"{primary}.valid_kpa", "observed", f"Last trusted reading (probe #{n})",
+                               f"Τελευταία αξιόπιστη μέτρηση (αισθητήρας #{n})", kpa, "kPa", P.last_valid["ts_utc"]))
+        else:
+            reason = "unreliable"
+    verdict = "CHECK_SENSOR" if reason else ("WATER" if P.last_valid["value"] >= a.kpa_refill else "NO_WATER")
+
+    for key, en, el, val, unit in [
+        ("area_ha", "Parcel area", "Έκταση αγροτεμαχίου", a.area_ha, "ha"),
+        ("tariff", "Water tariff", "Τιμή νερού", a.tariff_eur_m3, "EUR/m3"),
+        ("baseline_mm", "Calendar schedule dose", "Δόση ημερολογίου", a.baseline_mm, "mm"),
+        ("kpa_refill", "Refill threshold", "Όριο ποτίσματος", a.kpa_refill, "kPa"),
+        ("kpa_fc", "Field-capacity tension", "Τάση υδατοϊκανότητας", a.kpa_fc, "kPa"),
+    ]:
+        facts.append(_fact(f"{pid}.assume.{key}", pid, "assumption", en, el, val, unit, None, "assumed", "DS2-PATTERN"))
+
+    # ---- card
+    grade_fid = f"{pid}.{primary}.grade" if P else None
+    if verdict == "CHECK_SENSOR":
+        params, m3 = ActionParams(), None
+        wanted = {"stuck": ["stuck_hours"], "outage": ["hours_since_data", "outage_hours"]}.get(reason, [])
+        have = {f.fact_id for f in facts}
+        ev_key = next((f"{pid}.{primary}.{k}" for k in wanted if f"{pid}.{primary}.{k}" in have), None)
+        hrs = next((f.value for f in facts if f.fact_id == ev_key), None)
+        hrs_txt = f"{hrs:.0f}" if isinstance(hrs, (int, float)) else None
+        if reason == "stuck" and hrs_txt:
+            s_en = f"Probe {n} has been frozen for {hrs_txt} hours. Check it before you water."
+            s_el = f"Ο αισθητήρας {n} είναι κολλημένος {hrs_txt} ώρες. Ελέγξτε τον πριν ποτίσετε."
+        elif reason == "outage" and hrs_txt:
+            s_en = f"Probe {n} has sent no data for {hrs_txt} hours. Check it before you water."
+            s_el = f"Ο αισθητήρας {n} δεν στέλνει δεδομένα {hrs_txt} ώρες. Ελέγξτε τον πριν ποτίσετε."
+        elif reason == "no_probe":
+            s_en = "No soil probe reports for this field. Check the sensors before you water."
+            s_el = "Κανένας αισθητήρας εδάφους δεν στέλνει. Ελέγξτε τους πριν ποτίσετε."
+        else:
+            s_en = f"Probe {n} readings are unreliable. Check it before you water."
+            s_el = f"Οι μετρήσεις του αισθητήρα {n} δεν είναι αξιόπιστες. Ελέγξτε τον πριν ποτίσετε."
+        h_en = f"Check probe #{n} before watering" if P else "Check soil sensors before watering"
+        h_el = f"Ελέγξτε τον αισθητήρα #{n}" if P else "Ελέγξτε τους αισθητήρες"
+        fids = [x for x in (ev_key, f"{pid}.{primary}.uplink_rate", grade_fid) if x and any(f.fact_id == x for f in facts)]
+    else:
+        planned = a.default_mm if verdict == "WATER" else 0.0
+        m3 = round((a.baseline_mm - planned) * 10 * a.area_ha, 1)
+        facts.append(F("savings_m3", "derived", "Scenario difference vs calendar",
+                       "Διαφορά σεναρίου έναντι ημερολογίου", m3, "m3", clock))
+        facts.append(F("savings_eur", "derived", "Cost difference vs calendar", "Διαφορά κόστους έναντι ημερολογίου",
+                       round(m3 * a.tariff_eur_m3, 2), "EUR", clock))
+        if verdict == "WATER":
+            when = next_predawn(clock)
+            params = ActionParams(when_utc=when, mm=a.default_mm, mm_source="config_default",
+                                  hours=round(a.default_mm / a.flow_mm_per_hour, 2),
+                                  eur=round(a.default_mm * 10 * a.area_ha * a.tariff_eur_m3, 2))
+            mm = f"{a.default_mm:g}"
+            h_en, h_el = f"Water {mm} mm before dawn", f"Ποτίστε {mm} mm πριν ξημερώσει"
+            s_en = f"Soil is drying. Water {mm} millimetres before dawn, at 5 a.m."
+            s_el = f"Το χώμα στεγνώνει. Ποτίστε {mm} χιλιοστά πριν ξημερώσει, στις 5 το πρωί."
+        else:
+            params = ActionParams()
+            h_en, h_el = "No water needed today", "Δεν χρειάζεται πότισμα σήμερα"
+            s_en = "Soil moisture is fine. No watering needed today."
+            s_el = "Η υγρασία του εδάφους είναι καλή. Δεν χρειάζεται πότισμα σήμερα."
+        fids = [f"{pid}.{primary}.latest", f"{pid}.reserve_pct", grade_fid]
+
+    kpis = [
+        kpi_tank(reserve if verdict != "CHECK_SENSOR" else None, [f"{pid}.reserve_pct"] if reserve is not None and verdict != "CHECK_SENSOR" else []),
+        kpi_trust(P.card.grade if P else None, [grade_fid] if grade_fid else []),
+        kpi_savings(m3, a, [f"{pid}.savings_m3"] if m3 is not None else []),
+    ]
+    audio = []
+    for loc, text in (("el", s_el), ("en", s_en)):
+        mp3 = audio_dir / f"{pid}_{loc}.mp3" if audio_dir else None
+        if mp3 and mp3.exists():
+            side = mp3.with_suffix(".json")
+            dur = json.loads(side.read_text())["duration_s"] if side.exists() else round(len(text) / 14, 1)
+            audio.append(AudioClip(parcel_id=pid, locale=loc, final_spoken_text=text, caption_en=s_en,
+                                   duration_s=dur, audio_path=f"api/audio/{mp3.name}",
+                                   sha256=hashlib.sha256(mp3.read_bytes()).hexdigest()))
+    card = ActionCard(parcel_id=pid, verdict=verdict, urgency_rank=0, headline_en=h_en, headline_el=h_el,
+                      spoken_brief_en=s_en, spoken_brief_el=s_el, params=params, kpis=kpis, fact_ids=fids,
+                      card_skeleton_hash=skeleton_hash(pid, verdict, params, fids), audio=audio)
+    soil_rows = groups.get((primary, "soil_tension"), []) if primary else []
+    parcel = Parcel(
+        parcel_id=pid, name_en=meta["name_en"], name_el=meta["name_el"], crop_en=meta["crop_en"],
+        crop_el=meta["crop_el"], aliases=meta["aliases"], card=card,
+        verdict_pair=VerdictPair(raw=verdict_raw, cleaned=verdict),
+        scorecards=sorted((s.card for s in stats.values()), key=lambda c: (c.variable != "soil_tension", c.sensor_id)),
+        facts=facts,
+        series=_series(sorted(soil_rows, key=lambda r: r["ts_utc"]), primary, clock, P.events) if P else None,
+        assumptions=a, latest_obs_utc=max((r["ts_utc"] for r in rows), default=None),
+    )
+    has_fault = bool(P and any(e.flag in ("STUCK", "OUTAGE", "SPIKE") for e in P.events))
+    return parcel, has_fault
+
+
+# --------------------------------------------------------------------------- bundle
+
+
+def demo_clock(rows: list[dict]) -> datetime:
+    """Max accepted observed ts_utc (received, in range). Never NOW()."""
+    ok = [r["ts_utc"] for r in rows if r["value"] is not None and not r["is_imputed"]
+          and "OUT_OF_RANGE" not in r["qc_flags"] and r["uplink_id"] is not None]
+    return max(ok or [r["ts_utc"] for r in rows])
+
+
+def build_bundle(qc: QCResult, *, data_source: str = "snapshot", provenance: list[Provenance] | None = None,
+                 proof: ProofStats | None = None, audio_dir: Path | None = None, cfg: dict | None = None,
+                 hero: str | None = None) -> BundleState:
+    cfg = cfg or load_config()
+    rows = qc.rows
+    clock = demo_clock(rows)
+    by_parcel: dict[str, list[dict]] = {}
+    for r in rows:
+        by_parcel.setdefault(r["parcel_id"], []).append(r)
+    built = [build_parcel(pid, prs, qc.events, clock, parcel_meta(cfg, pid), audio_dir)
+             for pid, prs in sorted(by_parcel.items())]
+
+    def urgency(item):
+        p, _ = item
+        tank = p.card.kpis[0].value
+        return (VERDICT_ORDER[p.card.verdict], tank if isinstance(tank, (int, float)) else -1, p.parcel_id)
+
+    built.sort(key=urgency)
+    parcels = []
+    for rank, (p, _) in enumerate(built, 1):
+        p.card.urgency_rank = rank
+        parcels.append(p)
+    faulted = [p.parcel_id for p, f in built if f and p.card.verdict == "CHECK_SENSOR"]
+    if hero and hero in by_parcel:
+        hero_id, narrative = hero, ("fault" if hero in faulted else "trust_certificate")
+    elif faulted:
+        hero_id, narrative = faulted[0], "fault"
+    else:
+        hero_id = max(parcels, key=lambda p: p.scorecards[0].score if p.scorecards else 0).parcel_id
+        narrative = "trust_certificate"
+
+    t0 = min(r["ts_utc"] for r in rows)
+    cads = [r["expected_cadence_s"] for r in rows if r["expected_cadence_s"]]
+    variables = {r["variable"] for r in rows}
+    digest = hashlib.sha256(json.dumps(
+        [[str(r["ts_utc"]), r["sensor_id"], r["variable"], r["value"], r["qc_flags"]] for r in rows]).encode()).hexdigest()
+    origins = {r["origin"] for r in rows}
+    if provenance is None:
+        provenance = [Provenance(
+            source_dataset_id=ds, title=f"{ds} (obs_long)", ds2_component=None, endpoint_path=None,
+            fetched_at_utc=None, window_start_utc=t0, window_end_utc=clock,
+            origin="synthetic" if "synthetic" in origins else "real", badge="DS2-PATTERN")
+            for ds in sorted({r["source_dataset_id"] for r in rows})]
+    return BundleState(
+        manifest=Manifest(
+            bundle_version=f"{data_source}-{clock:%Y%m%dT%H%MZ}-{digest[:8]}", contract_version=CONTRACT_VERSION,
+            data_source=data_source, hero_parcel_id=hero_id, hero_narrative=narrative, demo_clock_utc=clock,
+            fetched_at_utc=max((p.fetched_at_utc for p in provenance if p.fetched_at_utc), default=None),
+            data_span_days=round((clock - t0).total_seconds() / 86400, 1),
+            cadence_s=int(statistics.median(cads)) if cads else None,
+        ),
+        capability_report=CapabilityReport(items=[
+            Capability(capability="soil_tension", available="soil_tension" in variables,
+                       reason_en=None if "soil_tension" in variables else "No soil probe in feed"),
+            Capability(capability="stuck_vs_outage_test", available=qc.uplink_test_available,
+                       reason_en=None if qc.uplink_test_available else "Feed has no uplink IDs"),
+            Capability(capability="air_temp_rh", available={"air_temp", "rh"} <= variables,
+                       reason_en=None if {"air_temp", "rh"} <= variables else "Not in feed"),
+            Capability(capability="rain", available="rain" in variables,
+                       reason_en=None if "rain" in variables else "Not in feed (never filled with 0)"),
+            Capability(capability="irrigation_log", available="irrigation" in variables,
+                       reason_en=None if "irrigation" in variables else "Not in pilot feed"),
+            Capability(capability="et0_comparison", available=False, reason_en="Not assessed in MVP"),
+        ]),
+        provenance=provenance,
+        citations=CITATIONS,
+        proof_stats=proof or ProofStats(regression="not assessed", clean_false_events="not assessed"),
+        parcels=parcels,
+    )

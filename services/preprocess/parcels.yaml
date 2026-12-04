@@ -1,0 +1,41 @@
+# Declared, unmeasured inputs per parcel (origin: assumed). Rendered as one read-only chip.
+# Thresholds are indicative (Shock & Wang 2011) and would be calibrated with AgroNIT in production.
+defaults:
+  tariff_eur_m3: 0.15
+  baseline_mm: 35.0        # calendar schedule dose over the horizon
+  horizon_days: 7
+  default_mm: 25.0
+  kpa_fc: 20.0             # Watermark tension at field capacity
+  kpa_refill: 60.0         # refill trigger (higher kPa = drier)
+  flow_mm_per_hour: 4.0
+  area_ha: 1.0
+  irrigation_type: drip
+
+parcels:
+  P1:
+    name_en: North Peach Orchard
+    name_el: Βόρειος Οπωρώνας Ροδακινιάς
+    crop_en: peach
+    crop_el: ροδακινιά
+    aliases: [north, βόρειος, ροδάκινα, peaches, orchard]
+    area_ha: 1.2
+    irrigation_type: drip
+    primary_probe: WM-3
+  P2:
+    name_en: East Cotton Field
+    name_el: Ανατολικό Χωράφι Βαμβακιού
+    crop_en: cotton
+    crop_el: βαμβάκι
+    aliases: [east, ανατολικό, βαμβάκια]
+    area_ha: 2.0
+    irrigation_type: sprinkler
+    primary_probe: WM-1
+  P3:
+    name_en: South Maize Field
+    name_el: Νότιο Χωράφι Καλαμποκιού
+    crop_en: maize
+    crop_el: καλαμπόκι
+    aliases: [south, νότιο, corn]
+    area_ha: 1.5
+    irrigation_type: drip
+    primary_probe: WM-1

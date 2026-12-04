@@ -1,0 +1,101 @@
+"""Compare a single DS2 telemetry fetch against the saved observations."""
+
+import os
+from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import duckdb
+
+from contracts.models import VerifyLiveResponse
+from services.ds2_ingest.client import DS2Client
+from services.ds2_ingest.mapper import _load_schema, map_raw
+
+ROOT = Path(__file__).resolve().parents[2]
+_snap = Path(os.environ.get("SNAPSHOT_DIR", "data/snapshots/latest"))
+SNAPSHOT = (_snap if _snap.is_absolute() else ROOT / _snap) / "obs_long.parquet"
+# compare sensor-fault flags only: GAP_SHORT / PENDING_CONFIRMATION depend on the window length
+FAULT_FLAGS = {"OUT_OF_RANGE", "OUTAGE", "STUCK", "SPIKE", "DUPLICATE_CONFLICT"}
+
+
+def _key(row):
+    return row["parcel_id"], row["sensor_id"], row["variable"], row["ts_utc"]
+
+
+def _flag_sets(rows):
+    flags = {}
+    for row in rows:
+        flags.setdefault(_key(row), set()).update(set(row["qc_flags"] or []) & FAULT_FLAGS)
+    return flags
+
+
+def _snapshot_flags():
+    with duckdb.connect() as conn:
+        conn.execute("SET TimeZone = 'UTC'")
+        rows = conn.execute(
+            "SELECT parcel_id, sensor_id, variable, ts_utc, qc_flags FROM read_parquet(?)", [str(SNAPSHOT)]
+        ).fetchall()
+    return _flag_sets(
+        {"parcel_id": parcel, "sensor_id": sensor, "variable": variable, "ts_utc": ts, "qc_flags": flags}
+        for parcel, sensor, variable, ts, flags in rows
+    )
+
+
+def _flags_agree(rows, snapshot, overlap):
+    try:
+        from services.preprocess.qc import qc_observations
+    except ImportError:
+        return None
+
+    live = _flag_sets(qc_observations(rows))
+    return all(key in live and live[key] == snapshot[key] for key in overlap)
+
+
+def verify_live() -> VerifyLiveResponse:
+    checked_at = datetime.now(UTC)
+    endpoint = os.getenv("DS2_VERIFY_PATH")
+    component = None
+    stage = "configuration"
+    try:
+        schema = _load_schema()
+        source_key = os.getenv("DS2_VERIFY_SOURCE") or schema.get("default_source")
+        source = schema["sources"][source_key]
+        endpoint = endpoint or source["endpoint_path"]
+        component = source.get("ds2_component")
+        client = DS2Client()
+        with TemporaryDirectory() as directory:
+            raw_path = Path(directory) / "live.json"
+            stage = "request"
+            provenance = client.save_raw(endpoint, source.get("params"), raw_path)
+            endpoint = provenance["endpoint_path"]
+            stage = "mapping"
+            rows = map_raw(raw_path, source_key)
+        stage = "comparison"
+        snapshot = _snapshot_flags() if rows else {}
+        overlap = snapshot.keys() & {_key(row) for row in rows}
+        flags_agree = _flags_agree(rows, snapshot, overlap) if overlap else None
+        return VerifyLiveResponse(
+            call_status="ok",
+            coverage="comparable" if overlap else "not_comparable",
+            ds2_component=component,
+            endpoint_path=endpoint,
+            window_start_utc=min((row["ts_utc"] for row in rows), default=None),
+            window_end_utc=max((row["ts_utc"] for row in rows), default=None),
+            overlap_count=len(overlap),
+            flags_agree=flags_agree,
+            message_en="DS2 observations overlap the snapshot." if overlap else
+            "DS2 responded, but no observations overlap the snapshot.",
+            checked_at_utc=checked_at,
+        )
+    except Exception:
+        messages = {
+            "configuration": "DS2 live verification configuration is missing or invalid.",
+            "request": "The DS2 live request could not be completed.",
+            "mapping": "DS2 responded, but its observations could not be mapped.",
+            "comparison": "DS2 responded, but the snapshot comparison could not be completed.",
+        }
+        return VerifyLiveResponse(
+            call_status="unavailable", coverage=None, ds2_component=component,
+            endpoint_path=endpoint, window_start_utc=None, window_end_utc=None,
+            overlap_count=0, flags_agree=None, message_en=messages[stage], checked_at_utc=checked_at,
+        )
