@@ -63,6 +63,14 @@ function scopeParcelReferences(question: string, candidates: Parcel[], parcelId:
 
 type AskProps = { parcel: Parcel; parcels: ParcelSummary[]; locale: Locale };
 
+export const ASK_EVENT = "agrisense:ask";
+export function openAsk() { window.dispatchEvent(new Event(ASK_EVENT)); }
+
+export function AskButton({ locale }: { locale: Locale }) {
+  return <Button className="ask-entry" variant="quiet" lang={locale} aria-label={locale === "el" ? "Ρώτησε τον γεωπόνο" : "Ask the agronomist"} aria-haspopup="dialog" aria-controls="agronomist-chat"
+    onClick={openAsk}><MessageCircle size={18} aria-hidden="true" /><span>{locale === "el" ? "Ρώτησε" : "Ask"}</span></Button>;
+}
+
 export function AgronomistChat(props: AskProps & { desktop: boolean }) {
   const { locale } = props;
   const copy = words[locale];
@@ -106,6 +114,8 @@ export function AgronomistChat(props: AskProps & { desktop: boolean }) {
     window.addEventListener("touchstart", trackStart, { passive: true, signal });
     window.addEventListener("touchend", trackEnd, { passive: true, signal });
     window.addEventListener("touchcancel", () => { start = undefined; }, { passive: true, signal });
+    const onAsk = () => openChat("tap");
+    window.addEventListener(ASK_EVENT, onAsk, { signal });
     return () => listeners.abort();
   }, [openChat]);
 

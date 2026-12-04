@@ -3,6 +3,7 @@ import { ArrowUpRight, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { pageUrl } from "../api";
 import { advancedDetailsCopy, defaultEvidenceLens, productName, type Lens } from "../presentation";
 import type { StatusResponse } from "../types/contracts";
+import { AskButton } from "./ask";
 import { Brand, DemoClock, FieldView, LocaleSwitch, type FieldProps } from "./field";
 import { Button } from "./ui";
 import { XRayPanel } from "./xray";
@@ -37,6 +38,7 @@ export function Stage({ status, ...field }: StageProps) {
         <DemoClock demoClock={field.demoClock} locale={field.locale} />
         <div className="stage-topbar-actions">
           <LocaleSwitch locale={field.locale} onLocale={field.onLocale} />
+          <AskButton locale={field.locale} />
           <a className="route-button" href={pageUrl("mobile", field.parcel.parcel_id, field.locale)}>
             <ArrowUpRight size={18} aria-hidden="true" />{field.locale === "el" ? "Προβολή κινητού" : "Mobile view"}
           </a>

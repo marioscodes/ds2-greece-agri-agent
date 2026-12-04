@@ -6,6 +6,7 @@ import { audioUrl } from "../api";
 import { factValue, localDate, productName, verdictCopy, type Lens } from "../presentation";
 import type { AudioClip, Locale, Parcel, ParcelSummary } from "../types/contracts";
 import { ParcelPicker } from "./parcel-picker";
+import { AskButton } from "./ask";
 import { Button, cn } from "./ui";
 import "../styles/field.css";
 
@@ -125,7 +126,10 @@ export function FieldView({
       {!embedded &&
       <header className="field-header">
         <Brand />
-        <LocaleSwitch locale={locale} onLocale={onLocale} />
+        <div className="field-header-actions">
+          <AskButton locale={locale} />
+          <LocaleSwitch locale={locale} onLocale={onLocale} />
+        </div>
       </header>}
       <div className="field-content">
         <div className="field-context">
