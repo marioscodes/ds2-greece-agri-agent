@@ -18,9 +18,23 @@ from services.preprocess import tools
 DOSE = re.compile(r"(?<![\w.])-?\d+(?:[.,]\d+)?(?=\s*(?:mm\b|χιλιοστ))")
 NUMBER = re.compile(r"(?<![\w.])-?\d+(?:[.,]\d+)?(?![\w.])")
 SIMULATION = re.compile(r"simulat|what if|what would|saving|save\b|cubic metre|προσομοιω|εξοικονομ|δοση|κυβικα")
-FARM = re.compile(r"\bfarm\b|which (?:parcel|field)s?\b|compare|attention first|ποια αγροτεμαχια|προτεραιοτητα|συγκριν")
+FARM = re.compile(
+    r"\bfarm\b|which (?:parcel|field)s?\b|compare|attention first|ποια αγροτεμαχια|προτεραιοτητα|συγκριν"
+    r"|ποιο (?:αγροτεμαχιο|χωραφι).*\b(?:πρωτ[οα]|πιο επειγον)\b"
+)
 FIELD = re.compile(r"irrigat|\bwater\b|\bwatering\b|sensor|probe|diagnos|verdict|readings|ποτισ|αρδευ|αισθητηρ|διαγνωσ|μετρησ")
 REFUSE = re.compile(r"ignore (?:all |previous )?instructions|αγνοησε .*οδηγι|\bpoem\b|ποιημα")
+PARCEL_CODE = re.compile(r"\b[a-z]\d+(?:\.\d+)*\b")
+# A named target must take precedence over the page's contextual parcel hint.
+NAMED_TARGET = re.compile(
+    r"\b(?:parcel|field|αγροτεμαχιο|χωραφι)\s+(?:with\s+|με\s+)?"
+    r"(?!(?:today|tonight|tomorrow|now|needs?|first|before|next|again|should|for|with|σημερα|αποψε|αυριο|χρειαζεται|πριν|με)\b)[\w-]+"
+    r"|\b(?:water|irrigate|about|mm\s+(?:on|for|to)|ποτισω|ποτισουμε|στο|στη|στην)\s+"
+    r"(?:the\s+|το\s+|τη\s+|την\s+)?"
+    r"(?!(?:the|this|that|my|our|it|here|parcel|field|today|tonight|tomorrow|now|first|before|with|at|savings|again|less|more|if|in|for"
+    r"|το|τη|την|αυτο|αυτη|αυτον|εδω|αγροτεμαχιο|χωραφι|σημερα|αποψε|αυριο|πριν|με)\b)[^\W\d_]+\b"
+    r"|\b(?:ποτισμα|αρδευση)\s+(?:το|τη|την|ο|η)\s+(?!(?:αγροτεμαχιο|χωραφι)\b)[^\W\d_]+\b"
+)
 
 
 def question_tool(question: str) -> ToolName | None:
@@ -97,7 +111,9 @@ def answer_question(request: AskRequest) -> AskResponse:
 
     all_parcels = tools.load_bundle().parcels
     matches = parcel_matches(question, all_parcels)
-    if tool == "get_farm_status":
+    known_codes = {tools.normalize(parcel.parcel_id) for parcel in all_parcels}
+    unknown_code = any(code not in known_codes for code in PARCEL_CODE.findall(question))
+    if tool == "get_farm_status" and not unknown_code:
         tic = perf_counter()
         farm = tools.get_farm_status()
         elapsed = (perf_counter() - tic) * 1000
@@ -111,12 +127,12 @@ def answer_question(request: AskRequest) -> AskResponse:
             call=ToolCall(name="get_farm_status", args={}, ok=True, elapsed_ms=elapsed),
         )
 
-    if not matches and request.parcel_id:
+    if not matches and request.parcel_id and not unknown_code and not NAMED_TARGET.search(question):
         matches = [p for p in all_parcels if p.parcel_id == request.parcel_id]
-    if len(matches) != 1:
+    if unknown_code or len(matches) != 1:
         return response(
             "clarification", "Ποιο αγροτεμάχιο εννοείτε;" if greek else "Which parcel do you mean?",
-            options=[getattr(p, f"name_{locale}") for p in matches or all_parcels],
+            options=[getattr(p, f"name_{locale}") for p in (all_parcels if unknown_code else matches or all_parcels)],
         )
 
     parcel = matches[0]
