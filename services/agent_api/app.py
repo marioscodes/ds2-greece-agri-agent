@@ -45,7 +45,7 @@ async def lifespan(_: FastAPI):
 
 def create_app() -> FastAPI:
     load_env()
-    api = FastAPI(title="AgriSense DS2", root_path=os.getenv("APP_BASE_PATH", "").rstrip("/"), lifespan=lifespan)
+    api = FastAPI(title="Greench", root_path=os.getenv("APP_BASE_PATH", "").rstrip("/"), lifespan=lifespan)
 
     @api.exception_handler(StarletteHTTPException)
     async def api_error(request: Request, exc: StarletteHTTPException):

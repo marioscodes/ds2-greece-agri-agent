@@ -22,7 +22,7 @@ async def gemini_chat(question: str, locale: str, api_key: str, model: str, time
     """Natural small talk (greetings, thanks, who are you). No numbers: facts only come from the checked tools."""
     language = "Greek" if locale == "el" else "English"
     system = (
-        f"You are AgriSense, a warm, friendly AI agronomist for a farm in Greece, chatting with the farmer in "
+        f"You are Greench, a warm, friendly AI agronomist for a farm in Greece, chatting with the farmer in "
         f"{language}. Reply naturally and briefly (1-2 sentences) to greetings, thanks, small talk or questions "
         "about what you can do. You help with which fields to water, sensor problems and water savings for the "
         "farmer's fields. For requests unrelated to farming, politely say you can only help with the farm. Never "

@@ -7,7 +7,7 @@ export const advancedDetailsCopy: Record<Locale, string> = {
   el: "Γιατί αυτή η σύσταση;",
 };
 
-export const productName = "AgriSense DS2";
+export const productName = "Greench";
 
 export function defaultEvidenceLens(parcel: Parcel): Lens {
   const series = parcel.series;
