@@ -1,0 +1,62 @@
+{
+  "demo_clock_utc": "2026-07-15T09:00:00Z",
+  "parcels": [
+    {
+      "parcel_id": "P1",
+      "name_en": "North Peach Orchard",
+      "name_el": "Βόρειος Οπωρώνας Ροδακινιάς",
+      "crop_en": "peach",
+      "crop_el": "ροδακινιά",
+      "verdict": "CHECK_SENSOR",
+      "urgency_rank": 1,
+      "reserve_pct": null,
+      "trust_grade": "D",
+      "latest_value_kpa": 31.0,
+      "headline_en": "Check probe #3 before watering",
+      "headline_el": "Ελέγξτε τον αισθητήρα #3",
+      "fact_ids": [
+        "P1.WM-3.stuck_hours",
+        "P1.WM-3.uplink_rate",
+        "P1.WM-3.grade"
+      ]
+    },
+    {
+      "parcel_id": "P2",
+      "name_en": "East Cotton Field",
+      "name_el": "Ανατολικό Χωράφι Βαμβακιού",
+      "crop_en": "cotton",
+      "crop_el": "βαμβάκι",
+      "verdict": "WATER",
+      "urgency_rank": 2,
+      "reserve_pct": 12.5,
+      "trust_grade": "A",
+      "latest_value_kpa": 55.0,
+      "headline_en": "Water 25 mm before dawn",
+      "headline_el": "Ποτίστε 25 mm πριν ξημερώσει",
+      "fact_ids": [
+        "P2.WM-1.latest",
+        "P2.reserve_pct",
+        "P2.WM-1.grade"
+      ]
+    },
+    {
+      "parcel_id": "P3",
+      "name_en": "South Maize Field",
+      "name_el": "Νότιο Χωράφι Καλαμποκιού",
+      "crop_en": "maize",
+      "crop_el": "καλαμπόκι",
+      "verdict": "NO_WATER",
+      "urgency_rank": 3,
+      "reserve_pct": 80.0,
+      "trust_grade": "B",
+      "latest_value_kpa": 28.0,
+      "headline_en": "No water needed today",
+      "headline_el": "Δεν χρειάζεται πότισμα σήμερα",
+      "fact_ids": [
+        "P3.WM-1.latest",
+        "P3.reserve_pct",
+        "P3.WM-1.grade"
+      ]
+    }
+  ]
+}

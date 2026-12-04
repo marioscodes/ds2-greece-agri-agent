@@ -1,0 +1,75 @@
+{
+  "status": "answered",
+  "planner_mode": "deterministic_fallback",
+  "fallback_reason": "no_key",
+  "locale": "el",
+  "answer_text": "Με 25,5 mm στο Ανατολικό Χωράφι Βαμβακιού εξοικονομείτε 190 m³ (€28.5) έναντι του ημερολογίου σε 7 ημέρες.",
+  "tool_call": {
+    "name": "simulate_irrigation_plan",
+    "args": {
+      "parcel": "βαμβάκι",
+      "planned_mm": "25,5",
+      "tariff_eur_m3": null
+    },
+    "ok": true,
+    "elapsed_ms": 1.8
+  },
+  "facts": [
+    {
+      "fact_id": "P2.sim.25_5.planned_mm",
+      "parcel_id": "P2",
+      "kind": "assumption",
+      "label_en": "Planned dose",
+      "label_el": "Προγραμματισμένη δόση",
+      "value": 25.5,
+      "unit": "mm",
+      "ts_utc": null,
+      "origin": "assumed",
+      "badge": "DS2-PATTERN"
+    },
+    {
+      "fact_id": "P2.sim.25_5.delta_m3",
+      "parcel_id": "P2",
+      "kind": "derived",
+      "label_en": "Water difference vs calendar",
+      "label_el": "Διαφορά νερού έναντι ημερολογίου",
+      "value": 190.0,
+      "unit": "m3",
+      "ts_utc": null,
+      "origin": "synthetic",
+      "badge": "DS2-PATTERN"
+    },
+    {
+      "fact_id": "P2.sim.25_5.delta_eur",
+      "parcel_id": "P2",
+      "kind": "derived",
+      "label_en": "Cost difference vs calendar",
+      "label_el": "Διαφορά κόστους έναντι ημερολογίου",
+      "value": 28.5,
+      "unit": "EUR",
+      "ts_utc": null,
+      "origin": "synthetic",
+      "badge": "DS2-PATTERN"
+    },
+    {
+      "fact_id": "P2.sim.25_5.hours",
+      "parcel_id": "P2",
+      "kind": "derived",
+      "label_en": "Irrigation run time",
+      "label_el": "Διάρκεια ποτίσματος",
+      "value": 6.38,
+      "unit": "h",
+      "ts_utc": null,
+      "origin": "synthetic",
+      "badge": "DS2-PATTERN"
+    }
+  ],
+  "fact_ids": [
+    "P2.sim.25_5.planned_mm",
+    "P2.sim.25_5.delta_m3",
+    "P2.sim.25_5.delta_eur",
+    "P2.sim.25_5.hours"
+  ],
+  "clarification_options": [],
+  "elapsed_ms": 12.4
+}

@@ -1,0 +1,71 @@
+{
+  "manifest": {
+    "bundle_version": "fixture-1.0.0",
+    "contract_version": "1.0.0",
+    "data_source": "fixtures",
+    "hero_parcel_id": "P1",
+    "hero_narrative": "fault",
+    "demo_clock_utc": "2026-07-15T09:00:00Z",
+    "fetched_at_utc": null,
+    "data_span_days": 14.0,
+    "cadence_s": 900,
+    "checksums": {}
+  },
+  "capability_report": {
+    "items": [
+      {
+        "capability": "soil_tension",
+        "available": true,
+        "reason_en": null
+      },
+      {
+        "capability": "stuck_vs_outage_test",
+        "available": true,
+        "reason_en": null
+      },
+      {
+        "capability": "air_temp_rh",
+        "available": true,
+        "reason_en": null
+      },
+      {
+        "capability": "irrigation_log",
+        "available": false,
+        "reason_en": "Not in pilot feed"
+      },
+      {
+        "capability": "et0_comparison",
+        "available": false,
+        "reason_en": "< 7 matched days with ET0 ≥ 2 mm/d"
+      }
+    ]
+  },
+  "provenance": [
+    {
+      "source_dataset_id": "agronit-thessaly-soil-tension-v1",
+      "title": "AgroNIT Thessaly soil tension (synthetic fixture)",
+      "ds2_component": null,
+      "endpoint_path": null,
+      "fetched_at_utc": null,
+      "window_start_utc": "2026-07-01T09:00:00Z",
+      "window_end_utc": "2026-07-15T09:00:00Z",
+      "origin": "synthetic",
+      "badge": "DS2-PATTERN"
+    }
+  ],
+  "citations": [
+    {
+      "short": "Shock & Wang (2011), HortScience 46(2)",
+      "used_for_en": "Watermark refill thresholds"
+    },
+    {
+      "short": "Pearson et al. (2016), EURASIP",
+      "used_for_en": "Hampel spike filter"
+    }
+  ],
+  "proof_stats": {
+    "regression": "not assessed",
+    "clean_false_events": "not assessed",
+    "llm_context_tokens": null
+  }
+}

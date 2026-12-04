@@ -1,0 +1,22 @@
+{
+  "status": "clarification",
+  "planner_mode": "deterministic_fallback",
+  "fallback_reason": "no_key",
+  "locale": "en",
+  "answer_text": "Which parcel do you mean?",
+  "tool_call": {
+    "name": "get_parcel_diagnostics",
+    "args": {
+      "parcel": "field"
+    },
+    "ok": false,
+    "elapsed_ms": 0.9
+  },
+  "facts": [],
+  "fact_ids": [],
+  "clarification_options": [
+    "East Cotton Field",
+    "South Maize Field"
+  ],
+  "elapsed_ms": 8.0
+}

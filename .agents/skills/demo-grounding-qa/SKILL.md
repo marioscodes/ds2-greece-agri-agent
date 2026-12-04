@@ -3,6 +3,8 @@ name: demo-grounding-qa
 description: Pre-submission verification checklist covering held-out event-level fault regression, clean-data false-event rate, 20-item diverse EN/EL Q&A, live DS2 QC diff, zero-key IDT container smoke test, Helm chart lint, and 4-minute video quality checks.
 ---
 
+> **Friday MVP (`AGENTS.md` §0 wins):** the must-run checks are (1) `make test`, (2) 10+ unseen EN/EL questions against `POST /api/ask` in both modes, (3) container boots with zero keys and `/mobile` works, (4) video plays in incognito. Everything else here is optional.
+
 # Demo Grounding, Container Deploy & Video QA Skill (v3)
 
 ## Mandatory Verification Gates (Run Thu Evening on Fixtures, Fri at 15:15 Before Code Freeze)

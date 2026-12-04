@@ -3,6 +3,8 @@ name: agri-preprocess-contract
 description: Lean, red-team-hardened deterministic preprocessing rules for obs_long, time-indexed Hampel and received-uplink QC, soil-tension reserve Tank, span-gated Hargreaves/Open-Meteo ET0, precomputed 3-stop slider grid, and ActionCard skeleton generation.
 ---
 
+> **Friday MVP (`AGENTS.md` §0 wins):** output must validate as `contracts.models.BundleState`; tools must keep the signatures in `services/preprocess/tools.py`. Skip FAO-56 fallback, ET₀ gating, `hours_to_refill`, `slider_grid.json`, DCAT, and the `media_manifest`/`handoff_manifest` hash binding.
+
 # Agronomic Preprocessing Contract Skill (v3 — Red-Team Hardened)
 
 ## `obs_long` Canonical Firewall & Timezone Rule

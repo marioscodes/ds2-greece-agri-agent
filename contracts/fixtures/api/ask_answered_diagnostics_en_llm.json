@@ -1,0 +1,60 @@
+{
+  "status": "answered",
+  "planner_mode": "llm",
+  "fallback_reason": null,
+  "locale": "en",
+  "answer_text": "Don't water the North Peach Orchard yet: probe #3 has been flat for 31 hours (grade D), so its reading is excluded. Check the probe first.",
+  "tool_call": {
+    "name": "get_parcel_diagnostics",
+    "args": {
+      "parcel": "peach"
+    },
+    "ok": true,
+    "elapsed_ms": 2.1
+  },
+  "facts": [
+    {
+      "fact_id": "P1.WM-3.stuck_hours",
+      "parcel_id": "P1",
+      "kind": "derived",
+      "label_en": "Hours with zero variance",
+      "label_el": "Ώρες χωρίς μεταβολή",
+      "value": 31.0,
+      "unit": "h",
+      "ts_utc": "2026-07-15T09:00:00Z",
+      "origin": "synthetic",
+      "badge": "DS2-PATTERN"
+    },
+    {
+      "fact_id": "P1.WM-3.uplink_rate",
+      "parcel_id": "P1",
+      "kind": "derived",
+      "label_en": "Received uplinks vs expected",
+      "label_el": "Ληφθέντα πακέτα έναντι αναμενόμενων",
+      "value": 0.96,
+      "unit": "ratio",
+      "ts_utc": "2026-07-15T09:00:00Z",
+      "origin": "synthetic",
+      "badge": "DS2-PATTERN"
+    },
+    {
+      "fact_id": "P1.WM-3.grade",
+      "parcel_id": "P1",
+      "kind": "derived",
+      "label_en": "Sensor trust grade",
+      "label_el": "Βαθμός αξιοπιστίας",
+      "value": "D",
+      "unit": null,
+      "ts_utc": "2026-07-15T09:00:00Z",
+      "origin": "synthetic",
+      "badge": "DS2-PATTERN"
+    }
+  ],
+  "fact_ids": [
+    "P1.WM-3.stuck_hours",
+    "P1.WM-3.uplink_rate",
+    "P1.WM-3.grade"
+  ],
+  "clarification_options": [],
+  "elapsed_ms": 1840.0
+}

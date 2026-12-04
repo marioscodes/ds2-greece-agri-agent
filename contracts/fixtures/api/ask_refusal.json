@@ -1,0 +1,12 @@
+{
+  "status": "refusal",
+  "planner_mode": "llm",
+  "fallback_reason": null,
+  "locale": "el",
+  "answer_text": "Απαντώ μόνο σε ερωτήσεις για το πότισμα και τους αισθητήρες των αγροτεμαχίων σας.",
+  "tool_call": null,
+  "facts": [],
+  "fact_ids": [],
+  "clarification_options": [],
+  "elapsed_ms": 950.0
+}

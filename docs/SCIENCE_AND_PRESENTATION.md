@@ -1,5 +1,11 @@
 # Scientific Preprocessing & Visual Presentation Playbook — DS2 Greece Pilot (v2 — Red-Team Hardened)
 
+> **Friday MVP subset (`AGENTS.md` §0 wins):** implement physical bounds + Watermark ceiling, stuck-vs-outage via received
+> uplinks, simple time-indexed Hampel, short-gap rules, the verdict precedence table (§1B), the soil-tension reserve Tank,
+> and the signed scenario difference. **Skip for MVP:** FAO-56 fallback (mark `water_tank` `unavailable` instead),
+> Hargreaves/Open-Meteo ET₀ comparison, linear `hours_to_refill`, air-gap test, and the held-out regression harness.
+> **Check every citation before it appears on screen** — show at most 2.
+
 > [!NOTE]
 > Grounded in **4 parallel web-verified Claude research briefs** (`2× claude-opus-5-5`, `2× claude-sonnet-5-5`) AND **stress-tested by a 4-angle red-team audit** (Judge, Staff Engineer, Demo Director, Hydrologist) to eliminate winter/short-span math fragility, circular evals, and UI clutter.
 

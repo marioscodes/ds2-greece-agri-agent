@@ -1,6 +1,13 @@
 # Mobile-First UI & Video Presentation Plan (`frontend/`)
 
-> **Owner:** Person B (Codex only) — **~10 focused deliverables** built Thu afternoon–Fri against frozen TypeScript types (`frontend/src/types/contracts.ts`, frozen **Thu 14:30 EET**) and 1 complete worked fixture example (`fault` & `trust_certificate` shapes + edge states; frozen **shape** vs. replaceable Friday **values**).
+> **Friday MVP update:** `AGENTS.md` §0 overrides this file. Build against the **committed contract**:
+> `frontend/src/types/contracts.ts` (generated, do not edit) and the example responses in `contracts/fixtures/api/*.json`
+> (one per endpoint and edge state). Serve `contracts/fixtures/bundle_state.json` while `DATA_SOURCE=fixtures`.
+> **Cut for MVP:** item 6 (3-stop slider; the Ask panel covers dose simulation), DCAT JSON-LD link, `handoff_manifest`
+> checksum checks, and the regression stat (show `proof_stats` strings as-is, which may be `"not assessed"`).
+> Audio: 🔊 only where `card.audio` is non-empty; fixture MP3s don't exist yet, so the player must fall back to the transcript.
+
+> **Owner:** Person B (Codex only) — **~10 focused deliverables** built Fri against frozen TypeScript types (`frontend/src/types/contracts.ts`, frozen **Fri 10:15 EET**) and 1 complete worked fixture example (`fault` & `trust_certificate` shapes + edge states; frozen **shape** vs. replaceable Friday **values**).
 > **Format:** 4-minute recorded video (no live demo, no live Q&A) + single-container DS2 Marketplace / IDT Kubernetes deployment (+15 bonus points).
 
 ---

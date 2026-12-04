@@ -3,6 +3,8 @@ name: ds2-api-explorer
 description: Authenticate with DS2 data space APIs (Keycloak JWT or Basic Auth), discover Greek pilot datasets via CAT/RET/DSHARE, and emit a compact <2KB schema profile without polluting agent context with raw JSON.
 ---
 
+> **Friday MVP (`AGENTS.md` §0 wins):** goal is ONE real feed mapped into `obs_long` by 12:15 EET. Profile with `uv run python scripts/profile_raw.py <file>`.
+
 # DS2 API Explorer Skill
 
 ## When to Use

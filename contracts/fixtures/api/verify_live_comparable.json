@@ -1,0 +1,12 @@
+{
+  "call_status": "ok",
+  "coverage": "comparable",
+  "ds2_component": "DS2 Data Share (DSHARE)",
+  "endpoint_path": "/dshare/api/v1/datasets/agronit-thessaly-soil-tension-v1/observations",
+  "window_start_utc": "2026-07-13T09:00:00Z",
+  "window_end_utc": "2026-07-15T09:00:00Z",
+  "overlap_count": 192,
+  "flags_agree": true,
+  "message_en": "Live DS2 pull matches snapshot: 192 overlapping readings, same QC flags.",
+  "checked_at_utc": "2026-12-04T09:00:00Z"
+}

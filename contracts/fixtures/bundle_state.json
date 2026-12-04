@@ -1,0 +1,1281 @@
+{
+  "manifest": {
+    "bundle_version": "fixture-1.0.0",
+    "contract_version": "1.0.0",
+    "data_source": "fixtures",
+    "hero_parcel_id": "P1",
+    "hero_narrative": "fault",
+    "demo_clock_utc": "2026-07-15T09:00:00Z",
+    "fetched_at_utc": null,
+    "data_span_days": 14.0,
+    "cadence_s": 900,
+    "checksums": {}
+  },
+  "capability_report": {
+    "items": [
+      {
+        "capability": "soil_tension",
+        "available": true,
+        "reason_en": null
+      },
+      {
+        "capability": "stuck_vs_outage_test",
+        "available": true,
+        "reason_en": null
+      },
+      {
+        "capability": "air_temp_rh",
+        "available": true,
+        "reason_en": null
+      },
+      {
+        "capability": "irrigation_log",
+        "available": false,
+        "reason_en": "Not in pilot feed"
+      },
+      {
+        "capability": "et0_comparison",
+        "available": false,
+        "reason_en": "< 7 matched days with ET0 ≥ 2 mm/d"
+      }
+    ]
+  },
+  "provenance": [
+    {
+      "source_dataset_id": "agronit-thessaly-soil-tension-v1",
+      "title": "AgroNIT Thessaly soil tension (synthetic fixture)",
+      "ds2_component": null,
+      "endpoint_path": null,
+      "fetched_at_utc": null,
+      "window_start_utc": "2026-07-01T09:00:00Z",
+      "window_end_utc": "2026-07-15T09:00:00Z",
+      "origin": "synthetic",
+      "badge": "DS2-PATTERN"
+    }
+  ],
+  "citations": [
+    {
+      "short": "Shock & Wang (2011), HortScience 46(2)",
+      "used_for_en": "Watermark refill thresholds"
+    },
+    {
+      "short": "Pearson et al. (2016), EURASIP",
+      "used_for_en": "Hampel spike filter"
+    }
+  ],
+  "proof_stats": {
+    "regression": "not assessed",
+    "clean_false_events": "not assessed",
+    "llm_context_tokens": null
+  },
+  "parcels": [
+    {
+      "parcel_id": "P1",
+      "name_en": "North Peach Orchard",
+      "name_el": "Βόρειος Οπωρώνας Ροδακινιάς",
+      "crop_en": "peach",
+      "crop_el": "ροδακινιά",
+      "aliases": [
+        "north",
+        "βόρειος",
+        "ροδάκινα",
+        "peaches"
+      ],
+      "card": {
+        "parcel_id": "P1",
+        "verdict": "CHECK_SENSOR",
+        "urgency_rank": 1,
+        "headline_en": "Check probe #3 before watering",
+        "headline_el": "Ελέγξτε τον αισθητήρα #3",
+        "spoken_brief_en": "Probe three has been frozen for thirty-one hours. Check it before you water.",
+        "spoken_brief_el": "Ο αισθητήρας τρία είναι κολλημένος 31 ώρες. Ελέγξτε τον πριν ποτίσετε.",
+        "params": {
+          "when_utc": null,
+          "mm": null,
+          "mm_source": "none",
+          "hours": null,
+          "eur": null
+        },
+        "kpis": [
+          {
+            "key": "water_tank",
+            "status": "unavailable",
+            "value": null,
+            "unit": "pct",
+            "display_en": "—",
+            "display_el": "—",
+            "detail_en": "No trusted probe, no water-balance inputs",
+            "detail_el": "Χωρίς αξιόπιστο αισθητήρα ή ισοζύγιο νερού",
+            "estimated": false,
+            "fact_ids": []
+          },
+          {
+            "key": "sensor_trust",
+            "status": "flagged",
+            "value": "D",
+            "unit": null,
+            "display_en": "Grade D",
+            "display_el": "Βαθμός D",
+            "detail_en": null,
+            "detail_el": null,
+            "estimated": false,
+            "fact_ids": [
+              "P1.WM-3.grade"
+            ]
+          },
+          {
+            "key": "water_savings",
+            "status": "unavailable",
+            "value": null,
+            "unit": "m3",
+            "display_en": "—",
+            "display_el": "—",
+            "detail_en": "Fix sensor first",
+            "detail_el": "Πρώτα έλεγχος αισθητήρα",
+            "estimated": false,
+            "fact_ids": []
+          }
+        ],
+        "fact_ids": [
+          "P1.WM-3.stuck_hours",
+          "P1.WM-3.uplink_rate",
+          "P1.WM-3.grade"
+        ],
+        "card_skeleton_hash": "95b41c9f866d71cd",
+        "audio": [
+          {
+            "parcel_id": "P1",
+            "locale": "el",
+            "final_spoken_text": "Ο αισθητήρας τρία είναι κολλημένος 31 ώρες. Ελέγξτε τον πριν ποτίσετε.",
+            "caption_en": "Probe three has been frozen for 31 hours. Check it before you water.",
+            "duration_s": 7.2,
+            "audio_path": "api/audio/P1_el.mp3",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "parcel_id": "P1",
+            "locale": "en",
+            "final_spoken_text": "Probe three has been frozen for thirty-one hours. Check it before you water.",
+            "caption_en": "Probe three has been frozen for 31 hours. Check it before you water.",
+            "duration_s": 6.4,
+            "audio_path": "api/audio/P1_en.mp3",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      },
+      "verdict_pair": {
+        "raw": "NO_WATER",
+        "cleaned": "CHECK_SENSOR"
+      },
+      "scorecards": [
+        {
+          "sensor_id": "WM-3",
+          "variable": "soil_tension",
+          "grade": "D",
+          "score": 22,
+          "top_issue": "STUCK",
+          "excluded_from_advice": true,
+          "flag_counts": {
+            "STUCK": 31
+          }
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "P1.WM-3.latest",
+          "parcel_id": "P1",
+          "kind": "observed",
+          "label_en": "Soil tension (probe #3)",
+          "label_el": "Τάση εδάφους (αισθητήρας #3)",
+          "value": 31.0,
+          "unit": "kPa",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P1.WM-3.stuck_hours",
+          "parcel_id": "P1",
+          "kind": "derived",
+          "label_en": "Hours with zero variance",
+          "label_el": "Ώρες χωρίς μεταβολή",
+          "value": 31.0,
+          "unit": "h",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P1.WM-3.uplink_rate",
+          "parcel_id": "P1",
+          "kind": "derived",
+          "label_en": "Received uplinks vs expected",
+          "label_el": "Ληφθέντα πακέτα έναντι αναμενόμενων",
+          "value": 0.96,
+          "unit": "ratio",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P1.WM-3.grade",
+          "parcel_id": "P1",
+          "kind": "derived",
+          "label_en": "Sensor trust grade",
+          "label_el": "Βαθμός αξιοπιστίας",
+          "value": "D",
+          "unit": null,
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P1.assume.area_ha",
+          "parcel_id": "P1",
+          "kind": "assumption",
+          "label_en": "Parcel area",
+          "label_el": "Έκταση αγροτεμαχίου",
+          "value": 1.2,
+          "unit": "ha",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P1.assume.tariff",
+          "parcel_id": "P1",
+          "kind": "assumption",
+          "label_en": "Water tariff",
+          "label_el": "Τιμή νερού",
+          "value": 0.15,
+          "unit": "EUR/m3",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P1.assume.baseline_mm",
+          "parcel_id": "P1",
+          "kind": "assumption",
+          "label_en": "Calendar schedule dose",
+          "label_el": "Δόση ημερολογίου",
+          "value": 35.0,
+          "unit": "mm",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        }
+      ],
+      "series": {
+        "sensor_id": "WM-3",
+        "variable": "soil_tension",
+        "unit": "kPa",
+        "raw": [
+          {
+            "ts_utc": "2026-07-13T10:00:00Z",
+            "value": 18.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T11:00:00Z",
+            "value": 18.8,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T12:00:00Z",
+            "value": 19.5,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T13:00:00Z",
+            "value": 20.2,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T14:00:00Z",
+            "value": 21.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T15:00:00Z",
+            "value": 21.8,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T16:00:00Z",
+            "value": 22.5,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T17:00:00Z",
+            "value": 23.2,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T18:00:00Z",
+            "value": 24.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T19:00:00Z",
+            "value": 24.8,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T20:00:00Z",
+            "value": 25.5,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T21:00:00Z",
+            "value": 26.2,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T22:00:00Z",
+            "value": 27.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T23:00:00Z",
+            "value": 27.8,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T00:00:00Z",
+            "value": 28.5,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T01:00:00Z",
+            "value": 29.2,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T02:00:00Z",
+            "value": 30.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T03:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T04:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T05:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T06:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T07:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T08:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T09:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T10:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T11:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T12:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T13:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T14:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T15:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T16:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T17:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T18:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T19:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T20:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T21:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T22:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T23:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T00:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T01:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T02:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T03:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T04:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T05:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T06:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T07:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T08:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T09:00:00Z",
+            "value": 31.0,
+            "flagged": true,
+            "imputed": false
+          }
+        ],
+        "cleaned": [
+          {
+            "ts_utc": "2026-07-13T10:00:00Z",
+            "value": 18.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T11:00:00Z",
+            "value": 18.8,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T12:00:00Z",
+            "value": 19.5,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T13:00:00Z",
+            "value": 20.2,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T14:00:00Z",
+            "value": 21.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T15:00:00Z",
+            "value": 21.8,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T16:00:00Z",
+            "value": 22.5,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T17:00:00Z",
+            "value": 23.2,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T18:00:00Z",
+            "value": 24.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T19:00:00Z",
+            "value": 24.8,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T20:00:00Z",
+            "value": 25.5,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T21:00:00Z",
+            "value": 26.2,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T22:00:00Z",
+            "value": 27.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-13T23:00:00Z",
+            "value": 27.8,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T00:00:00Z",
+            "value": 28.5,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T01:00:00Z",
+            "value": 29.2,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T02:00:00Z",
+            "value": 30.0,
+            "flagged": false,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T03:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T04:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T05:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T06:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T07:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T08:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T09:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T10:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T11:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T12:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T13:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T14:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T15:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T16:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T17:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T18:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T19:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T20:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T21:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T22:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-14T23:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T00:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T01:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T02:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T03:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T04:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T05:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T06:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T07:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T08:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          },
+          {
+            "ts_utc": "2026-07-15T09:00:00Z",
+            "value": null,
+            "flagged": true,
+            "imputed": false
+          }
+        ],
+        "callout_en": "Probe #3 flat 31h → excluded",
+        "callout_el": "Αισθητήρας #3 σταθερός 31ω → εξαιρέθηκε",
+        "callout_ts_utc": "2026-07-14T03:00:00Z"
+      },
+      "assumptions": {
+        "area_ha": 1.2,
+        "irrigation_type": "drip",
+        "tariff_eur_m3": 0.15,
+        "baseline_mm": 35.0,
+        "horizon_days": 7,
+        "default_mm": 25.0,
+        "kpa_fc": 20.0,
+        "kpa_refill": 60.0,
+        "flow_mm_per_hour": 4.0,
+        "origin": "assumed"
+      },
+      "latest_obs_utc": "2026-07-15T09:00:00Z"
+    },
+    {
+      "parcel_id": "P2",
+      "name_en": "East Cotton Field",
+      "name_el": "Ανατολικό Χωράφι Βαμβακιού",
+      "crop_en": "cotton",
+      "crop_el": "βαμβάκι",
+      "aliases": [
+        "east",
+        "ανατολικό",
+        "βαμβάκια"
+      ],
+      "card": {
+        "parcel_id": "P2",
+        "verdict": "WATER",
+        "urgency_rank": 2,
+        "headline_en": "Water 25 mm before dawn",
+        "headline_el": "Ποτίστε 25 mm πριν ξημερώσει",
+        "spoken_brief_en": "Soil is drying. Water twenty-five millimetres tomorrow at five in the morning.",
+        "spoken_brief_el": "Το χώμα στεγνώνει. Ποτίστε 25 χιλιοστά αύριο στις πέντε το πρωί.",
+        "params": {
+          "when_utc": "2026-07-16T02:00:00Z",
+          "mm": 25.0,
+          "mm_source": "config_default",
+          "hours": 6.25,
+          "eur": 75.0
+        },
+        "kpis": [
+          {
+            "key": "water_tank",
+            "status": "flagged",
+            "value": 12.5,
+            "unit": "pct",
+            "display_en": "12%",
+            "display_el": "12%",
+            "detail_en": "Soil-tension reserve",
+            "detail_el": "Απόθεμα τάσης εδάφους",
+            "estimated": false,
+            "fact_ids": [
+              "P2.reserve_pct"
+            ]
+          },
+          {
+            "key": "sensor_trust",
+            "status": "ok",
+            "value": "A",
+            "unit": null,
+            "display_en": "Grade A",
+            "display_el": "Βαθμός A",
+            "detail_en": null,
+            "detail_el": null,
+            "estimated": false,
+            "fact_ids": [
+              "P2.WM-1.grade"
+            ]
+          },
+          {
+            "key": "water_savings",
+            "status": "ok",
+            "value": 200.0,
+            "unit": "m3",
+            "display_en": "+200 m³",
+            "display_el": "+200 m³",
+            "detail_en": "vs calendar, 2 ha, next 7 d",
+            "detail_el": "έναντι ημερολογίου, 2 ha, επόμενες 7 ημ.",
+            "estimated": false,
+            "fact_ids": [
+              "P2.savings_m3"
+            ]
+          }
+        ],
+        "fact_ids": [
+          "P2.WM-1.latest",
+          "P2.reserve_pct",
+          "P2.WM-1.grade"
+        ],
+        "card_skeleton_hash": "d64a537d391d721d",
+        "audio": [
+          {
+            "parcel_id": "P2",
+            "locale": "el",
+            "final_spoken_text": "Το χώμα στεγνώνει. Ποτίστε 25 χιλιοστά αύριο στις πέντε το πρωί.",
+            "caption_en": "Soil is drying. Water twenty-five millimetres tomorrow at five in the morning.",
+            "duration_s": 6.8,
+            "audio_path": "api/audio/P2_el.mp3",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "parcel_id": "P2",
+            "locale": "en",
+            "final_spoken_text": "Soil is drying. Water twenty-five millimetres tomorrow at five in the morning.",
+            "caption_en": "Soil is drying. Water twenty-five millimetres tomorrow at five in the morning.",
+            "duration_s": 6.1,
+            "audio_path": "api/audio/P2_en.mp3",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      },
+      "verdict_pair": {
+        "raw": "WATER",
+        "cleaned": "WATER"
+      },
+      "scorecards": [
+        {
+          "sensor_id": "WM-1",
+          "variable": "soil_tension",
+          "grade": "A",
+          "score": 94,
+          "top_issue": null,
+          "excluded_from_advice": false,
+          "flag_counts": {}
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "P2.WM-1.latest",
+          "parcel_id": "P2",
+          "kind": "observed",
+          "label_en": "Soil tension",
+          "label_el": "Τάση εδάφους",
+          "value": 55.0,
+          "unit": "kPa",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P2.reserve_pct",
+          "parcel_id": "P2",
+          "kind": "derived",
+          "label_en": "Soil-tension reserve",
+          "label_el": "Απόθεμα τάσης εδάφους",
+          "value": 12.5,
+          "unit": "pct",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P2.WM-1.grade",
+          "parcel_id": "P2",
+          "kind": "derived",
+          "label_en": "Sensor trust grade",
+          "label_el": "Βαθμός αξιοπιστίας",
+          "value": "A",
+          "unit": null,
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P2.savings_m3",
+          "parcel_id": "P2",
+          "kind": "derived",
+          "label_en": "Scenario difference vs calendar",
+          "label_el": "Διαφορά σεναρίου έναντι ημερολογίου",
+          "value": 200.0,
+          "unit": "m3",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P2.assume.area_ha",
+          "parcel_id": "P2",
+          "kind": "assumption",
+          "label_en": "Parcel area",
+          "label_el": "Έκταση αγροτεμαχίου",
+          "value": 2.0,
+          "unit": "ha",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P2.assume.tariff",
+          "parcel_id": "P2",
+          "kind": "assumption",
+          "label_en": "Water tariff",
+          "label_el": "Τιμή νερού",
+          "value": 0.15,
+          "unit": "EUR/m3",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P2.assume.baseline_mm",
+          "parcel_id": "P2",
+          "kind": "assumption",
+          "label_en": "Calendar schedule dose",
+          "label_el": "Δόση ημερολογίου",
+          "value": 35.0,
+          "unit": "mm",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        }
+      ],
+      "series": null,
+      "assumptions": {
+        "area_ha": 2.0,
+        "irrigation_type": "sprinkler",
+        "tariff_eur_m3": 0.15,
+        "baseline_mm": 35.0,
+        "horizon_days": 7,
+        "default_mm": 25.0,
+        "kpa_fc": 20.0,
+        "kpa_refill": 60.0,
+        "flow_mm_per_hour": 4.0,
+        "origin": "assumed"
+      },
+      "latest_obs_utc": "2026-07-15T09:00:00Z"
+    },
+    {
+      "parcel_id": "P3",
+      "name_en": "South Maize Field",
+      "name_el": "Νότιο Χωράφι Καλαμποκιού",
+      "crop_en": "maize",
+      "crop_el": "καλαμπόκι",
+      "aliases": [
+        "south",
+        "νότιο",
+        "corn"
+      ],
+      "card": {
+        "parcel_id": "P3",
+        "verdict": "NO_WATER",
+        "urgency_rank": 3,
+        "headline_en": "No water needed today",
+        "headline_el": "Δεν χρειάζεται πότισμα σήμερα",
+        "spoken_brief_en": "Soil moisture is fine. No watering needed today.",
+        "spoken_brief_el": "Η υγρασία του εδάφους είναι καλή. Δεν χρειάζεται πότισμα σήμερα.",
+        "params": {
+          "when_utc": null,
+          "mm": null,
+          "mm_source": "none",
+          "hours": null,
+          "eur": null
+        },
+        "kpis": [
+          {
+            "key": "water_tank",
+            "status": "ok",
+            "value": 80.0,
+            "unit": "pct",
+            "display_en": "80%",
+            "display_el": "80%",
+            "detail_en": "Soil-tension reserve",
+            "detail_el": "Απόθεμα τάσης εδάφους",
+            "estimated": false,
+            "fact_ids": [
+              "P3.reserve_pct"
+            ]
+          },
+          {
+            "key": "sensor_trust",
+            "status": "ok",
+            "value": "B",
+            "unit": null,
+            "display_en": "Grade B",
+            "display_el": "Βαθμός B",
+            "detail_en": null,
+            "detail_el": null,
+            "estimated": false,
+            "fact_ids": [
+              "P3.WM-1.grade"
+            ]
+          },
+          {
+            "key": "water_savings",
+            "status": "ok",
+            "value": 525.0,
+            "unit": "m3",
+            "display_en": "+525 m³",
+            "display_el": "+525 m³",
+            "detail_en": "vs calendar, 1.5 ha, next 7 d",
+            "detail_el": "έναντι ημερολογίου, 1.5 ha, επόμενες 7 ημ.",
+            "estimated": false,
+            "fact_ids": [
+              "P3.savings_m3"
+            ]
+          }
+        ],
+        "fact_ids": [
+          "P3.WM-1.latest",
+          "P3.reserve_pct",
+          "P3.WM-1.grade"
+        ],
+        "card_skeleton_hash": "957721e983b08eee",
+        "audio": []
+      },
+      "verdict_pair": {
+        "raw": "NO_WATER",
+        "cleaned": "NO_WATER"
+      },
+      "scorecards": [
+        {
+          "sensor_id": "WM-1",
+          "variable": "soil_tension",
+          "grade": "B",
+          "score": 81,
+          "top_issue": "GAP_SHORT",
+          "excluded_from_advice": false,
+          "flag_counts": {
+            "GAP_SHORT": 2
+          }
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "P3.WM-1.latest",
+          "parcel_id": "P3",
+          "kind": "observed",
+          "label_en": "Soil tension",
+          "label_el": "Τάση εδάφους",
+          "value": 28.0,
+          "unit": "kPa",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P3.reserve_pct",
+          "parcel_id": "P3",
+          "kind": "derived",
+          "label_en": "Soil-tension reserve",
+          "label_el": "Απόθεμα τάσης εδάφους",
+          "value": 80.0,
+          "unit": "pct",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P3.WM-1.grade",
+          "parcel_id": "P3",
+          "kind": "derived",
+          "label_en": "Sensor trust grade",
+          "label_el": "Βαθμός αξιοπιστίας",
+          "value": "B",
+          "unit": null,
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P3.savings_m3",
+          "parcel_id": "P3",
+          "kind": "derived",
+          "label_en": "Scenario difference vs calendar",
+          "label_el": "Διαφορά σεναρίου έναντι ημερολογίου",
+          "value": 525.0,
+          "unit": "m3",
+          "ts_utc": "2026-07-15T09:00:00Z",
+          "origin": "synthetic",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P3.assume.area_ha",
+          "parcel_id": "P3",
+          "kind": "assumption",
+          "label_en": "Parcel area",
+          "label_el": "Έκταση αγροτεμαχίου",
+          "value": 1.5,
+          "unit": "ha",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P3.assume.tariff",
+          "parcel_id": "P3",
+          "kind": "assumption",
+          "label_en": "Water tariff",
+          "label_el": "Τιμή νερού",
+          "value": 0.15,
+          "unit": "EUR/m3",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        },
+        {
+          "fact_id": "P3.assume.baseline_mm",
+          "parcel_id": "P3",
+          "kind": "assumption",
+          "label_en": "Calendar schedule dose",
+          "label_el": "Δόση ημερολογίου",
+          "value": 35.0,
+          "unit": "mm",
+          "ts_utc": null,
+          "origin": "assumed",
+          "badge": "DS2-PATTERN"
+        }
+      ],
+      "series": null,
+      "assumptions": {
+        "area_ha": 1.5,
+        "irrigation_type": "drip",
+        "tariff_eur_m3": 0.15,
+        "baseline_mm": 35.0,
+        "horizon_days": 7,
+        "default_mm": 25.0,
+        "kpa_fc": 20.0,
+        "kpa_refill": 60.0,
+        "flow_mm_per_hour": 4.0,
+        "origin": "assumed"
+      },
+      "latest_obs_utc": "2026-07-15T09:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "status": "error",
+  "planner_mode": "deterministic_fallback",
+  "fallback_reason": "no_key",
+  "locale": "en",
+  "answer_text": "Dose must be a number from 0 to 100 mm.",
+  "tool_call": {
+    "name": "simulate_irrigation_plan",
+    "args": {
+      "parcel": "cotton",
+      "planned_mm": "250"
+    },
+    "ok": false,
+    "elapsed_ms": 0.7
+  },
+  "facts": [],
+  "fact_ids": [],
+  "clarification_options": [],
+  "elapsed_ms": 7.5
+}
