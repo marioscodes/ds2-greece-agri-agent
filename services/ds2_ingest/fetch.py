@@ -21,11 +21,16 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 
 
+def _to_utc(dt: datetime) -> datetime:
+    return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
+
+
 def render_params(params: dict | None, start: datetime, end: datetime) -> dict | None:
     if not params:
         return params
-    ctx = {"start_ms": int(start.timestamp() * 1000), "end_ms": int(end.timestamp() * 1000),
-           "start_iso": start.strftime("%Y-%m-%dT%H:%M:%SZ"), "end_iso": end.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    start_utc, end_utc = _to_utc(start), _to_utc(end)
+    ctx = {"start_ms": int(start_utc.timestamp() * 1000), "end_ms": int(end_utc.timestamp() * 1000),
+           "start_iso": start_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "end_iso": end_utc.strftime("%Y-%m-%dT%H:%M:%SZ")}
     return {k: (v.format(**ctx) if isinstance(v, str) else v) for k, v in params.items()}
 
 
@@ -51,7 +56,7 @@ def main() -> int:
     ap.add_argument("--days", type=float, default=14)
     ap.add_argument("--end", help="window end (ISO, UTC); default: now")
     a = ap.parse_args()
-    end = datetime.fromisoformat(a.end.replace("Z", "+00:00")) if a.end else datetime.now(UTC)
+    end = _to_utc(datetime.fromisoformat(a.end.replace("Z", "+00:00"))) if a.end else datetime.now(UTC)
     out, prov = fetch(a.source_key, end - timedelta(days=a.days), end)
     print(f"{prov['status']} {prov['endpoint_path']} -> {out.relative_to(ROOT)}")
     print(f"next: uv run python scripts/profile_raw.py {out.relative_to(ROOT)}")

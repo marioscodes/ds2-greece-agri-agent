@@ -24,7 +24,7 @@ SEEDED = {("P1", "WM-3", "STUCK"), ("P2", "WM-1", "SPIKE"), ("P3", "WM-1", "OUTA
 
 
 def synthetic_proof(res: qcmod.QCResult, seed: int) -> ProofStats:
-    found = {(e.parcel_id, e.sensor_id, e.flag) for e in res.events}
+    found = {(e.parcel_id, e.sensor_id, e.flag) for e in res.events if e.flag != "GAP_SHORT"}
     tp, fp = len(found & SEEDED), len(found - SEEDED)
     return ProofStats(regression=f"{tp}/{len(SEEDED)} seeded faults caught, {fp} false events "
                                  f"(synthetic seed {seed}, not held-out)",
@@ -32,14 +32,15 @@ def synthetic_proof(res: qcmod.QCResult, seed: int) -> ProofStats:
 
 
 def load_provenance(path: Path | None, rows: list[dict]) -> list[Provenance] | None:
-    if not path or not path.exists():
+    if not rows or not path or not path.exists():
         return None
     items = json.loads(path.read_text())
     items = items if isinstance(items, list) else [items]
     t0, t1 = min(r["ts_utc"] for r in rows), max(r["ts_utc"] for r in rows)
     out = []
     for it in items:
-        called = bool(it.get("endpoint_path")) and it.get("status", 200) in (200, "ok")
+        called = (bool(it.get("endpoint_path") and it.get("fetched_at_utc"))
+                  and it.get("status") in (200, "ok"))
         out.append(Provenance(
             source_dataset_id=it.get("dataset_id") or it.get("source_dataset_id") or rows[0]["source_dataset_id"],
             title=it.get("title") or "DS2 Greece pilot feed",

@@ -80,7 +80,8 @@ def generate(seed: int = 42, end: datetime = DEMO_END) -> list[dict]:
             rows.append(_row(ts, pid, bme, "air_temp", round(t, 1), "degC", f"{pid}-{bme}-{i}"))
             rows.append(_row(ts, pid, bme, "rh", round(rh, 1), "pct", f"{pid}-{bme}-{i}"))
     # one conflicting duplicate (same key, different value)
-    dup = next(r for r in rows if r["parcel_id"] == "P2" and r["variable"] == "soil_tension"
-               and (end - r["ts_utc"]) == timedelta(hours=50))
+    target = end - timedelta(hours=50)
+    dup = min((r for r in rows if r["parcel_id"] == "P2" and r["variable"] == "soil_tension" and r["uplink_id"]),
+              key=lambda r: abs(r["ts_utc"] - target))
     rows.append({**dup, "value": dup["value"] + 9.0, "uplink_id": dup["uplink_id"] + "-dup"})
     return rows

@@ -64,10 +64,10 @@ def parse_mm(value: str | float | int) -> float | None:
     if isinstance(value, (int, float)):
         f = float(value)
     else:
-        m = re.search(r"-?\d+(?:[.,]\d+)?", value)
+        m = re.fullmatch(r"\s*([+-]?\d+(?:[.,]\d+)?)\s*(?:mm|χιλ\.?|χιλιοστ[άαόο])?\s*", value, re.IGNORECASE)
         if not m:
             return None
-        f = float(m.group(0).replace(",", "."))
+        f = float(m.group(1).replace(",", "."))
     return f if math.isfinite(f) else None
 
 

@@ -12,6 +12,7 @@ Rules (MVP subset of docs/SCIENCE_AND_PRESENTATION.md):
 
 from __future__ import annotations
 
+import math
 import statistics
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -86,12 +87,13 @@ def _qc_series(series: list[dict], events: list[Event]) -> bool:
     rule = RULES.get(first["variable"], DEFAULT_RULE)
     cad = _cadence(series)
     has_uplinks = any(r["uplink_id"] for r in series)
-    received = (lambda r: r["uplink_id"] is not None) if has_uplinks else (lambda r: True)
+    received = (lambda r: bool(r["uplink_id"])) if has_uplinks else (lambda r: True)
 
     # 1. physical bounds
     for r in series:
         v = r["value"]
-        if v is not None and (v < rule.lo or v > rule.hi or (rule.valid_hi is not None and v > rule.valid_hi)):
+        if v is not None and (not math.isfinite(v) or v < rule.lo or v > rule.hi
+                              or (rule.valid_hi is not None and v > rule.valid_hi)):
             _add(r, "OUT_OF_RANGE")
 
     # 2. missing data: gaps between received rows (forward-filled rows without an uplink count as missing)
@@ -103,10 +105,9 @@ def _qc_series(series: list[dict], events: list[Event]) -> bool:
                 continue
             flag = "OUTAGE" if gap > OUTAGE_MIN else "GAP_SHORT"
             filled = [r for r in series if a["ts_utc"] < r["ts_utc"] < b["ts_utc"]]
-            for r in filled or [b]:
+            for r in filled:
                 _add(r, flag)
-            if flag == "OUTAGE":
-                events.append(Event(*key, "OUTAGE", a["ts_utc"], b["ts_utc"], 0.0))
+            events.append(Event(*key, flag, a["ts_utc"], b["ts_utc"], 0.0))
 
     # 3. flat runs: STUCK only when the radio was alive (>= 50 % received uplinks), else OUTAGE
     if rule.stuck_h and cad:
@@ -114,19 +115,20 @@ def _qc_series(series: list[dict], events: list[Event]) -> bool:
         while i < len(series):
             j = i
             v = series[i]["value"]
-            while j + 1 < len(series) and v is not None and series[j + 1]["value"] == v:
+            in_range = v is not None and "OUT_OF_RANGE" not in series[i]["qc_flags"]
+            while j + 1 < len(series) and in_range and series[j + 1]["value"] == v:
                 j += 1
             run = series[i : j + 1]
             dur = run[-1]["ts_utc"] - run[0]["ts_utc"]
-            if v is not None and v != rule.exempt_value and dur >= rule.stuck_h * H:
+            if in_range and v != rule.exempt_value and dur >= rule.stuck_h * H:
                 expected = dur.total_seconds() / cad + 1
-                rate = round(sum(1 for r in run if received(r)) / expected, 2) if has_uplinks else None
+                rate = len({r["uplink_id"] for r in run if received(r)}) / expected if has_uplinks else None
                 flag = "STUCK" if (rate is None or rate >= STUCK_MIN_RATE) else "OUTAGE"
                 for r in run:
                     _add(r, flag)
                 if flag == "STUCK" or not any(e.flag == "OUTAGE" and e.sensor_id == key[1]
                                               and e.start <= run[0]["ts_utc"] <= e.end for e in events):
-                    events.append(Event(*key, flag, run[0]["ts_utc"], run[-1]["ts_utc"], rate))
+                    events.append(Event(*key, flag, run[0]["ts_utc"], run[-1]["ts_utc"], round(rate, 2) if rate is not None else None))
             i = j + 1
 
     # 4. time-indexed Hampel on still-clean received points
@@ -189,16 +191,25 @@ def _air_gap(groups: dict[tuple, list[dict]], events: list[Event]) -> None:
     for (pid, sid, var), s in groups.items():
         if var != "soil_tension" or pid not in irrig:
             continue
+        has_uplinks = any(r["uplink_id"] for r in s)
+        outages = [e for e in events if e.flag == "OUTAGE" and (e.parcel_id, e.sensor_id, e.variable) == (pid, sid, var)]
         for ev in sorted(irrig[pid], key=lambda r: r["ts_utc"]):
-            after = [r for r in s if ev["ts_utc"] <= r["ts_utc"] and r["value"] is not None]
-            hold = [r for r in after if r["ts_utc"] <= ev["ts_utc"] + AIR_GAP_HOLD]
-            if len(hold) < 6 or any(r["value"] < AIR_GAP_KPA for r in hold):
-                continue
+            start = ev["ts_utc"]
+            hold_end = start + AIR_GAP_HOLD
             pinned = []
-            for r in after:
-                if r["value"] < AIR_GAP_KPA:
+            for r in s:
+                if r["ts_utc"] < start or r["value"] is None or r["is_imputed"]:
+                    continue
+                if has_uplinks and not r["uplink_id"]:
+                    continue
+                if "OUT_OF_RANGE" in r["qc_flags"] or r["value"] < AIR_GAP_KPA:
                     break
                 pinned.append(r)
+            if len(pinned) < 6 or pinned[5]["ts_utc"] > hold_end or pinned[-1]["ts_utc"] < hold_end:
+                continue
+            covered_until = next(r["ts_utc"] for r in pinned if r["ts_utc"] >= hold_end)
+            if any(e.start < covered_until and e.end > start for e in outages):
+                continue
             for r in pinned:
                 _add(r, "AIR_GAP")
             e = Event(pid, sid, var, "AIR_GAP", ev["ts_utc"], pinned[-1]["ts_utc"])

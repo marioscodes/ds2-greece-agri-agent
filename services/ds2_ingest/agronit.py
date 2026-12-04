@@ -68,10 +68,12 @@ def get(token_name: str, params: dict | None = None, timeout: float = 60.0) -> d
     return r.json()
 
 
-def _iso(s: str) -> str:
+def _iso(s: str | datetime) -> str:
     """API accepts only Z-suffixed UTC (e.g. 2024-01-01T00:00:00Z); '+00:00' -> HTTP 500."""
-    s = s if "T" in s else f"{s}T00:00:00Z"
-    return s.replace("+00:00", "Z")
+    dt = s if isinstance(s, datetime) else datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def fetch_timeseries(start: str, end: str, interval: str = "1h", field_id: str | None = None,
@@ -174,9 +176,14 @@ def summarize_probe_history(rows: list[dict], parcel_id: str, end: str) -> dict:
 def irrigation_obs(start: str, end: str, uids: set[str] | None = None) -> list[dict]:
     """Irrigation events (DS2 irrigation dataset) in [start, end) -> obs rows, variable 'irrigation' (mm).
     Events are dated, not timed: stamped at 06:00 Europe/Athens of the event day."""
+    import sys
     from zoneinfo import ZoneInfo
 
-    seasons = json.loads((RAW / "irrigation_all.json").read_text())
+    path = RAW / "irrigation_all.json"
+    if not path.exists():
+        print(f"WARNING: {path} missing; skipping irrigation observations.", file=sys.stderr)
+        return []
+    seasons = json.loads(path.read_text())
     t0, t1 = (datetime.fromisoformat(_iso(x).replace("Z", "+00:00")) for x in (start, end))
     rows = []
     for s in seasons:

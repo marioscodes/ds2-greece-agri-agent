@@ -110,7 +110,7 @@ def next_predawn(clock: datetime) -> datetime:
 
 
 def _received(r: dict, has_uplinks: bool) -> bool:
-    return r["value"] is not None and (r["uplink_id"] is not None or not has_uplinks)
+    return r["value"] is not None and (r["uplink_id"] or not has_uplinks)
 
 
 # --------------------------------------------------------------------------- scorecards
@@ -155,7 +155,8 @@ def score_sensor(series: list[dict], events: list[Event], clock: datetime) -> Se
     top = faults[0] if faults else (counts.most_common(1)[0][0] if counts else None)
     my_events = [e for e in events if e.sensor_id == first["sensor_id"] and e.variable == first["variable"]
                  and e.parcel_id == first["parcel_id"]]
-    valid = [r for r in with_value if not FAULTS & set(r["qc_flags"])]
+    valid = [r for r in with_value if _received(r, has_up) and not r["is_imputed"]
+             and r["ts_utc"] <= clock and not FAULTS & set(r["qc_flags"])]
     return SensorStats(
         card=SensorScorecard(sensor_id=first["sensor_id"], variable=first["variable"], grade=grade, score=score,
                              top_issue=top, excluded_from_advice=grade == "D", flag_counts=dict(counts)),
@@ -219,7 +220,7 @@ def _series(rows: list[dict], sid: str, clock: datetime, ev: list[Event]) -> Cha
     n = probe_no(sid)
     callout = (None, None, None)
     for e in sorted(ev, key=lambda e: {"AIR_GAP": -1, "STUCK": 0, "OUTAGE": 1, "SPIKE": 2}.get(e.flag, 9)):
-        if e.end <= clock - SERIES_WINDOW:
+        if e.flag == "GAP_SHORT" or e.end <= clock - SERIES_WINDOW:
             continue
         mm = getattr(e, "irrigation_mm", 0)
         callout = {
@@ -285,13 +286,13 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
             facts.append(F(f"{tag}.rejected_count", "derived", f"Readings rejected as out of range ({var})",
                            f"Μετρήσεις εκτός ορίων που απορρίφθηκαν ({var})", rejected, None, clock))
         for e in sorted(s.events, key=lambda e: e.end, reverse=True):  # most recent event wins
-            if e.flag == "AIR_GAP":
+            if e.flag == "AIR_GAP" and (sid, var) == (primary, soil_var):
                 facts.append(F(f"{tag}.air_gap_hours", "derived", "Hours pinned at dry ceiling after irrigation",
                                "Ώρες στο ανώτατο όριο ξηρότητας μετά το πότισμα", e.hours, "h", e.end))
                 facts.append(F("irrigation_mm", "observed", "Irrigation logged (DS2 irrigation dataset)",
                                "Καταγεγραμμένο πότισμα (σύνολο δεδομένων DS2)", e.irrigation_mm, "mm", e.start))
                 continue
-            if e.flag == "SPIKE":
+            if e.flag not in ("STUCK", "OUTAGE"):
                 continue
             key = "stuck_hours" if e.flag == "STUCK" else "outage_hours"
             if not any(f.fact_id == f"{pid}.{tag}.{key}" for f in facts):
@@ -319,9 +320,15 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         stale = P.last_received is None or clock - P.last_received > STALE
         latest_flags = set(P.latest["qc_flags"]) if P.latest else set()
         if P.card.grade == "D" or stale or {"STUCK", "OUTAGE", "OUT_OF_RANGE", "AIR_GAP"} & latest_flags:
-            # a flat run that spans data gaps is an outage, not a stuck probe
-            reason = ("air_gap" if "AIR_GAP" in latest_flags else "outage" if ("OUTAGE" in latest_flags or stale)
-                      else "stuck" if "STUCK" in latest_flags else "unreliable")
+            current_run = next((e for e in P.events if "STUCK" in latest_flags
+                                and e.flag == "STUCK" and e.end == P.latest["ts_utc"]), None)
+            outage_in_run = current_run is not None and any(
+                e.flag == "OUTAGE" and e.start < current_run.end and e.end > current_run.start
+                for e in P.events
+            )
+            reason = ("outage" if "OUTAGE" in latest_flags or stale
+                      else "air_gap" if "AIR_GAP" in latest_flags
+                      else "outage" if outage_in_run else "stuck" if "STUCK" in latest_flags else "unreliable")
             if stale and P.last_received:
                 hrs = round((clock - P.last_received).total_seconds() / 3600, 1)
                 facts.append(F(f"{primary}.hours_since_data", "derived", "Hours since last received reading",
@@ -429,6 +436,12 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
             s_en = "Soil moisture is fine. No watering needed today."
             s_el = "Η υγρασία του εδάφους είναι καλή. Δεν χρειάζεται πότισμα σήμερα."
         fids = [f"{pid}.{primary}.latest", f"{pid}.reserve_pct", grade_fid]
+        if verdict == "WATER":
+            facts.append(F("plan.mm", "assumption", "Planned dose (config default)",
+                           "Προγραμματισμένη δόση (προεπιλογή ρυθμίσεων)", params.mm, "mm", o="assumed"))
+            facts.append(F("plan.when", "derived", "Scheduled irrigation time", "Προγραμματισμένη ώρα ποτίσματος",
+                           f"{when.astimezone(ATHENS):%H:%M} Europe/Athens", ts=when))
+            fids.extend([f"{pid}.plan.mm", f"{pid}.plan.when"])
 
     kpis = [
         kpi_tank(reserve, [f"{pid}.reserve_pct"] if reserve is not None else [], *reserve_labels),
@@ -468,8 +481,10 @@ def demo_clock(rows: list[dict]) -> datetime:
     """Max accepted observed ts_utc (received, in range). Never NOW()."""
     has_up = any(r["uplink_id"] for r in rows)
     ok = [r["ts_utc"] for r in rows if r["value"] is not None and not r["is_imputed"]
-          and "OUT_OF_RANGE" not in r["qc_flags"] and (r["uplink_id"] is not None or not has_up)]
-    return max(ok or [r["ts_utc"] for r in rows])
+          and "OUT_OF_RANGE" not in r["qc_flags"] and (r["uplink_id"] or not has_up)]
+    if not ok:
+        raise ValueError("no accepted observations")
+    return max(ok)
 
 
 def build_bundle(qc: QCResult, *, data_source: str = "snapshot", provenance: list[Provenance] | None = None,

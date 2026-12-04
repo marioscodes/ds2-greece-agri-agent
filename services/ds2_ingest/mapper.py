@@ -100,7 +100,7 @@ def map_raw(raw_path: Path, source_key: str, schema_map_path: Path | None = None
             "sensor_id": sensor,
             "parcel_id": parcel,
             "variable": variable.get("variable", key),
-            "value": _measurement(record[fields["value"]], unit, variable),
+            "value": _measurement(record.get(fields["value"]), unit, variable),
             "unit": variable["unit"],
             "source_dataset_id": source["dataset_id"],
             "uplink_id": _identifier(record.get(fields.get("uplink_id"))),

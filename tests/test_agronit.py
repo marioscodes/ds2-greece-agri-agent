@@ -109,7 +109,7 @@ def test_bundle_outage_reason_wins_over_stuck(payload):
     soil = soil_rows(payload)
     # The latest reading follows an outage and still belongs to the flat run.
     result = qc.run_qc([*soil[:40], soil[-1]])
-    assert {"OUTAGE", "STUCK"} <= set(soil[-1]["qc_flags"])
+    assert soil[-1]["qc_flags"] == ["STUCK"]
     card = bundle.build_bundle(result, cfg=bundle.load_config()).parcels[0].card
     assert card.verdict == "CHECK_SENSOR"
     assert "sent no data" in card.spoken_brief_en

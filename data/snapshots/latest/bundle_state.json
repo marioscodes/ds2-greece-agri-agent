@@ -1,6 +1,6 @@
 {
  "manifest": {
-  "bundle_version": "snapshot-20250714T2300Z-8aa3b774",
+  "bundle_version": "snapshot-20250714T2300Z-bc38d591",
   "contract_version": "1.0.0",
   "data_source": "snapshot",
   "hero_parcel_id": "O11.1",
@@ -182,9 +182,7 @@
      "excluded_from_advice": true,
      "flag_counts": {
       "STUCK": 314,
-      "AIR_GAP": 239,
-      "GAP_SHORT": 1,
-      "OUTAGE": 1
+      "AIR_GAP": 239
      }
     },
     {
@@ -195,10 +193,7 @@
      "top_issue": "OUT_OF_RANGE",
      "excluded_from_advice": true,
      "flag_counts": {
-      "OUT_OF_RANGE": 313,
-      "STUCK": 245,
-      "GAP_SHORT": 1,
-      "OUTAGE": 1
+      "OUT_OF_RANGE": 313
      }
     },
     {
@@ -206,24 +201,18 @@
      "variable": "leaf_wet",
      "grade": "B",
      "score": 77,
-     "top_issue": "OUTAGE",
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "GAP_SHORT": 1,
-      "OUTAGE": 1
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_24/node_1",
      "variable": "rain",
      "grade": "B",
      "score": 79,
-     "top_issue": "OUTAGE",
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "GAP_SHORT": 1,
-      "OUTAGE": 1
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_24/node_1",
@@ -233,10 +222,7 @@
      "top_issue": "OUT_OF_RANGE",
      "excluded_from_advice": true,
      "flag_counts": {
-      "OUT_OF_RANGE": 313,
-      "STUCK": 257,
-      "GAP_SHORT": 1,
-      "OUTAGE": 1
+      "OUT_OF_RANGE": 313
      }
     },
     {
@@ -244,12 +230,9 @@
      "variable": "soil_temp",
      "grade": "B",
      "score": 77,
-     "top_issue": "OUTAGE",
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "GAP_SHORT": 1,
-      "OUTAGE": 1
-     }
+     "flag_counts": {}
     }
    ],
    "facts": [
@@ -286,18 +269,6 @@
      "value": 313.0,
      "unit": null,
      "ts_utc": "2025-07-14T23:00:00Z",
-     "origin": "real",
-     "badge": "DS2-PATTERN"
-    },
-    {
-     "fact_id": "O11.1.gateway_24/node_1.air_temp.stuck_hours",
-     "parcel_id": "O11.1",
-     "kind": "derived",
-     "label_en": "Hours with zero variance",
-     "label_el": "Ώρες χωρίς μεταβολή",
-     "value": 40.0,
-     "unit": "h",
-     "ts_utc": "2025-07-14T10:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -418,18 +389,6 @@
      "value": 313.0,
      "unit": null,
      "ts_utc": "2025-07-14T23:00:00Z",
-     "origin": "real",
-     "badge": "DS2-PATTERN"
-    },
-    {
-     "fact_id": "O11.1.gateway_24/node_1.rh.stuck_hours",
-     "parcel_id": "O11.1",
-     "kind": "derived",
-     "label_en": "Hours with zero variance",
-     "label_el": "Ώρες χωρίς μεταβολή",
-     "value": 37.0,
-     "unit": "h",
-     "ts_utc": "2025-07-14T07:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -2017,8 +1976,7 @@
      "top_issue": "STUCK",
      "excluded_from_advice": true,
      "flag_counts": {
-      "STUCK": 10,
-      "OUTAGE": 3
+      "STUCK": 10
      }
     },
     {
@@ -2026,55 +1984,49 @@
      "variable": "air_temp",
      "grade": "D",
      "score": 0,
-     "top_issue": "OUTAGE",
+     "top_issue": "SPIKE",
      "excluded_from_advice": true,
      "flag_counts": {
-      "OUTAGE": 3
+      "SPIKE": 1
      }
     },
     {
      "sensor_id": "gateway_56/node_1",
      "variable": "leaf_wet",
      "grade": "D",
-     "score": 0,
-     "top_issue": "OUTAGE",
+     "score": 2,
+     "top_issue": null,
      "excluded_from_advice": true,
-     "flag_counts": {
-      "OUTAGE": 3
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_56/node_1",
      "variable": "rain",
      "grade": "D",
      "score": 0,
-     "top_issue": "OUTAGE",
+     "top_issue": null,
      "excluded_from_advice": true,
-     "flag_counts": {
-      "OUTAGE": 2
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_56/node_1",
      "variable": "rh",
      "grade": "D",
      "score": 0,
-     "top_issue": "OUTAGE",
+     "top_issue": "SPIKE",
      "excluded_from_advice": true,
      "flag_counts": {
-      "OUTAGE": 3
+      "SPIKE": 1
      }
     },
     {
      "sensor_id": "gateway_56/node_1",
      "variable": "soil_temp",
      "grade": "D",
-     "score": 0,
-     "top_issue": "OUTAGE",
+     "score": 2,
+     "top_issue": null,
      "excluded_from_advice": true,
-     "flag_counts": {
-      "OUTAGE": 3
-     }
+     "flag_counts": {}
     }
    ],
    "facts": [
@@ -2096,9 +2048,9 @@
      "kind": "observed",
      "label_en": "Latest valid air_temp (gateway_56/node_1)",
      "label_el": "Τελευταία έγκυρη τιμή air_temp (gateway_56/node_1)",
-     "value": 22.749999948450036,
+     "value": 24.227499961853027,
      "unit": "degC",
-     "ts_utc": "2025-07-10T05:00:00Z",
+     "ts_utc": "2025-07-14T12:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -2111,6 +2063,18 @@
      "value": 103.0,
      "unit": "h",
      "ts_utc": "2025-07-14T12:00:00Z",
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "A49.1.gateway_56/node_1.air_temp.spike_count",
+     "parcel_id": "A49.1",
+     "kind": "derived",
+     "label_en": "Spikes removed",
+     "label_el": "Αιχμές που αφαιρέθηκαν",
+     "value": 1.0,
+     "unit": null,
+     "ts_utc": "2025-07-14T23:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -2132,9 +2096,9 @@
      "kind": "observed",
      "label_en": "Latest valid leaf_wet (gateway_56/node_1)",
      "label_el": "Τελευταία έγκυρη τιμή leaf_wet (gateway_56/node_1)",
-     "value": 0.04927475387985642,
+     "value": 0.07012176513671875,
      "unit": "pct",
-     "ts_utc": "2025-07-10T05:00:00Z",
+     "ts_utc": "2025-07-14T12:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -2170,7 +2134,7 @@
      "label_el": "Τελευταία έγκυρη τιμή rain (gateway_56/node_1)",
      "value": 0.2793999910354614,
      "unit": "mm",
-     "ts_utc": "2025-07-09T03:00:00Z",
+     "ts_utc": "2025-07-10T05:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -2204,9 +2168,9 @@
      "kind": "observed",
      "label_en": "Latest valid rh (gateway_56/node_1)",
      "label_el": "Τελευταία έγκυρη τιμή rh (gateway_56/node_1)",
-     "value": 75.55027977195945,
+     "value": 83.9822998046875,
      "unit": "pct",
-     "ts_utc": "2025-07-10T05:00:00Z",
+     "ts_utc": "2025-07-14T12:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -2219,6 +2183,18 @@
      "value": 103.0,
      "unit": "h",
      "ts_utc": "2025-07-14T12:00:00Z",
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "A49.1.gateway_56/node_1.rh.spike_count",
+     "parcel_id": "A49.1",
+     "kind": "derived",
+     "label_en": "Spikes removed",
+     "label_el": "Αιχμές που αφαιρέθηκαν",
+     "value": 1.0,
+     "unit": null,
+     "ts_utc": "2025-07-14T23:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -2240,9 +2216,9 @@
      "kind": "observed",
      "label_en": "Latest valid soil_temp (gateway_56/node_1)",
      "label_el": "Τελευταία έγκυρη τιμή soil_temp (gateway_56/node_1)",
-     "value": 26.700706533483558,
+     "value": 26.364637102399552,
      "unit": "degC",
-     "ts_utc": "2025-07-10T05:00:00Z",
+     "ts_utc": "2025-07-14T12:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -2502,9 +2478,11 @@
     "fact_ids": [
      "Z1.1.gateway_1/node_180.latest",
      "Z1.1.reserve_pct",
-     "Z1.1.gateway_1/node_180.grade"
+     "Z1.1.gateway_1/node_180.grade",
+     "Z1.1.plan.mm",
+     "Z1.1.plan.when"
     ],
-    "card_skeleton_hash": "371cd1bb7b2dc729",
+    "card_skeleton_hash": "414cdd5a6ea0de93",
     "audio": []
    },
    "verdict_pair": {
@@ -2520,7 +2498,6 @@
      "top_issue": "SPIKE",
      "excluded_from_advice": false,
      "flag_counts": {
-      "GAP_SHORT": 4,
       "SPIKE": 2
      }
     },
@@ -2754,6 +2731,30 @@
      "value": 11.85,
      "unit": "EUR",
      "ts_utc": "2025-07-14T23:00:00Z",
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "Z1.1.plan.mm",
+     "parcel_id": "Z1.1",
+     "kind": "assumption",
+     "label_en": "Planned dose (config default)",
+     "label_el": "Προγραμματισμένη δόση (προεπιλογή ρυθμίσεων)",
+     "value": 25.0,
+     "unit": "mm",
+     "ts_utc": null,
+     "origin": "assumed",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "Z1.1.plan.when",
+     "parcel_id": "Z1.1",
+     "kind": "derived",
+     "label_en": "Scheduled irrigation time",
+     "label_el": "Προγραμματισμένη ώρα ποτίσματος",
+     "value": "05:00 Europe/Athens",
+     "unit": null,
+     "ts_utc": "2025-07-15T02:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     }
@@ -4287,67 +4288,55 @@
      "sensor_id": "gateway_66/node_1",
      "variable": "soil_tension",
      "grade": "C",
-     "score": 51,
-     "top_issue": "OUTAGE",
+     "score": 60,
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "OUTAGE": 8
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_66/node_1",
      "variable": "air_temp",
      "grade": "C",
-     "score": 51,
-     "top_issue": "OUTAGE",
+     "score": 60,
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "OUTAGE": 8
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_66/node_1",
      "variable": "leaf_wet",
      "grade": "C",
-     "score": 51,
-     "top_issue": "OUTAGE",
+     "score": 60,
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "OUTAGE": 8
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_66/node_1",
      "variable": "rain",
      "grade": "C",
-     "score": 52,
-     "top_issue": "OUTAGE",
+     "score": 60,
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "OUTAGE": 7
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_66/node_1",
      "variable": "rh",
      "grade": "C",
-     "score": 51,
-     "top_issue": "OUTAGE",
+     "score": 60,
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "OUTAGE": 8
-     }
+     "flag_counts": {}
     },
     {
      "sensor_id": "gateway_66/node_1",
      "variable": "soil_temp",
      "grade": "C",
-     "score": 51,
-     "top_issue": "OUTAGE",
+     "score": 60,
+     "top_issue": null,
      "excluded_from_advice": false,
-     "flag_counts": {
-      "OUTAGE": 8
-     }
+     "flag_counts": {}
     }
    ],
    "facts": [
@@ -4672,7 +4661,7 @@
      {
       "ts_utc": "2025-07-10T03:00:00Z",
       "value": 3.291816053719356,
-      "flagged": true,
+      "flagged": false,
       "imputed": false
      },
      {
@@ -4756,13 +4745,13 @@
      {
       "ts_utc": "2025-07-11T02:00:00Z",
       "value": 4.854680909050836,
-      "flagged": true,
+      "flagged": false,
       "imputed": false
      },
      {
       "ts_utc": "2025-07-11T11:00:00Z",
       "value": 6.129121226233405,
-      "flagged": true,
+      "flagged": false,
       "imputed": false
      },
      {
@@ -4834,7 +4823,7 @@
      {
       "ts_utc": "2025-07-12T08:00:00Z",
       "value": 9.484891287485759,
-      "flagged": true,
+      "flagged": false,
       "imputed": false
      },
      {
@@ -5008,7 +4997,7 @@
      {
       "ts_utc": "2025-07-13T21:00:00Z",
       "value": 9.967394157692238,
-      "flagged": true,
+      "flagged": false,
       "imputed": false
      },
      {
@@ -5105,8 +5094,8 @@
     "cleaned": [
      {
       "ts_utc": "2025-07-10T03:00:00Z",
-      "value": null,
-      "flagged": true,
+      "value": 3.291816053719356,
+      "flagged": false,
       "imputed": false
      },
      {
@@ -5189,14 +5178,14 @@
      },
      {
       "ts_utc": "2025-07-11T02:00:00Z",
-      "value": null,
-      "flagged": true,
+      "value": 4.854680909050836,
+      "flagged": false,
       "imputed": false
      },
      {
       "ts_utc": "2025-07-11T11:00:00Z",
-      "value": null,
-      "flagged": true,
+      "value": 6.129121226233405,
+      "flagged": false,
       "imputed": false
      },
      {
@@ -5267,8 +5256,8 @@
      },
      {
       "ts_utc": "2025-07-12T08:00:00Z",
-      "value": null,
-      "flagged": true,
+      "value": 9.484891287485759,
+      "flagged": false,
       "imputed": false
      },
      {
@@ -5441,8 +5430,8 @@
      },
      {
       "ts_utc": "2025-07-13T21:00:00Z",
-      "value": null,
-      "flagged": true,
+      "value": 9.967394157692238,
+      "flagged": false,
       "imputed": false
      },
      {

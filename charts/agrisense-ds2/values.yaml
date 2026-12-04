@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/marioscodes/agrisense-ds2
-  tag: "0.1.0"
+  tag: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []

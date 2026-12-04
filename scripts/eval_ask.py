@@ -121,9 +121,14 @@ def check_response(case: dict, response: AskResponse, bundle: BundleState,
     parcel_id = expected.get("parcel_id")
     parcels = {p.parcel_id: p for p in bundle.parcels}
     if parcel_id and call:
-        parcel = parcels[parcel_id]
-        names = [parcel_id, parcel.name_en, parcel.name_el, parcel.crop_en, parcel.crop_el, *parcel.aliases]
-        if tools.normalize(str(call.args.get("parcel", ""))) not in {tools.normalize(name) for name in names}:
+        raw_parcel = call.args.get("parcel")
+        with patch.dict(os.environ, DATA_SOURCE="snapshot", SNAPSHOT_DIR=str(SNAPSHOT)):
+            tools.load_bundle.cache_clear()
+            try:
+                resolved = tools.resolve_parcel("" if raw_parcel is None else str(raw_parcel))
+            finally:
+                tools.load_bundle.cache_clear()
+        if isinstance(resolved, ToolError) or resolved.parcel_id != parcel_id:
             errors.append(f"tool parcel must resolve to {parcel_id}")
 
     sim_key = None

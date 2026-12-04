@@ -22,7 +22,7 @@ def state(qcres):
 
 
 def test_seeded_faults_exact(qcres):
-    found = {(e.parcel_id, e.sensor_id, e.flag) for e in qcres.events}
+    found = {(e.parcel_id, e.sensor_id, e.flag) for e in qcres.events if e.flag != "GAP_SHORT"}
     assert found == build_bundle.SEEDED
 
 

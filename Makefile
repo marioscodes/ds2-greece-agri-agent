@@ -30,3 +30,10 @@ snapshot-synthetic:
 
 audio:
 	uv run --with edge-tts python scripts/make_audio.py
+	# Rebuild the bundle offline from cached data/raw so card.audio sha256/duration stay synced.
+	uv run python -m services.preprocess.build_bundle \
+		--input data/raw/agronit_2025-07-01_2025-07-15_1h.parquet \
+		--config services/preprocess/parcels_agronit.yaml \
+		--parcels O11.1,A49.1,D3.1,Z1.1 --hero O11.1 \
+		--history data/raw/history_O11.1.json \
+		--provenance data/raw/agronit_2025-07-01_2025-07-15_1h.provenance.json

@@ -7,6 +7,7 @@ Run with:
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import subprocess
@@ -47,9 +48,12 @@ FIGSIZE = (WIDTH_PX / DPI, HEIGHT_PX / DPI)
 def _test_count() -> str:
     """Collected pytest items, so the closing card never goes stale."""
     import re
-    import subprocess
 
-    out = subprocess.run(["uv", "run", "pytest", "--collect-only", "-q"], capture_output=True, text=True).stdout
+    out = subprocess.run(
+        ["uv", "run", "--no-sync", "pytest", "--collect-only", "-q"],
+        capture_output=True,
+        text=True,
+    ).stdout
     m = re.search(r"(\d+) tests? collected", out)
     return m.group(1) if m else "?"
 
@@ -535,7 +539,7 @@ def make_farm_cards(bundle: dict) -> Path:
     ax.text(
         0.04,
         0.896,
-        "✓ Verified / OK     ⚠ Caution / Unavailable     ✕ Flagged",
+        "✓ Verified / OK    ⚠ Caution    ✕ Flagged    — Unavailable",
         transform=ax.transAxes,
         ha="left",
         va="top",
@@ -595,7 +599,7 @@ def make_farm_cards(bundle: dict) -> Path:
     status_glyph = {
         "ok": ("✓", C_GREEN, C_GREEN_BG, C_GREEN),
         "caution": ("⚠", C_AMBER, C_AMBER_BG, C_AMBER_BORDER),
-        "unavailable": ("⚠", C_AMBER, "#F1F5F9", C_BORDER),
+        "unavailable": ("", C_MUTED, "#F1F5F9", C_BORDER),
         "flagged": ("✕", C_RED, C_RED_BG, C_RED),
     }
 
@@ -673,7 +677,8 @@ def make_farm_cards(bundle: dict) -> Path:
 
         # Trust grade shield on top-right of card
         trust_kpi = next(k for k in card["kpis"] if k["key"] == "sensor_trust")
-        grade_letter = str(trust_kpi["value"])
+        grade_val = trust_kpi.get("value")
+        grade_letter = "—" if grade_val is None or grade_val == "" else str(grade_val)
         g_bg, g_edge, g_fg = grade_style.get(grade_letter, (C_BG, C_MUTED, C_DARK))
         draw_shield(
             ax,
@@ -757,10 +762,11 @@ def make_farm_cards(bundle: dict) -> Path:
                 color=C_BODY,
                 zorder=5,
             )
+            kpi_text = "—" if kpi["status"] == "unavailable" else f"{glyph}  {kpi['display_en']}"
             ax.text(
                 kx + kpi_w / 2,
                 kpi_y + 0.044,
-                f"{glyph}  {kpi['display_en']}",
+                kpi_text,
                 transform=ax.transAxes,
                 ha="center",
                 va="center",
@@ -993,7 +999,7 @@ def make_data_findings() -> Path:
     return out_path
 
 
-def make_closing_card(bundle: dict) -> Path:
+def make_closing_card(bundle: dict, repo_url: str = "repo link in submission") -> Path:
     """Slide 4: Closing card with value proposition, 3 verified stats, repo, demo clock."""
     demo_clock_str = format_demo_clock(bundle["manifest"]["demo_clock_utc"])
     citations = bundle.get("citations", [])
@@ -1080,7 +1086,7 @@ def make_closing_card(bundle: dict) -> Path:
         },
         {
             "big": _test_count(),
-            "label": "Automated tests\npassing",
+            "label": "Automated tests",
             "sub": "Contracts, QC &\ndeterministic tools",
             "fg": C_DARK,
             "bg": "#E2E8F0",
@@ -1170,7 +1176,7 @@ def make_closing_card(bundle: dict) -> Path:
         color=C_MUTED,
     )
 
-    # Bottom dark banner with repo placeholder and Demo Clock date
+    # Bottom dark banner with repo URL/label and Demo Clock date
     draw_rounded_box(
         ax,
         0.050,
@@ -1186,7 +1192,7 @@ def make_closing_card(bundle: dict) -> Path:
     ax.text(
         0.082,
         0.111,
-        "github.com/<team>/<repo>",
+        repo_url,
         transform=ax.transAxes,
         ha="left",
         va="center",
@@ -1256,14 +1262,22 @@ def make_hero_mp4(hero_png: Path) -> Path:
     raise RuntimeError(f"All ffmpeg encoders failed: {last_err}")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Generate 1920x1080 video assets under docs/media/.")
+    parser.add_argument(
+        "--repo-url",
+        default="repo link in submission",
+        help="Repository URL or label shown in the closing card footer.",
+    )
+    args = parser.parse_args(argv)
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     bundle = load_bundle()
 
     hero_png = make_hero_raw_vs_cleaned(bundle)
     farm_png = make_farm_cards(bundle)
     findings_png = make_data_findings()
-    closing_png = make_closing_card(bundle)
+    closing_png = make_closing_card(bundle, repo_url=args.repo_url)
     hero_mp4 = make_hero_mp4(hero_png)
 
     for p in (hero_png, farm_png, findings_png, closing_png, hero_mp4):
