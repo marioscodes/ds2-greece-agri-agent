@@ -16,7 +16,7 @@ const words = {
     real: "real", assumed: "assumed", synthetic: "synthetic",
     verdict: { CHECK_SENSOR: "Why check this sensor?", WATER: "Why water tonight?", NO_WATER: "Why no water today?" },
     diagnosis: "What do the sensors say about this parcel?", dose: "Try 25.5 mm",
-    simulation: "What would I save with 25.5 mm on this parcel?", farm: "Which fields need attention?",
+    simulation: "What would I save with 20 mm?", farm: "Which field needs me first?",
   },
   el: {
     title: "AI γεωπόνος", subtitle: "Απαντά απλά, με βάση τα ελεγμένα δεδομένα του χωραφιού σας", askAi: "Ρώτα το AI", aiAnswer: "Απάντηση AI · ελεγμένη με τα δεδομένα αισθητήρων", quickAnswer: "Γρήγορη απάντηση από τα δεδομένα", close: "Κλείσιμο συνομιλίας", description: "Ρώτησε στα ελληνικά ή στα αγγλικά για ένα αγροτεμάχιο, έναν αισθητήρα ή το πότισμα.",
@@ -29,7 +29,7 @@ const words = {
     real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "συνθετικό",
     verdict: { CHECK_SENSOR: "Γιατί θέλει έλεγχο ο αισθητήρας;", WATER: "Γιατί χρειάζεται πότισμα απόψε;", NO_WATER: "Γιατί δεν χρειάζεται πότισμα σήμερα;" },
     diagnosis: "Τι λένε οι αισθητήρες για αυτό το αγροτεμάχιο;", dose: "Δοκίμασε 25,5 mm",
-    simulation: "Τι αλλάζει με 25,5 mm σε αυτό το αγροτεμάχιο;", farm: "Ποια αγροτεμάχια θέλουν προσοχή;",
+    simulation: "Πόσο νερό γλιτώνω με 20 mm;", farm: "Ποιο χωράφι με χρειάζεται πρώτο;",
   },
 } as const;
 
@@ -147,9 +147,9 @@ export function AgronomistChat(props: AskProps & { desktop: boolean }) {
 function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: boolean }) {
   const copy = words[locale];
   const starters = [
-    [copy.verdict[parcel.card.verdict], copy.diagnosis, locale],
-    [copy.dose, copy.simulation, locale],
+    [copy.verdict[parcel.card.verdict], copy.verdict[parcel.card.verdict], locale],
     [copy.farm, copy.farm, locale],
+    [copy.simulation, copy.simulation, locale],
   ];
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AskResponse>();

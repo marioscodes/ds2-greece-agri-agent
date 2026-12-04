@@ -57,9 +57,6 @@ export function Stage({ status, ...field }: StageProps) {
         <div className="stage-topbar-actions">
           <LocaleSwitch locale={field.locale} onLocale={field.onLocale} />
           <AskButton locale={field.locale} />
-          <a className="route-button" href={pageUrl("mobile", field.parcel.parcel_id, field.locale)}>
-            <ArrowUpRight size={18} aria-hidden="true" />{field.locale === "el" ? "Προβολή κινητού" : "Mobile view"}
-          </a>
         </div>
       </header>
       <main className={"stage-grid" + (open ? " stage-grid-open" : "")}>
