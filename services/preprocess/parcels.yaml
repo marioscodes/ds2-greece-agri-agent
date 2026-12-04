@@ -7,6 +7,8 @@ defaults:
   default_mm: 25.0
   kpa_fc: 20.0             # Watermark tension at field capacity
   kpa_refill: 60.0         # refill trigger (higher kPa = drier)
+  vwc_fc: 32.0             # indicative loam field capacity (% VWC)
+  vwc_refill: 20.0         # indicative loam refill trigger (% VWC)
   flow_mm_per_hour: 4.0
   area_ha: 1.0
   irrigation_type: drip

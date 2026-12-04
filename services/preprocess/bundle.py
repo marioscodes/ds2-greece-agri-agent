@@ -161,7 +161,7 @@ def score_sensor(series: list[dict], events: list[Event], clock: datetime) -> Se
 # --------------------------------------------------------------------------- KPIs
 
 
-def kpi_tank(pct, fids):
+def kpi_tank(pct, fids, detail_en="Soil-tension reserve", detail_el="Απόθεμα τάσης εδάφους"):
     if pct is None:
         return KPIValue(key="water_tank", status="unavailable", value=None, unit="pct",
                         display_en="—", display_el="—",
@@ -170,7 +170,7 @@ def kpi_tank(pct, fids):
     status = "flagged" if pct <= 25 else "caution" if pct <= 50 else "ok"
     return KPIValue(key="water_tank", status=status, value=pct, unit="pct",
                     display_en=f"{pct:.0f}%", display_el=f"{pct:.0f}%",
-                    detail_en="Soil-tension reserve", detail_el="Απόθεμα τάσης εδάφους", fact_ids=fids)
+                    detail_en=detail_en, detail_el=detail_el, fact_ids=fids)
 
 
 def kpi_trust(grade, fids):
@@ -221,8 +221,7 @@ def _series(rows: list[dict], sid: str, clock: datetime, ev: list[Event]) -> Cha
             "SPIKE": (f"Spike on probe #{n} → removed", f"Αιχμή στον αισθητήρα #{n} → αφαιρέθηκε"),
         }[e.flag] + (e.start,)
         break
-    unit = rows[0]["unit"] if rows else "kPa"
-    return ChartSeries(sensor_id=sid, variable="soil_tension", unit=unit, raw=raw, cleaned=cleaned,
+    return ChartSeries(sensor_id=sid, variable=rows[0]["variable"], unit=rows[0]["unit"], raw=raw, cleaned=cleaned,
                        callout_en=callout[0], callout_el=callout[1], callout_ts_utc=callout[2])
 
 
@@ -236,21 +235,35 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         groups.setdefault((r["sensor_id"], r["variable"]), []).append(r)
     stats = {k: score_sensor(sorted(v, key=lambda r: r["ts_utc"]), events, clock) for k, v in groups.items()}
 
-    soil = {sid: s for (sid, var), s in stats.items() if var == "soil_tension"}
+    soil_var = "soil_tension"
+    soil = {sid: s for (sid, var), s in stats.items() if var == soil_var}
+    if not soil:
+        soil_var = "soil_moisture"
+        soil = {sid: s for (sid, var), s in stats.items() if var == soil_var}
     primary = meta.get("primary_probe") if meta.get("primary_probe") in soil else (
-        max(soil, key=lambda sid: len(groups[(sid, "soil_tension")])) if soil else None)
+        max(soil, key=lambda sid: len(groups[(sid, soil_var)])) if soil else None)
     P = soil.get(primary)
     n = probe_no(primary) if primary else "?"
+    is_vwc = P is not None and soil_var == "soil_moisture"
+    fc, refill = (meta["vwc_fc"], meta["vwc_refill"]) if is_vwc else (a.kpa_fc, a.kpa_refill)
+    if is_vwc and not fc > refill:
+        raise ValueError("vwc_fc must be > vwc_refill")
+    reserve_labels = ("Soil-moisture reserve", "Απόθεμα υγρασίας εδάφους") if is_vwc else (
+        "Soil-tension reserve", "Απόθεμα τάσης εδάφους")
+
+    def needs_water(value):
+        return value <= refill if is_vwc else value >= refill
 
     def F(suffix, kind, en, el, value, unit=None, ts=None, o=origin):
         return _fact(f"{pid}.{suffix}", pid, kind, en, el, value, unit, ts, o, badge)
 
     facts: list[GroundedFact] = []
     for (sid, var), s in stats.items():
-        tag = sid if var == "soil_tension" else f"{sid}.{var}"
+        is_primary_vwc = is_vwc and (sid, var) == (primary, soil_var)
+        tag = sid if var == "soil_tension" or is_primary_vwc else f"{sid}.{var}"
         facts.append(F(f"{tag}.grade", "derived", f"Sensor trust grade ({sid} {var})",
                        f"Βαθμός αξιοπιστίας ({sid} {var})", s.card.grade, None, clock))
-        if var != "soil_tension" and s.latest:
+        if var != "soil_tension" and not is_primary_vwc and s.latest:
             facts.append(F(f"{tag}.latest", "observed", f"Latest {var} ({sid})", f"Τελευταία τιμή {var} ({sid})",
                            s.latest["value"], s.latest["unit"], s.latest["ts_utc"]))
         for e in s.events:
@@ -272,11 +285,13 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         if P.uplink_rate is not None:
             facts.append(F(f"{primary}.uplink_rate", "derived", "Received uplinks vs expected (48 h)",
                            "Ληφθέντα πακέτα έναντι αναμενόμενων (48 ω)", P.uplink_rate, "ratio", clock))
-        facts.append(F(f"{primary}.latest", "observed", f"Soil tension (probe #{n}), last reading",
-                       f"Τάση εδάφους (αισθητήρας #{n}), τελευταία μέτρηση",
-                       P.latest["value"] if P.latest else None, "kPa", P.latest["ts_utc"] if P.latest else None))
+        label_en, label_el, unit = ("Soil moisture", "Υγρασία εδάφους", "pct") if is_vwc else (
+            "Soil tension", "Τάση εδάφους", "kPa")
+        facts.append(F(f"{primary}.latest", "observed", f"{label_en} (probe #{n}), last reading",
+                       f"{label_el} (αισθητήρας #{n}), τελευταία μέτρηση",
+                       P.latest["value"] if P.latest else None, unit, P.latest["ts_utc"] if P.latest else None))
         if P.latest and P.latest["value"] is not None:
-            verdict_raw = "WATER" if P.latest["value"] >= a.kpa_refill else "NO_WATER"
+            verdict_raw = "WATER" if needs_water(P.latest["value"]) else "NO_WATER"
         stale = P.last_received is None or clock - P.last_received > STALE
         latest_flags = set(P.latest["qc_flags"]) if P.latest else set()
         if P.card.grade == "D" or stale or {"STUCK", "OUTAGE", "OUT_OF_RANGE"} & latest_flags:
@@ -288,16 +303,18 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
                                "Ώρες από την τελευταία μέτρηση", hrs, "h", clock))
         elif P.last_valid:
             reason = None
-            kpa = P.last_valid["value"]
-            reserve = round(max(0.0, min(1.0, (a.kpa_refill - kpa) / (a.kpa_refill - a.kpa_fc))) * 100, 1)
-            facts.append(F("reserve_pct", "derived", "Soil-tension reserve", "Απόθεμα τάσης εδάφους", reserve, "pct",
+            value = P.last_valid["value"]
+            fraction = (value - refill) / (fc - refill) if is_vwc else (refill - value) / (refill - fc)
+            reserve = round(max(0.0, min(1.0, fraction)) * 100, 1)
+            facts.append(F("reserve_pct", "derived", *reserve_labels, reserve, "pct",
                            P.last_valid["ts_utc"]))
             if P.last_valid is not P.latest:
-                facts.append(F(f"{primary}.valid_kpa", "observed", f"Last trusted reading (probe #{n})",
-                               f"Τελευταία αξιόπιστη μέτρηση (αισθητήρας #{n})", kpa, "kPa", P.last_valid["ts_utc"]))
+                valid_key = "valid_vwc" if is_vwc else "valid_kpa"
+                facts.append(F(f"{primary}.{valid_key}", "observed", f"Last trusted reading (probe #{n})",
+                               f"Τελευταία αξιόπιστη μέτρηση (αισθητήρας #{n})", value, unit, P.last_valid["ts_utc"]))
         else:
             reason = "unreliable"
-    verdict = "CHECK_SENSOR" if reason else ("WATER" if P.last_valid["value"] >= a.kpa_refill else "NO_WATER")
+    verdict = "CHECK_SENSOR" if reason else ("WATER" if needs_water(P.last_valid["value"]) else "NO_WATER")
 
     for key, en, el, val, unit in [
         ("area_ha", "Parcel area", "Έκταση αγροτεμαχίου", a.area_ha, "ha"),
@@ -307,6 +324,11 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         ("kpa_fc", "Field-capacity tension", "Τάση υδατοϊκανότητας", a.kpa_fc, "kPa"),
     ]:
         facts.append(_fact(f"{pid}.assume.{key}", pid, "assumption", en, el, val, unit, None, "assumed", "DS2-PATTERN"))
+    if is_vwc:
+        facts.append(F("assume.vwc_fc", "assumption", "Field-capacity moisture", "Υγρασία υδατοϊκανότητας",
+                       fc, "pct", o="assumed"))
+        facts.append(F("assume.vwc_refill", "assumption", "Refill threshold", "Όριο ποτίσματος",
+                       refill, "pct", o="assumed"))
 
     # ---- card
     grade_fid = f"{pid}.{primary}.grade" if P else None
@@ -356,7 +378,7 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         fids = [f"{pid}.{primary}.latest", f"{pid}.reserve_pct", grade_fid]
 
     kpis = [
-        kpi_tank(reserve if verdict != "CHECK_SENSOR" else None, [f"{pid}.reserve_pct"] if reserve is not None and verdict != "CHECK_SENSOR" else []),
+        kpi_tank(reserve, [f"{pid}.reserve_pct"] if reserve is not None else [], *reserve_labels),
         kpi_trust(P.card.grade if P else None, [grade_fid] if grade_fid else []),
         kpi_savings(m3, a, [f"{pid}.savings_m3"] if m3 is not None else []),
     ]
@@ -372,12 +394,12 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
     card = ActionCard(parcel_id=pid, verdict=verdict, urgency_rank=0, headline_en=h_en, headline_el=h_el,
                       spoken_brief_en=s_en, spoken_brief_el=s_el, params=params, kpis=kpis, fact_ids=fids,
                       card_skeleton_hash=skeleton_hash(pid, verdict, params, fids), audio=audio)
-    soil_rows = groups.get((primary, "soil_tension"), []) if primary else []
+    soil_rows = groups.get((primary, soil_var), [])
     parcel = Parcel(
         parcel_id=pid, name_en=meta["name_en"], name_el=meta["name_el"], crop_en=meta["crop_en"],
         crop_el=meta["crop_el"], aliases=meta["aliases"], card=card,
         verdict_pair=VerdictPair(raw=verdict_raw, cleaned=verdict),
-        scorecards=sorted((s.card for s in stats.values()), key=lambda c: (c.variable != "soil_tension", c.sensor_id)),
+        scorecards=sorted((s.card for s in stats.values()), key=lambda c: (c.variable != soil_var, c.sensor_id)),
         facts=facts,
         series=_series(sorted(soil_rows, key=lambda r: r["ts_utc"]), primary, clock, P.events) if P else None,
         assumptions=a, latest_obs_utc=max((r["ts_utc"] for r in rows), default=None),
@@ -450,7 +472,10 @@ def build_bundle(qc: QCResult, *, data_source: str = "snapshot", provenance: lis
         ),
         capability_report=CapabilityReport(items=[
             Capability(capability="soil_tension", available="soil_tension" in variables,
-                       reason_en=None if "soil_tension" in variables else "No soil probe in feed"),
+                       reason_en=None if "soil_tension" in variables else
+                       "No soil tension in feed" if "soil_moisture" in variables else "No soil probe in feed"),
+            # Report VWC when present while preserving existing tension-only snapshots.
+            *([Capability(capability="soil_moisture", available=True)] if "soil_moisture" in variables else []),
             Capability(capability="stuck_vs_outage_test", available=qc.uplink_test_available,
                        reason_en=None if qc.uplink_test_available else "Feed has no uplink IDs"),
             Capability(capability="air_temp_rh", available={"air_temp", "rh"} <= variables,

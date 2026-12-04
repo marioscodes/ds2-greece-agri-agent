@@ -31,6 +31,7 @@ class VarRule:
 
 RULES = {
     "soil_tension": VarRule(lo=0, hi=239, valid_hi=200, stuck_h=18, mad_floor=2.0),
+    "soil_moisture": VarRule(lo=0, hi=60, stuck_h=18, mad_floor=1.0),
     "air_temp": VarRule(lo=-40, hi=55, stuck_h=6, mad_floor=0.8),
     "rh": VarRule(lo=0, hi=100, stuck_h=6, mad_floor=3.0, exempt_value=100),
     "rain": VarRule(lo=0, hi=200, stuck_h=None, mad_floor=1e9, exempt_value=0),
