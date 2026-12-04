@@ -236,7 +236,8 @@ def _series(rows: list[dict], sid: str, clock: datetime, ev: list[Event]) -> Cha
 
 
 def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetime, meta: dict,
-                 audio_dir: Path | None) -> tuple[Parcel, bool]:
+                 audio_dir: Path | None, history_by_probe: dict[tuple[str, str], dict] | None = None
+                 ) -> tuple[Parcel, bool]:
     a = assumptions_of(meta)
     origin = rows[0]["origin"]
     badge = "DS2-PATTERN"
@@ -339,6 +340,25 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         else:
             reason = "unreliable"
     verdict = "CHECK_SENSOR" if reason else ("WATER" if needs_water(P.last_valid["value"]) else "NO_WATER")
+    pinned_fact_id = None
+    history = history_by_probe.get((pid, primary)) if history_by_probe else None
+    if reason in ("air_gap", "stuck") and history and history.get("pinned_since_utc"):
+        pinned_since = datetime.fromisoformat(history["pinned_since_utc"])
+        irrigations = history["irrigations_while_pinned"]
+        pinned = F(f"{primary}.pinned_since", "derived", "At the dry ceiling (>=199 kPa) since",
+                   "Στο όριο ξηρότητας (>=199 kPa) από",
+                   pinned_since.astimezone(ATHENS).date().isoformat(), ts=pinned_since, o="real")
+        facts.extend([
+            pinned,
+            F(f"{primary}.pinned_share", "derived", "Share of hourly readings at the dry ceiling since then",
+              "Ποσοστό ωριαίων μετρήσεων στο όριο ξηρότητας από τότε", round(history["pinned_share"] * 100, 1), "pct",
+              o="real"),
+            F("irrigations_ignored", "derived", "Logged irrigations since then (probe did not react)",
+              "Καταγεγραμμένα ποτίσματα από τότε (ο αισθητήρας δεν αντέδρασε)", irrigations["count"], o="real"),
+            F("irrigation_ignored_mm", "derived", "Irrigation depth logged since then",
+              "Ύψος ποτίσματος από τότε", irrigations["total_mm"], "mm", o="real"),
+        ])
+        pinned_fact_id = pinned.fact_id
 
     for key, en, el, val, unit in [
         ("area_ha", "Parcel area", "Έκταση αγροτεμαχίου", a.area_ha, "ha"),
@@ -384,6 +404,8 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
         h_el = f"Ελέγξτε τον αισθητήρα #{n}" if P else "Ελέγξτε τους αισθητήρες"
         fids = [x for x in (ev_key, f"{pid}.irrigation_mm" if reason == "air_gap" else None,
                             f"{pid}.{primary}.uplink_rate", grade_fid) if x and any(f.fact_id == x for f in facts)]
+        if reason == "air_gap" and pinned_fact_id:
+            fids.append(pinned_fact_id)
     else:
         planned = a.default_mm if verdict == "WATER" else 0.0
         m3 = round((a.baseline_mm - planned) * 10 * a.area_ha, 1)
@@ -451,14 +473,15 @@ def demo_clock(rows: list[dict]) -> datetime:
 
 def build_bundle(qc: QCResult, *, data_source: str = "snapshot", provenance: list[Provenance] | None = None,
                  proof: ProofStats | None = None, audio_dir: Path | None = None, cfg: dict | None = None,
-                 hero: str | None = None) -> BundleState:
+                 hero: str | None = None, history: list[dict] | None = None) -> BundleState:
     cfg = cfg or load_config()
     rows = qc.rows
     clock = demo_clock(rows)
     by_parcel: dict[str, list[dict]] = {}
     for r in rows:
         by_parcel.setdefault(r["parcel_id"], []).append(r)
-    built = [build_parcel(pid, prs, qc.events, clock, parcel_meta(cfg, pid), audio_dir)
+    history_by_probe = {(entry["parcel_id"], entry["sensor_id"]): entry for entry in history or []}
+    built = [build_parcel(pid, prs, qc.events, clock, parcel_meta(cfg, pid), audio_dir, history_by_probe)
              for pid, prs in sorted(by_parcel.items())]
 
     def urgency(item):

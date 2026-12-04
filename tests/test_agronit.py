@@ -124,6 +124,82 @@ def test_bundle_air_gap_reason_references_irrigation(payload):
     assert f"{PARCEL}.irrigation_mm" in card.fact_ids
 
 
+@pytest.mark.parametrize("final_value", [199, 198])
+def test_probe_history_final_run(payload, monkeypatch, tmp_path, final_value):
+    readings = {
+        "2025-06-30T22:00:00Z": 200,
+        "2025-06-30T23:00:00Z": 198.99,
+        "2025-07-01T04:00:00Z": 200,
+        "2025-07-04T04:00:00Z": final_value,
+        "2025-07-05T00:00:00Z": 0,  # exclusive end
+    }
+    calls = []
+
+    def fetch(start, end, interval, *, field_id):
+        calls.append((start, end, interval, field_id))
+        return dict(payload, data=[
+            {"field_id": field_id, "timestamp": ts, "measurements": {"WATERMARK": value}}
+            for ts, value in readings.items()
+        ])
+
+    monkeypatch.setattr(agronit, "fetch_timeseries", fetch)
+    monkeypatch.setattr(agronit, "RAW", tmp_path)
+    (tmp_path / "irrigation_all.json").write_text(json.dumps([{
+        "fieldUuid": PARCEL, "areaStremma": 10,
+        "events": [{"date": date, "volumeM3": 500} for date in ("2025-07-01", "2025-07-04", "2025-07-05")],
+    }]))
+    rows = agronit.probe_history("first", "2025-06-30", "2025-07-05")
+    assert calls == [
+        ("2025-06-30T00:00:00+00:00", "2025-07-01T00:00:00+00:00", "1h", "first"),
+        ("2025-07-01T00:00:00+00:00", "2025-07-05T00:00:00+00:00", "1h", "first"),
+    ]
+    assert agronit.summarize_probe_history(rows, PARCEL, "2025-07-05") == {
+        "parcel_id": PARCEL,
+        "sensor_id": "gateway_X/node_Y",
+        "first_ts": "2025-06-30T22:00:00+00:00",
+        "pinned_since_utc": "2025-07-01T04:00:00+00:00" if final_value == 199 else None,
+        "pinned_hours": 92 if final_value == 199 else 0,
+        # month-based onset: June is 50 % pinned (not >= 90 %), July is 100 % only when the final value >= 199
+        "pinned_share": 1.0 if final_value == 199 else 0.0,
+        "readings_since": 2 if final_value == 199 else 0,
+        "irrigations_while_pinned": {"count": 1, "total_mm": 50} if final_value == 199 else {
+            "count": 0, "total_mm": 0,
+        },
+    }
+
+
+@pytest.mark.parametrize("scenario", ["no_history", "other_probe", "healthy", "stuck", "air_gap"])
+def test_bundle_probe_history(payload, scenario):
+    soil = soil_rows(payload, wet_after=0 if scenario == "healthy" else None)
+    if scenario == "healthy":
+        for hour, row in enumerate(soil):
+            row["value"] += hour % 10
+    rows = [*soil, irrigation_row(soil[0])] if scenario != "stuck" else soil
+    result = qc.run_qc(rows)
+    history = {
+        "parcel_id": PARCEL,
+        "sensor_id": "another_probe" if scenario == "other_probe" else soil[0]["sensor_id"],
+        "pinned_since_utc": "2024-04-01T07:00:00Z",
+        "irrigations_while_pinned": {"count": 2, "total_mm": 180},
+    }
+    baseline = bundle.build_bundle(result).parcels[0]
+    parcel = bundle.build_bundle(result, history=None if scenario == "no_history" else [history]).parcels[0]
+    pinned_id = f"{PARCEL}.{soil[0]['sensor_id']}.pinned_since"
+    facts = {fact.fact_id: fact for fact in parcel.facts}
+    if scenario in ("air_gap", "stuck"):
+        assert (facts[pinned_id].value, facts[pinned_id].kind, facts[pinned_id].origin) == (
+            "2024-04-01", "derived", "real",
+        )
+        assert facts[pinned_id].ts_utc == datetime(2024, 4, 1, 7, tzinfo=UTC)
+        assert (facts[f"{PARCEL}.irrigations_ignored"].value, facts[f"{PARCEL}.irrigations_ignored"].unit) == (2, None)
+        assert (facts[f"{PARCEL}.irrigation_ignored_mm"].value, facts[f"{PARCEL}.irrigation_ignored_mm"].unit) == (180, "mm")
+        for attr in ("headline_en", "headline_el", "spoken_brief_en", "spoken_brief_el"):
+            assert getattr(parcel.card, attr) == getattr(baseline.card, attr)
+    else:
+        assert parcel == baseline
+    assert (pinned_id in parcel.card.fact_ids) == (scenario == "air_gap")
+
+
 @pytest.fixture
 def live_snapshot(tmp_path, monkeypatch, payload):
     monkeypatch.setattr(client, "load_env", lambda: None)

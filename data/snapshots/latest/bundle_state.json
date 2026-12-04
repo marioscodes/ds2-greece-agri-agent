@@ -6,7 +6,7 @@
   "hero_parcel_id": "O11.1",
   "hero_narrative": "fault",
   "demo_clock_utc": "2025-07-14T23:00:00Z",
-  "fetched_at_utc": "2026-12-04T10:25:37.544991Z",
+  "fetched_at_utc": "2026-12-04T10:47:48.074449Z",
   "data_span_days": 14.0,
   "cadence_s": 3600,
   "checksums": {}
@@ -51,7 +51,7 @@
    "title": "AgroNIT Thessaly soil & weather time series",
    "ds2_component": "DS2 Dataplane (AgroNIT DigiAgro, public API)",
    "endpoint_path": "/api/public",
-   "fetched_at_utc": "2026-12-04T10:25:37.544991Z",
+   "fetched_at_utc": "2026-12-04T10:47:48.074449Z",
    "window_start_utc": "2025-07-01T00:00:00Z",
    "window_end_utc": "2025-07-14T23:00:00Z",
    "origin": "real",
@@ -143,9 +143,10 @@
     "fact_ids": [
      "O11.1.gateway_24/node_1.air_gap_hours",
      "O11.1.irrigation_mm",
-     "O11.1.gateway_24/node_1.grade"
+     "O11.1.gateway_24/node_1.grade",
+     "O11.1.gateway_24/node_1.pinned_since"
     ],
-    "card_skeleton_hash": "d24d83c606d93d58",
+    "card_skeleton_hash": "bb94df2787722346",
     "audio": [
      {
       "parcel_id": "O11.1",
@@ -549,6 +550,54 @@
      "value": 200.0,
      "unit": "kPa",
      "ts_utc": "2025-07-14T12:00:00Z",
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "O11.1.gateway_24/node_1.pinned_since",
+     "parcel_id": "O11.1",
+     "kind": "derived",
+     "label_en": "At the dry ceiling (>=199 kPa) since",
+     "label_el": "Στο όριο ξηρότητας (>=199 kPa) από",
+     "value": "2024-04-01",
+     "unit": null,
+     "ts_utc": "2024-04-01T07:00:00Z",
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "O11.1.gateway_24/node_1.pinned_share",
+     "parcel_id": "O11.1",
+     "kind": "derived",
+     "label_en": "Share of hourly readings at the dry ceiling since then",
+     "label_el": "Ποσοστό ωριαίων μετρήσεων στο όριο ξηρότητας από τότε",
+     "value": 99.4,
+     "unit": "pct",
+     "ts_utc": null,
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "O11.1.irrigations_ignored",
+     "parcel_id": "O11.1",
+     "kind": "derived",
+     "label_en": "Logged irrigations since then (probe did not react)",
+     "label_el": "Καταγεγραμμένα ποτίσματα από τότε (ο αισθητήρας δεν αντέδρασε)",
+     "value": 11.0,
+     "unit": null,
+     "ts_utc": null,
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "O11.1.irrigation_ignored_mm",
+     "parcel_id": "O11.1",
+     "kind": "derived",
+     "label_en": "Irrigation depth logged since then",
+     "label_el": "Ύψος ποτίσματος από τότε",
+     "value": 784.2,
+     "unit": "mm",
+     "ts_utc": null,
      "origin": "real",
      "badge": "DS2-PATTERN"
     },

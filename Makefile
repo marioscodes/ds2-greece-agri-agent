@@ -17,10 +17,12 @@ test:
 snapshot-real:
 	uv run python -m services.ds2_ingest.agronit fields
 	uv run python -m services.ds2_ingest.agronit fetch --start 2025-07-01 --end 2025-07-15
+	uv run python -m services.ds2_ingest.agronit history --parcel O11.1 --start 2024-01-01 --end 2025-07-15
 	uv run python -m services.preprocess.build_bundle \
 		--input data/raw/agronit_2025-07-01_2025-07-15_1h.parquet \
 		--config services/preprocess/parcels_agronit.yaml \
 		--parcels O11.1,A49.1,D3.1,Z1.1 --hero O11.1 \
+		--history data/raw/history_O11.1.json \
 		--provenance data/raw/agronit_2025-07-01_2025-07-15_1h.provenance.json
 
 snapshot-synthetic:

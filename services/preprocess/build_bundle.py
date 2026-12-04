@@ -53,6 +53,7 @@ def main(argv: list[str] | None = None) -> Path:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", type=Path, nargs="+", help="mapped obs parquet (Observation columns); default: synthetic")
     ap.add_argument("--provenance", type=Path)
+    ap.add_argument("--history", type=Path, action="extend", nargs="+", help="probe history summary files")
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "snapshots" / "latest")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--hero", help="force hero parcel id (story lock)")
@@ -75,6 +76,7 @@ def main(argv: list[str] | None = None) -> Path:
         provenance=load_provenance(a.provenance, rows) if a.input else None,
         proof=None if a.input else synthetic_proof(res, a.seed),
         audio_dir=a.out / "audio", hero=a.hero, cfg=load_config(extra=a.config),
+        history=[json.loads(path.read_text()) for path in a.history] if a.history else None,
     )
     a.out.mkdir(parents=True, exist_ok=True)
     con = store.connect(":memory:")

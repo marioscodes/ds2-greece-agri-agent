@@ -17,7 +17,7 @@ import argparse
 import json
 import os
 import statistics
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -69,7 +69,9 @@ def get(token_name: str, params: dict | None = None, timeout: float = 60.0) -> d
 
 
 def _iso(s: str) -> str:
-    return s if "T" in s else f"{s}T00:00:00Z"
+    """API accepts only Z-suffixed UTC (e.g. 2024-01-01T00:00:00Z); '+00:00' -> HTTP 500."""
+    s = s if "T" in s else f"{s}T00:00:00Z"
+    return s.replace("+00:00", "Z")
 
 
 def fetch_timeseries(start: str, end: str, interval: str = "1h", field_id: str | None = None,
@@ -112,6 +114,61 @@ def map_timeseries(payload: dict) -> list[dict]:
                              source_dataset_id=DATASET_ID, uplink_id=None, expected_cadence_s=cadence,
                              is_imputed=False, origin="real", qc_flags=[]))
     return rows
+
+
+def probe_history(field_id: str, start: str, end: str, interval: str = "1h") -> list[dict]:
+    """Fetch one field in calendar-month chunks and keep its soil tension readings."""
+    cursor, stop = (datetime.fromisoformat(_iso(value)).astimezone(UTC) for value in (start, end))
+    if cursor >= stop:
+        raise ValueError("history start must precede end")
+    rows = []
+    while cursor < stop:
+        next_month = datetime(cursor.year + (cursor.month == 12), cursor.month % 12 + 1, 1, tzinfo=UTC)
+        boundary = min(stop, next_month)
+        payload = fetch_timeseries(cursor.isoformat(), boundary.isoformat(), interval, field_id=field_id)
+        rows.extend(row for row in map_timeseries(payload)
+                    if row["variable"] == "soil_tension" and cursor <= row["ts_utc"] < boundary)
+        cursor = boundary
+    return rows
+
+
+def summarize_probe_history(rows: list[dict], parcel_id: str, end: str) -> dict:
+    """Onset = first >=199 kPa reading of the earliest month from which EVERY later month with data is
+    >= 90 % pinned (brief dips, e.g. a short irrigation response, don't reset it); share is measured since onset."""
+    stop = datetime.fromisoformat(_iso(end)).astimezone(UTC)
+    probes = defaultdict(dict)
+    for row in rows:
+        if row["parcel_id"] == parcel_id and row["variable"] == "soil_tension" and row["ts_utc"] < stop:
+            probes[row["sensor_id"]][row["ts_utc"]] = row["value"]
+    if not probes:
+        raise ValueError(f"No soil tension history for {parcel_id}")
+    sensor_id = max(probes, key=lambda sensor: (max(probes[sensor]), sensor))
+    readings = sorted(probes[sensor_id].items())
+    months: dict[str, list[float]] = defaultdict(list)
+    for ts, value in readings:
+        months[ts.strftime("%Y-%m")].append(value)
+    pinned_ok = {m: sum(v >= 199 for v in vals) / len(vals) >= 0.9 for m, vals in months.items()}
+    onset_month = None
+    for m in sorted(months, reverse=True):
+        if not pinned_ok[m]:
+            break
+        onset_month = m
+    pinned_since = next((ts for ts, v in readings if ts.strftime("%Y-%m") == onset_month and v >= 199), None)
+    since = [v for ts, v in readings if pinned_since and ts >= pinned_since]
+    irrigations = irrigation_obs(pinned_since.isoformat(), end, {parcel_id}) if pinned_since else []
+    return {
+        "parcel_id": parcel_id,
+        "sensor_id": sensor_id,
+        "first_ts": readings[0][0].isoformat(),
+        "pinned_since_utc": pinned_since.isoformat() if pinned_since else None,
+        "pinned_hours": round((stop - pinned_since).total_seconds() / 3600, 2) if pinned_since else 0,
+        "pinned_share": round(sum(v >= 199 for v in since) / len(since), 4) if since else 0.0,
+        "readings_since": len(since),
+        "irrigations_while_pinned": {
+            "count": len(irrigations),
+            "total_mm": round(sum(row["value"] for row in irrigations), 1),
+        },
+    }
 
 
 def irrigation_obs(start: str, end: str, uids: set[str] | None = None) -> list[dict]:
@@ -193,12 +250,27 @@ def main() -> int:
     f.add_argument("--end", required=True)
     f.add_argument("--interval", default="1h")
     f.add_argument("--name", default=None)
+    h = sub.add_parser("history")
+    h.add_argument("--parcel", required=True)
+    h.add_argument("--start", required=True)
+    h.add_argument("--end", required=True)
+    h.add_argument("--interval", default="1h")
     sub.add_parser("fields")
     a = ap.parse_args()
     RAW.mkdir(parents=True, exist_ok=True)
     if a.cmd == "fields":
         ps = fetch_fields()
         print(f"{len(ps)} fields -> {FIELDS_YAML.relative_to(ROOT)}; crops: {dict(Counter(p['crop_en'] for p in ps.values()).most_common(8))}")
+        return 0
+    if a.cmd == "history":
+        parcels = yaml.safe_load(FIELDS_YAML.read_text())["parcels"]
+        if a.parcel not in parcels:
+            h.error(f"unknown parcel {a.parcel}")
+        rows = probe_history(parcels[a.parcel]["field_id"], a.start, a.end, a.interval)
+        summary = summarize_probe_history(rows, a.parcel, a.end)
+        output = json.dumps(summary, indent=2)
+        (RAW / f"history_{a.parcel}.json").write_text(output + "\n")
+        print(output)
         return 0
     from services.ds2_ingest.mapper import write_raw_obs
 
