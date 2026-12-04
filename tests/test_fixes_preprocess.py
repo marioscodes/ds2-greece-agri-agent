@@ -167,3 +167,15 @@ def test_simulation_cites_baseline_area_horizon(monkeypatch):
     assert (facts["horizon_days"].value, facts["horizon_days"].unit) == (r.horizon_days, "days")
     assert all(facts[k].kind == "assumption" and facts[k].origin == "assumed" for k in ("baseline_mm", "area_ha", "horizon_days"))
     assert set(r.fact_ids) == {f.fact_id for f in r.facts}
+
+
+def test_soil_temp_sentinel_mean_rejected():
+    """-1000 sentinel averaged into an hourly mean (e.g. -270.7 degC) must not be a valid soil temperature."""
+    from datetime import UTC, datetime, timedelta
+    from services.preprocess import qc
+    t0 = datetime(2025, 7, 1, tzinfo=UTC)
+    rows = [dict(parcel_id="P", sensor_id="g/n", variable="soil_temp", unit="degC", value=v, ts_utc=t0 + timedelta(hours=i),
+                 uplink_id=None, origin="real", expected_cadence_s=3600, source_dataset_id="x", is_imputed=False)
+            for i, v in enumerate([24.0, -270.7, 2707.0, 25.0])]
+    flagged = [r["value"] for r in qc.run_qc(rows).rows if "OUT_OF_RANGE" in r["qc_flags"]]
+    assert flagged == [-270.7, 2707.0]

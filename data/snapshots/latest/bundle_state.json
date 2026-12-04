@@ -1,6 +1,6 @@
 {
  "manifest": {
-  "bundle_version": "snapshot-20250714T2300Z-bc38d591",
+  "bundle_version": "snapshot-20250714T2300Z-8cbd741b",
   "contract_version": "1.0.0",
   "data_source": "snapshot",
   "hero_parcel_id": "O11.1",
@@ -228,11 +228,13 @@
     {
      "sensor_id": "gateway_24/node_1",
      "variable": "soil_temp",
-     "grade": "B",
-     "score": 77,
-     "top_issue": null,
-     "excluded_from_advice": false,
-     "flag_counts": {}
+     "grade": "D",
+     "score": 0,
+     "top_issue": "OUT_OF_RANGE",
+     "excluded_from_advice": true,
+     "flag_counts": {
+      "OUT_OF_RANGE": 314
+     }
     }
    ],
    "facts": [
@@ -410,7 +412,7 @@
      "kind": "derived",
      "label_en": "Sensor trust grade (gateway_24/node_1 soil_temp)",
      "label_el": "Βαθμός αξιοπιστίας (gateway_24/node_1 soil_temp)",
-     "value": "B",
+     "value": "D",
      "unit": null,
      "ts_utc": "2025-07-14T23:00:00Z",
      "origin": "real",
@@ -422,9 +424,21 @@
      "kind": "observed",
      "label_en": "Latest valid soil_temp (gateway_24/node_1)",
      "label_el": "Τελευταία έγκυρη τιμή soil_temp (gateway_24/node_1)",
-     "value": -270.7361145019531,
+     "value": null,
      "unit": "degC",
-     "ts_utc": "2025-07-14T12:00:00Z",
+     "ts_utc": null,
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "O11.1.gateway_24/node_1.soil_temp.rejected_count",
+     "parcel_id": "O11.1",
+     "kind": "derived",
+     "label_en": "Readings rejected as out of range (soil_temp)",
+     "label_el": "Μετρήσεις εκτός ορίων που απορρίφθηκαν (soil_temp)",
+     "value": 314.0,
+     "unit": null,
+     "ts_utc": "2025-07-14T23:00:00Z",
      "origin": "real",
      "badge": "DS2-PATTERN"
     },
@@ -568,6 +582,18 @@
      "label_el": "Έκταση αγροτεμαχίου",
      "value": 0.93,
      "unit": "ha",
+     "ts_utc": null,
+     "origin": "assumed",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "O11.1.assume.horizon_days",
+     "parcel_id": "O11.1",
+     "kind": "assumption",
+     "label_en": "Scenario horizon",
+     "label_el": "Χρονικός ορίζοντας σεναρίου",
+     "value": 7.0,
+     "unit": "days",
      "ts_utc": null,
      "origin": "assumed",
      "badge": "DS2-PATTERN"
@@ -2295,6 +2321,18 @@
      "badge": "DS2-PATTERN"
     },
     {
+     "fact_id": "A49.1.assume.horizon_days",
+     "parcel_id": "A49.1",
+     "kind": "assumption",
+     "label_en": "Scenario horizon",
+     "label_el": "Χρονικός ορίζοντας σεναρίου",
+     "value": 7.0,
+     "unit": "days",
+     "ts_utc": null,
+     "origin": "assumed",
+     "badge": "DS2-PATTERN"
+    },
+    {
      "fact_id": "A49.1.assume.tariff",
      "parcel_id": "A49.1",
      "kind": "assumption",
@@ -2387,9 +2425,9 @@
       "imputed": false
      }
     ],
-    "callout_en": "Probe #56 flat 143h → excluded",
-    "callout_el": "Αισθητήρας #56 κολλημένος 143 ώρες → εξαιρέθηκε",
-    "callout_ts_utc": "2025-07-08T13:00:00Z"
+    "callout_en": "Probe #56 silent 103h → outage, not stuck",
+    "callout_el": "Αισθητήρας #56 χωρίς σήμα 103 ώρες → διακοπή, όχι κόλλημα",
+    "callout_ts_utc": "2025-07-10T05:00:00Z"
    },
    "assumptions": {
     "area_ha": 0.15,
@@ -2468,10 +2506,13 @@
       "display_en": "+79 m³",
       "display_el": "+79 m³",
       "detail_en": "vs calendar, 0.79 ha, next 7 d",
-      "detail_el": "έναντι σταθερού προγράμματος, 0.79 ha, επόμενες 7 ημ.",
+      "detail_el": "έναντι σταθερού προγράμματος, 0,79 ha, επόμενες 7 ημ.",
       "estimated": false,
       "fact_ids": [
-       "Z1.1.savings_m3"
+       "Z1.1.savings_m3",
+       "Z1.1.assume.area_ha",
+       "Z1.1.assume.horizon_days",
+       "Z1.1.assume.baseline_mm"
       ]
      }
     ],
@@ -2658,6 +2699,18 @@
      "label_el": "Έκταση αγροτεμαχίου",
      "value": 0.79,
      "unit": "ha",
+     "ts_utc": null,
+     "origin": "assumed",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "Z1.1.assume.horizon_days",
+     "parcel_id": "Z1.1",
+     "kind": "assumption",
+     "label_en": "Scenario horizon",
+     "label_el": "Χρονικός ορίζοντας σεναρίου",
+     "value": 7.0,
+     "unit": "days",
      "ts_utc": null,
      "origin": "assumed",
      "badge": "DS2-PATTERN"
@@ -4185,7 +4238,7 @@
     ],
     "callout_en": "Spike on probe #1 → removed",
     "callout_el": "Ακραία τιμή στον αισθητήρα #1 → αφαιρέθηκε",
-    "callout_ts_utc": "2025-07-10T01:00:00Z"
+    "callout_ts_utc": "2025-07-10T07:00:00Z"
    },
    "assumptions": {
     "area_ha": 0.79,
@@ -4264,10 +4317,13 @@
       "display_en": "+230 m³",
       "display_el": "+230 m³",
       "detail_en": "vs calendar, 0.98 ha, next 7 d",
-      "detail_el": "έναντι σταθερού προγράμματος, 0.98 ha, επόμενες 7 ημ.",
+      "detail_el": "έναντι σταθερού προγράμματος, 0,98 ha, επόμενες 7 ημ.",
       "estimated": false,
       "fact_ids": [
-       "D3.1.savings_m3"
+       "D3.1.savings_m3",
+       "D3.1.assume.area_ha",
+       "D3.1.assume.horizon_days",
+       "D3.1.assume.baseline_mm"
       ]
      }
     ],
@@ -4333,10 +4389,12 @@
      "sensor_id": "gateway_66/node_1",
      "variable": "soil_temp",
      "grade": "C",
-     "score": 60,
-     "top_issue": null,
+     "score": 51,
+     "top_issue": "OUT_OF_RANGE",
      "excluded_from_advice": false,
-     "flag_counts": {}
+     "flag_counts": {
+      "OUT_OF_RANGE": 2
+     }
     }
    ],
    "facts": [
@@ -4509,6 +4567,18 @@
      "badge": "DS2-PATTERN"
     },
     {
+     "fact_id": "D3.1.gateway_66/node_1.soil_temp.rejected_count",
+     "parcel_id": "D3.1",
+     "kind": "derived",
+     "label_en": "Readings rejected as out of range (soil_temp)",
+     "label_el": "Μετρήσεις εκτός ορίων που απορρίφθηκαν (soil_temp)",
+     "value": 2.0,
+     "unit": null,
+     "ts_utc": "2025-07-14T23:00:00Z",
+     "origin": "real",
+     "badge": "DS2-PATTERN"
+    },
+    {
      "fact_id": "D3.1.gateway_66/node_1.soil_temp.outage_hours",
      "parcel_id": "D3.1",
      "kind": "derived",
@@ -4576,6 +4646,18 @@
      "label_el": "Έκταση αγροτεμαχίου",
      "value": 0.98,
      "unit": "ha",
+     "ts_utc": null,
+     "origin": "assumed",
+     "badge": "DS2-PATTERN"
+    },
+    {
+     "fact_id": "D3.1.assume.horizon_days",
+     "parcel_id": "D3.1",
+     "kind": "assumption",
+     "label_en": "Scenario horizon",
+     "label_el": "Χρονικός ορίζοντας σεναρίου",
+     "value": 7.0,
+     "unit": "days",
      "ts_utc": null,
      "origin": "assumed",
      "badge": "DS2-PATTERN"
@@ -5525,9 +5607,9 @@
       "imputed": false
      }
     ],
-    "callout_en": "Probe #66 silent 10h → outage, not stuck",
-    "callout_el": "Αισθητήρας #66 χωρίς σήμα 10 ώρες → διακοπή, όχι κόλλημα",
-    "callout_ts_utc": "2025-07-09T17:00:00Z"
+    "callout_en": "Probe #66 silent 9h → outage, not stuck",
+    "callout_el": "Αισθητήρας #66 χωρίς σήμα 9 ώρες → διακοπή, όχι κόλλημα",
+    "callout_ts_utc": "2025-07-13T12:00:00Z"
    },
    "assumptions": {
     "area_ha": 0.98,

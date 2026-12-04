@@ -201,7 +201,7 @@ def kpi_savings(m3, a: Assumptions, fids):
         key="water_savings", status="ok" if m3 >= 0 else "caution", value=m3, unit="m3",
         display_en=f"{sign}{abs(m3):.0f} m³", display_el=f"{sign}{abs(m3):.0f} m³",
         detail_en=f"vs calendar, {a.area_ha:g} ha, next {a.horizon_days} d",
-        detail_el=f"έναντι σταθερού προγράμματος, {a.area_ha:g} ha, επόμενες {a.horizon_days} ημ.",
+        detail_el=f"έναντι σταθερού προγράμματος, {str(f'{a.area_ha:g}').replace('.', ',')} ha, επόμενες {a.horizon_days} ημ.",
         fact_ids=fids,
     )
 
@@ -219,7 +219,10 @@ def _series(rows: list[dict], sid: str, clock: datetime, ev: list[Event]) -> Cha
                                    imputed=r["is_imputed"]))
     n = probe_no(sid)
     callout = (None, None, None)
-    for e in sorted(ev, key=lambda e: {"AIR_GAP": -1, "STUCK": 0, "OUTAGE": 1, "SPIKE": 2}.get(e.flag, 9)):
+    # without uplink IDs a "flat" run overlapping an outage is the forward-filled outage, so the outage wins
+    no_uplinks = not any(r.get("uplink_id") for r in rows)
+    order = {"AIR_GAP": -1, "STUCK": 0, "OUTAGE": 1, "SPIKE": 2} if not no_uplinks else {"AIR_GAP": -1, "OUTAGE": 0, "STUCK": 1, "SPIKE": 2}
+    for e in sorted(ev, key=lambda e: (order.get(e.flag, 9), -e.end.timestamp())):  # most recent, as on the card
         if e.flag == "GAP_SHORT" or e.end <= clock - SERIES_WINDOW:
             continue
         mm = getattr(e, "irrigation_mm", 0)
@@ -371,6 +374,7 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
 
     for key, en, el, val, unit in [
         ("area_ha", "Parcel area", "Έκταση αγροτεμαχίου", a.area_ha, "ha"),
+        ("horizon_days", "Scenario horizon", "Χρονικός ορίζοντας σεναρίου", a.horizon_days, "days"),
         ("tariff", "Water tariff", "Τιμή νερού", a.tariff_eur_m3, "EUR/m3"),
         ("baseline_mm", "Calendar schedule dose", "Δόση σταθερού προγράμματος", a.baseline_mm, "mm"),
         ("kpa_refill", "Refill threshold", "Όριο ποτίσματος", a.kpa_refill, "kPa"),
@@ -447,7 +451,8 @@ def build_parcel(pid: str, rows: list[dict], events: list[Event], clock: datetim
     kpis = [
         kpi_tank(reserve, [f"{pid}.reserve_pct"] if reserve is not None else [], *reserve_labels),
         kpi_trust(P.card.grade if P else None, [grade_fid] if grade_fid else []),
-        kpi_savings(m3, a, [f"{pid}.savings_m3"] if m3 is not None else []),
+        kpi_savings(m3, a, [f"{pid}.savings_m3", f"{pid}.assume.area_ha", f"{pid}.assume.horizon_days",
+                            f"{pid}.assume.baseline_mm"] if m3 is not None else []),
     ]
     audio = []
     for loc, text in (("el", s_el), ("en", s_en)):

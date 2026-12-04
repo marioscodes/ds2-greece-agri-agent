@@ -36,6 +36,9 @@ RULES = {
     "air_temp": VarRule(lo=-40, hi=55, stuck_h=6, mad_floor=0.8),
     "rh": VarRule(lo=0, hi=100, stuck_h=6, mad_floor=3.0, exempt_value=100),
     "rain": VarRule(lo=0, hi=200, stuck_h=None, mad_floor=1e9, exempt_value=0),
+    # bounds only (the AgroNIT -1000 sentinel averaged into hourly means gives e.g. -270.7 or 2707 degC)
+    "soil_temp": VarRule(lo=-20, hi=60, stuck_h=None, mad_floor=1e9),
+    "leaf_wet": VarRule(lo=0, hi=100, stuck_h=None, mad_floor=1e9),
 }
 DEFAULT_RULE = VarRule(lo=float("-inf"), hi=float("inf"), stuck_h=None, mad_floor=1e9)
 HAMPEL_HALF, HAMPEL_K, MIN_SUPPORT, TAIL = 3 * H, 3.0, 5, 6 * H
