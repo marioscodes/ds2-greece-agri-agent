@@ -1,31 +1,31 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { MessageCircle, Sparkles, X } from "lucide-react";
 import { api } from "../api";
 import { factValue } from "../presentation";
 import type { AskResponse, Locale, Parcel, ParcelSummary } from "../types/contracts";
-import { Badge, Button, Card } from "./ui";
+import { Button, Card } from "./ui";
 
 const words = {
   en: {
-    title: "Ask the agronomist", close: "Close chat", description: "Ask in English or Greek about a field, sensor, or irrigation plan.",
+    title: "AI agronomist", subtitle: "Answers in plain words from your field's checked sensor data", askAi: "Ask AI", aiAnswer: "AI answer · checked against sensor data", quickAnswer: "Quick answer from the farm data", close: "Close chat", description: "Ask in English or Greek about a field, sensor, or irrigation plan.",
     label: "Question for the agronomist", placeholder: "Type a question", ask: "Ask",
     checking: "Checking the parcel data…", short: "Shorten the question, then try again.",
     timeout: "The request timed out. Try again.", unavailable: "The agronomist service is unavailable. Try again.", retry: "Retry",
     answered: "Answer", clarification: "Clarification", refusal: "Question outside scope", error: "Check your question",
-    llm: "LLM planner", fallback: "Deterministic fallback", trace: "Tool used", details: "Details", tools: { get_farm_status: "Farm overview", get_parcel_diagnostics: "Parcel sensor check", simulate_irrigation_plan: "Irrigation plan simulation" }, facts: "Supporting facts",
+    llm: "LLM planner", fallback: "Deterministic fallback", trace: "Tool used", details: "How we know", tools: { get_farm_status: "Farm overview", get_parcel_diagnostics: "Parcel sensor check", simulate_irrigation_plan: "Irrigation plan simulation" }, facts: "Supporting facts",
     real: "real", assumed: "assumed", synthetic: "synthetic",
     verdict: { CHECK_SENSOR: "Why check this sensor?", WATER: "Why water tonight?", NO_WATER: "Why no water today?" },
     diagnosis: "What do the sensors say about this parcel?", dose: "Try 25.5 mm",
     simulation: "What would I save with 25.5 mm on this parcel?", farm: "Which fields need attention?",
   },
   el: {
-    title: "Ρώτησε τον γεωπόνο", close: "Κλείσιμο συνομιλίας", description: "Ρώτησε στα ελληνικά ή στα αγγλικά για ένα αγροτεμάχιο, έναν αισθητήρα ή το πότισμα.",
+    title: "AI γεωπόνος", subtitle: "Απαντά απλά, με βάση τα ελεγμένα δεδομένα του χωραφιού σας", askAi: "Ρώτα το AI", aiAnswer: "Απάντηση AI · ελεγμένη με τα δεδομένα αισθητήρων", quickAnswer: "Γρήγορη απάντηση από τα δεδομένα", close: "Κλείσιμο συνομιλίας", description: "Ρώτησε στα ελληνικά ή στα αγγλικά για ένα αγροτεμάχιο, έναν αισθητήρα ή το πότισμα.",
     label: "Ερώτηση προς τον γεωπόνο", placeholder: "Η ερώτησή σου", ask: "Ρώτησε",
     checking: "Έλεγχος των στοιχείων του αγροτεμαχίου…", short: "Συντόμευσε την ερώτηση και δοκίμασε ξανά.",
     timeout: "Ο χρόνος αναμονής έληξε. Δοκίμασε ξανά.", unavailable: "Η υπηρεσία δεν είναι διαθέσιμη. Δοκίμασε ξανά.",
     retry: "Δοκίμασε ξανά", answered: "Απάντηση", clarification: "Διευκρίνιση", refusal: "Ερώτηση εκτός θέματος",
     error: "Έλεγξε την ερώτησή σου", llm: "Σχεδιασμός με LLM", fallback: "Απάντηση βάσει κανόνων",
-    trace: "Εργαλείο που χρησιμοποιήθηκε", details: "Λεπτομέρειες", tools: { get_farm_status: "Επισκόπηση αγρού", get_parcel_diagnostics: "Έλεγχος αισθητήρων", simulate_irrigation_plan: "Προσομοίωση ποτίσματος" }, facts: "Στοιχεία τεκμηρίωσης",
+    trace: "Εργαλείο που χρησιμοποιήθηκε", details: "Πώς το ξέρουμε", tools: { get_farm_status: "Επισκόπηση αγρού", get_parcel_diagnostics: "Έλεγχος αισθητήρων", simulate_irrigation_plan: "Προσομοίωση ποτίσματος" }, facts: "Στοιχεία τεκμηρίωσης",
     real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "συνθετικό",
     verdict: { CHECK_SENSOR: "Γιατί θέλει έλεγχο ο αισθητήρας;", WATER: "Γιατί χρειάζεται πότισμα απόψε;", NO_WATER: "Γιατί δεν χρειάζεται πότισμα σήμερα;" },
     diagnosis: "Τι λένε οι αισθητήρες για αυτό το αγροτεμάχιο;", dose: "Δοκίμασε 25,5 mm",
@@ -67,8 +67,8 @@ export const ASK_EVENT = "agrisense:ask";
 export function openAsk() { window.dispatchEvent(new Event(ASK_EVENT)); }
 
 export function AskButton({ locale }: { locale: Locale }) {
-  return <Button className="ask-entry" variant="quiet" lang={locale} aria-label={locale === "el" ? "Ρώτησε τον γεωπόνο" : "Ask the agronomist"} aria-haspopup="dialog" aria-controls="agronomist-chat"
-    onClick={openAsk}><MessageCircle size={18} aria-hidden="true" /><span>{locale === "el" ? "Ρώτησε" : "Ask"}</span></Button>;
+  return <Button className="ask-entry" variant="quiet" lang={locale} aria-label={locale === "el" ? "Ρώτα το AI γεωπόνο" : "Ask the AI agronomist"} aria-haspopup="dialog" aria-controls="agronomist-chat"
+    onClick={openAsk}><Sparkles size={18} aria-hidden="true" /><span>{locale === "el" ? words.el.askAi : words.en.askAi}</span></Button>;
 }
 
 export function AgronomistChat(props: AskProps & { desktop: boolean }) {
@@ -133,7 +133,8 @@ export function AgronomistChat(props: AskProps & { desktop: boolean }) {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}>
       <header className="ask-dialog-header">
-        <h2 id="ask-heading">{copy.title}</h2>
+        <Sparkles className="ask-spark" size={20} aria-hidden="true" />
+        <div className="ask-title"><h2 id="ask-heading">{copy.title}</h2><p>{copy.subtitle}</p></div>
         <Button className="ask-close" variant="quiet" aria-label={copy.close} onClick={() => dialog.current?.close()}>
           <X size={21} aria-hidden="true" />
         </Button>
@@ -225,31 +226,31 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
     });
   }
 
+  const empty = !pending && !answer && !error;
+  const form = <form className="ask-form" onSubmit={submit}>
+    <label className="sr-only" htmlFor="agro-question">{copy.label}</label>
+    <input id="agro-question" placeholder={copy.placeholder} value={question}
+      onChange={event => setQuestion(event.target.value)} maxLength={500} required />
+    <Button type="submit" disabled={!question.trim() || pending}>{copy.ask}</Button>
+  </form>;
   return <div className="ask-dialog-body">
-    <div className="ask-composer">
+    <div className="ask-scroll">
+    {empty && <div className="ask-composer">
       <p className="panel-copy">{copy.description}</p>
       <div className="starter-chips">
         {starters.map(([label, prompt, lang]) =>
           <Button key={label} lang={lang} variant="quiet" disabled={pending} onClick={() => { void ask({ question: prompt }); }}>{label}</Button>)}
       </div>
-      <form className="ask-form" onSubmit={submit}>
-        <label className="sr-only" htmlFor="agro-question">{copy.label}</label>
-        <input id="agro-question" placeholder={copy.placeholder} value={question}
-          onChange={event => setQuestion(event.target.value)} maxLength={500} required />
-        <Button type="submit" disabled={!question.trim() || pending}>{copy.ask}</Button>
-      </form>
-    </div>
+    </div>}
+    {!empty && lastSubmission.current && <p className="ask-bubble ask-bubble-user">{lastSubmission.current.question}</p>}
     <div ref={feedback} className="ask-feedback" aria-live="polite">
       {pending && <p className="stage-note">{copy.checking}</p>}
       {error && <Card className="xray-card"><p>{copy[error]}</p><Button variant="outline" onClick={() => {
         if (lastSubmission.current) void ask(lastSubmission.current);
       }}>{copy.retry}</Button></Card>}
-      {answer && <Card className="xray-card">
-        <div className="panel-heading">
-          <h3>{copy[answer.status]}</h3>
-          <Badge>{answer.planner_mode === "llm" ? copy.llm : copy.fallback}</Badge>
-        </div>
+      {answer && <div className="ask-bubble ask-bubble-ai">
         <p className="answer-text" lang={answer.locale}>{answer.answer_text}</p>
+        <p className="ask-how"><Sparkles size={12} aria-hidden="true" /> {answer.planner_mode.startsWith("llm") ? copy.aiAnswer : copy.quickAnswer}</p>
         {answer.clarification_options.length > 0 && <div className="starter-chips">
           {answer.clarification_options.map(option =>
             <Button key={option} lang={answer.locale} variant="quiet" onClick={() => chooseParcel(option, answer)}>{option}</Button>
@@ -264,7 +265,7 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
               {Object.entries(answer.tool_call.args).map(([name, value]) => name + " = " + JSON.stringify(value)).join(" · ")}
             </p>}
           </div>}
-          <p className="panel-copy">{Math.round(answer.elapsed_ms)} ms{answer.fallback_reason && <> · <span lang="en">{answer.fallback_reason.replaceAll("_", " ")}</span></>}</p>
+          <p className="panel-copy">{answer.planner_mode} · {Math.round(answer.elapsed_ms)} ms{answer.fallback_reason && <> · <span lang="en">{answer.fallback_reason.replaceAll("_", " ")}</span></>}</p>
           {answer.fact_ids.length > 0 && <div className="answer-facts">
             <h4>{copy.facts}</h4>
             <ul>{(answer.facts.length ? answer.facts : answer.fact_ids.flatMap(id => parcel.facts.filter(fact => fact.fact_id === id))).map(fact => <li key={fact.fact_id} title={fact.fact_id}>
@@ -273,7 +274,9 @@ function AskPanel({ parcel, parcels, locale, desktop }: AskProps & { desktop: bo
             </li>)}</ul>
           </div>}
         </details>
-      </Card>}
+      </div>}
     </div>
+    </div>
+    {form}
   </div>;
 }
