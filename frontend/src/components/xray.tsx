@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type Ref } from "react";
-import { FileText, TriangleAlert } from "lucide-react";
-import { factValue, localDate, verdictCopy, type Lens } from "../presentation";
+import { TriangleAlert } from "lucide-react";
+import { advancedDetailsCopy, factValue, localDate, verdictCopy, type Lens } from "../presentation";
 import type { GroundedFact, Locale, Parcel, ParcelSummary, StatusResponse } from "../types/contracts";
 import { AskPanel } from "./ask";
 import { Badge, Button, Card } from "./ui";
@@ -11,26 +11,26 @@ export type XRayTab = (typeof tabs)[number];
 
 const words = {
   en: {
-    evidence: "Sensor evidence", ask: "Ask the agronomist", sections: "X-Ray sections",
+    evidence: "Sensor evidence", ask: "Ask the agronomist", sections: "Advanced details sections",
     fixture: "Synthetic walkthrough data", snapshot: "Historical pilot data · Thessaly, Greece",
     soil_tension: "Soil tension", soil_moisture: "Soil moisture", readings: "Sensor readings", probe: "Probe",
     drier: "higher means drier", lens: "Evidence view", raw: "Raw", cleaned: "Cleaned",
     loading: "Loading chart", noChart: "This parcel has no sensor chart in the snapshot.",
     facts: "Source facts", factHint: "Select a fact to see its source and timestamp.",
-    viewFact: "View fact", closeFact: "Close fact", irrigation: "irrigation", latest: "latest reading",
+    irrigation: "irrigation", latest: "latest reading",
     grade: "Grade", trust: "sensor trust", unavailable: "Received-uplink test unavailable.",
     real: "real", assumed: "assumed", synthetic: "synthetic", observed: "observed",
     derived: "derived", assumption: "assumption", reference: "reference",
   },
   el: {
-    evidence: "Στοιχεία αισθητήρα", ask: "Ρώτησε τον γεωπόνο", sections: "Ενότητες X-Ray",
+    evidence: "Στοιχεία αισθητήρα", ask: "Ρώτησε τον γεωπόνο", sections: "Ενότητες αναλυτικών στοιχείων",
     fixture: "Συνθετικά δεδομένα επίδειξης", snapshot: "Ιστορικά δεδομένα πιλοτικού έργου · Θεσσαλία",
     soil_tension: "Τάση νερού στο έδαφος", soil_moisture: "Υγρασία εδάφους", readings: "Μετρήσεις αισθητήρα",
     probe: "Αισθητήρας", drier: "μεγαλύτερη τιμή σημαίνει πιο ξηρό έδαφος", lens: "Προβολή μετρήσεων",
     raw: "Αρχικές", cleaned: "Ελεγμένες", loading: "Φόρτωση γραφήματος",
     noChart: "Δεν υπάρχει γράφημα αισθητήρα για αυτό το αγροτεμάχιο στο στιγμιότυπο.",
     facts: "Πηγές στοιχείων", factHint: "Επίλεξε ένα στοιχείο για να δεις την πηγή και την ημερομηνία του.",
-    viewFact: "Προβολή στοιχείου", closeFact: "Κλείσιμο στοιχείου", irrigation: "πότισμα",
+    irrigation: "πότισμα",
     latest: "τελευταία μέτρηση", grade: "Βαθμός", trust: "αξιοπιστία αισθητήρα",
     unavailable: "Ο έλεγχος λήψης μεταδόσεων δεν είναι διαθέσιμος.",
     real: "πραγματικό", assumed: "κατά παραδοχή", synthetic: "συνθετικό", observed: "μετρημένο",
@@ -60,12 +60,9 @@ function SourceFacts({ parcel, status, locale }: { parcel: Parcel; status: Statu
   const unavailable = status.capability_report.items.find(item => item.capability === "stuck_vs_outage_test" && !item.available);
   return (
     <Card className="xray-card">
-      <div className="panel-heading">
-        <div><h3>{copy.facts}</h3><p className="panel-copy">{copy.factHint}</p></div>
-        {visible.length > 0 && <Button variant="outline" aria-expanded={Boolean(selected)}
-          aria-controls="fact-detail" onClick={() => setSelected(selected ? undefined : visible[0])}>
-          <FileText size={17} aria-hidden="true" />{selected ? copy.closeFact : copy.viewFact}
-        </Button>}
+      <div>
+        <h3>{copy.facts}</h3>
+        {visible.length > 0 && <p className="panel-copy">{copy.factHint}</p>}
       </div>
       {visible.length > 0 && <div className="fact-controls">
         {visible.map(fact =>
@@ -146,7 +143,10 @@ export function XRayPanel({ open, parcel, status, lens, onLens, locale = "en", s
       ref={stage?.panelRef} tabIndex={stage ? -1 : undefined}>
       {open && <>
         <header className="xray-heading">
-          <div><Heading id="xray-heading">X-Ray</Heading><p>{fixture ? copy.fixture : copy.snapshot}</p></div>
+          <div>
+            <Heading id="xray-heading" className={stage ? undefined : "sr-only"}>{advancedDetailsCopy[locale]}</Heading>
+            <p>{fixture ? copy.fixture : copy.snapshot}</p>
+          </div>
           {locale === "en" && <Badge className="snapshot-badge" variant="slate">{fixture ? "FIXTURE" : "SNAPSHOT"}</Badge>}
         </header>
         {stage && <nav className="xray-tabs" aria-label={copy.sections}>

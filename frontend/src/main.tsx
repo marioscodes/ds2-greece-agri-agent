@@ -7,7 +7,7 @@ import { FieldView, type FieldProps } from "./components/field";
 import { Stage } from "./components/stage";
 import { Button } from "./components/ui";
 import { XRayPanel } from "./components/xray";
-import type { Lens } from "./presentation";
+import { advancedDetailsCopy, type Lens } from "./presentation";
 import type { Locale, Parcel, ParcelSummary, StatusResponse } from "./types/contracts";
 import "./styles.css";
 
@@ -16,15 +16,9 @@ const mobile = /\/mobile\/?$/.test(url.pathname);
 const initialParcel = url.searchParams.get("parcel");
 const initialLocale: Locale = url.searchParams.get("lang") === "el" ? "el" : "en";
 
-const mobileXRayLabel = {
-  en: { show: "X-Ray · View sensor details", hide: "Hide X-Ray" },
-  el: { show: "X-Ray · Στοιχεία αισθητήρα", hide: "Απόκρυψη X-Ray" },
-};
-
 function MobileField({ status, ...field }: Omit<FieldProps, "lens" | "embedded"> & { status: StatusResponse }) {
   const [open, setOpen] = useState(false);
   const [lens, setLens] = useState<Lens>("cleaned");
-  const copy = mobileXRayLabel[field.locale];
   const Chevron = open ? ChevronUp : ChevronDown;
 
   return (
@@ -33,7 +27,7 @@ function MobileField({ status, ...field }: Omit<FieldProps, "lens" | "embedded">
         beforeTranscript={<>
           <Button className="mobile-evidence-toggle" variant="outline" aria-expanded={open} aria-controls="xray"
             onClick={() => setOpen(value => !value)}>
-            {open ? copy.hide : copy.show}<Chevron size={19} aria-hidden="true" />
+            {advancedDetailsCopy[field.locale]}<Chevron size={19} aria-hidden="true" />
           </Button>
           <XRayPanel open={open} parcel={field.parcel} status={status} lens={lens} onLens={setLens} locale={field.locale} />
         </>}

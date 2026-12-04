@@ -2,6 +2,11 @@ import type { GroundedFact, Locale, Verdict } from "./types/contracts";
 
 export type Lens = "raw" | "cleaned";
 
+export const advancedDetailsCopy: Record<Locale, string> = {
+  en: "Advanced details",
+  el: "Αναλυτικά στοιχεία",
+};
+
 export const verdictCopy: Record<Verdict, Record<Locale, string>> = {
   CHECK_SENSOR: { en: "Check sensor", el: "Έλεγχος αισθητήρα" },
   WATER: { en: "Water", el: "Πότισμα" },

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { pageUrl } from "../api";
-import type { Lens } from "../presentation";
+import { advancedDetailsCopy, type Lens } from "../presentation";
 import type { StatusResponse } from "../types/contracts";
 import { Brand, FieldView, type FieldProps } from "./field";
 import { Button } from "./ui";
@@ -40,7 +40,7 @@ export function Stage({ status, ...field }: StageProps) {
           </a>
           <Button aria-expanded={open} aria-controls="xray" onClick={toggle}>
             {open ? <PanelRightClose size={18} aria-hidden="true" /> : <PanelRightOpen size={18} aria-hidden="true" />}
-            {open ? "Hide X-Ray" : "Open X-Ray"}
+            {advancedDetailsCopy.en}
           </Button>
         </div>
       </header>

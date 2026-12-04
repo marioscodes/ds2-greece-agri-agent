@@ -6,7 +6,7 @@ import { Badge, Button, Card } from "./ui";
 const words = {
   en: {
     title: "Ask the agronomist", description: "Ask in English or Greek about a field, sensor, or irrigation plan.",
-    label: "Question for the agronomist", placeholder: "Type a question about your fields", ask: "Ask",
+    label: "Question for the agronomist", placeholder: "Type a question", ask: "Ask",
     checking: "Checking the parcel data…", short: "Shorten the question, then try again.",
     timeout: "The request timed out. Try again.", unavailable: "The agronomist service is unavailable. Try again.", retry: "Retry",
     answered: "Answer", clarification: "Clarification", refusal: "Question outside scope", error: "Check your question",
@@ -20,7 +20,7 @@ const words = {
   },
   el: {
     title: "Ρώτησε τον γεωπόνο", description: "Ρώτησε στα ελληνικά ή στα αγγλικά για ένα αγροτεμάχιο, έναν αισθητήρα ή το πότισμα.",
-    label: "Ερώτηση προς τον γεωπόνο", placeholder: "Γράψε μια ερώτηση για τα χωράφια σου", ask: "Ρώτησε",
+    label: "Ερώτηση προς τον γεωπόνο", placeholder: "Η ερώτησή σου", ask: "Ρώτησε",
     checking: "Έλεγχος των στοιχείων του αγροτεμαχίου…", short: "Συντόμευσε την ερώτηση και δοκίμασε ξανά.",
     timeout: "Ο χρόνος αναμονής έληξε. Δοκίμασε ξανά.", unavailable: "Η υπηρεσία δεν είναι διαθέσιμη. Δοκίμασε ξανά.",
     retry: "Δοκίμασε ξανά", answered: "Απάντηση", clarification: "Διευκρίνιση", refusal: "Ερώτηση εκτός θέματος",
