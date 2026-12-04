@@ -12,17 +12,39 @@ from contracts.models import AskRequest, AskResponse, FallbackReason, ToolName
 from services.agent_api.ask import answer_question, question_tool
 from services.preprocess.tools import normalize
 
-PLANNER_TIMEOUT = 1.3
+PLANNER_TIMEOUT = 2.0
 TOOL_NAMES = get_args(ToolName)
 MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+
+
+async def gemini_chat(question: str, locale: str, api_key: str, model: str, timeout: float,
+                      history: list[str] | None = None) -> str:
+    """Natural small talk (greetings, thanks, who are you). No numbers: facts only come from the checked tools."""
+    language = "Greek" if locale == "el" else "English"
+    system = (
+        f"You are AgriSense, a warm, friendly AI agronomist for a farm in Greece, chatting with the farmer in "
+        f"{language}. Reply naturally and briefly (1-2 sentences) to greetings, thanks, small talk or questions "
+        "about what you can do. You help with which fields to water, sensor problems and water savings for the "
+        "farmer's fields. For requests unrelated to farming, politely say you can only help with the farm. Never "
+        "describe how the farm, fields, crops or sensors are doing and never state numbers: you have no data in "
+        "this reply. Invite the farmer to ask about their fields instead. "
+        'Return JSON {"answer": text}.'
+    )
+    schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+    convo = ("CONVERSATION:\n" + "\n".join(history[-6:]) + "\n") if history else ""
+    out = await _generate(api_key, model, system, convo + f"FARMER: {question}", schema, timeout)
+    text = str(out["answer"]).strip()
+    if not text or len(text) > 400 or re.search(r"\d", text):
+        raise ValueError("Chat reply failed the no-numbers guard")
+    return text
 
 
 class OffTopic(Exception):
     """The model judged the question unrelated to the farm."""
 
 
-ROUTE_TIMEOUT = 1.3
-TOTAL_BUDGET = 3.0
+ROUTE_TIMEOUT = 2.0
+TOTAL_BUDGET = 4.5
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 
 
@@ -70,7 +92,9 @@ async def gemini_tool(question: str, api_key: str, model: str, open_parcel: str 
         "Use get_farm_status for farm-wide status, which field needs attention first, or comparisons; "
         "get_parcel_diagnostics for one field's advice, watering need, soil or sensor; "
         "simulate_irrigation_plan for a proposed watering dose in mm. "
-        "Set on_topic=false if the question is not about this farm's fields, watering, soil, weather or sensors. "
+        "Set on_topic=false for pure greetings, thanks, small talk, questions about you, or anything not about "
+        "this farm's fields, watering, soil, weather or sensors. Any question about how the farm, fields, crops or "
+        "sensors are doing (even mixed with a greeting) is on_topic=true and uses get_farm_status. "
         "Also return the field the question is about (by crop or code), or none. Fields: "
         + "; ".join(label for _, label in menu)
         + (f". The farmer is currently looking at field {open_parcel}: if the question does not name another "
@@ -91,7 +115,13 @@ async def gemini_tool(question: str, api_key: str, model: str, open_parcel: str 
 
 
 def _numbers(text: str) -> set[str]:
-    return {n.replace(",", ".").rstrip("0").rstrip(".") or "0" for n in NUMBER.findall(text)}
+    out = set()
+    for n in NUMBER.findall(text):
+        n = n.replace(",", ".")
+        if "." in n:
+            n = n.rstrip("0").rstrip(".")
+        out.add(n.lstrip("0") or "0")
+    return out
 
 
 async def gemini_phrase(question: str, answer_text: str, locale: str, api_key: str, model: str, timeout: float) -> str:
@@ -166,9 +196,14 @@ async def gemini_answer(question: str, result: AskResponse, api_key: str, model:
     out = await _generate(api_key, model, system, (("CONVERSATION:\n" + "\n".join(history[-6:]) + "\n") if history else "")
                          + f"QUESTION: {question}\nCONTEXT:\n{context}", schema, timeout)
     text = str(out["answer"]).strip()
-    if not text or len(text) > 700 or not _numbers(text) <= _numbers(context):
+    allowed = _numbers(context) | _numbers(question) | _numbers(" ".join(history or []))
+    if not text or len(text) > 900 or not _numbers(text) <= allowed:
         raise ValueError("Answer failed the number guard")
     return text
+
+
+def locale_of(request: AskRequest) -> str:
+    return request.locale or ("el" if re.search("[α-ωΑ-Ω]", request.question) else "en")
 
 
 async def answer(request: AskRequest) -> AskResponse:
@@ -201,8 +236,20 @@ async def answer(request: AskRequest) -> AskResponse:
                 reason = "rate_limit" if exc.response.status_code == 429 else "provider_error"
             except httpx.HTTPError:
                 reason = "provider_error"
-            except OffTopic:  # off-topic: let the deterministic guard refuse
-                reason = None
+            except OffTopic:  # small talk or off-topic: Gemini chats, without data
+                try:
+                    remaining = TOTAL_BUDGET - (perf_counter() - started)
+                    async with asyncio.timeout(max(remaining, 0.5)):
+                        reply = await gemini_chat(request.question, locale_of(request), key, model,
+                                                  max(remaining, 0.5), request.history)
+                    base = answer_question(request)
+                    return base.model_copy(update={
+                        "status": "refusal", "answer_text": reply, "tool_call": None, "facts": [], "fact_ids": [],
+                        "clarification_options": [], "planner_mode": "llm", "fallback_reason": None,
+                        "elapsed_ms": (perf_counter() - started) * 1000,
+                    })
+                except Exception:
+                    reason = None
             except (ValueError, KeyError, TypeError, IndexError):
                 reason = "invalid_args"
     result = answer_question(
