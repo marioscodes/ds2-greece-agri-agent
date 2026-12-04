@@ -225,16 +225,16 @@ save_marketplace() {
     local destination="$PWD/dist/marketplace"
     mkdir -p "$destination" || return 1
     work_dir=$(mktemp -d "$destination/.final-check.XXXXXX") || return 1
-    docker save -o "$work_dir/greench-agrisense_0.1.0.tar" "$image" || return 1
+    docker save -o "$work_dir/greench_0.1.0.tar" "$image" || return 1
     (
-        cd charts/hackathon/greenchagrisense &&
-            zip -q -r "$work_dir/greenchagrisense-chart-contents.zip" .
+        cd charts/hackathon/greench &&
+            zip -q -r "$work_dir/greench-chart-contents.zip" .
     ) || return 1
-    mv -- "$work_dir/greench-agrisense_0.1.0.tar" "$work_dir/greenchagrisense-chart-contents.zip" "$destination/"
+    mv -- "$work_dir/greench_0.1.0.tar" "$work_dir/greench-chart-contents.zip" "$destination/"
 }
 
 local_base=http://127.0.0.1:8790
-image=greench-agrisense:0.1.0
+image=greench:0.1.0
 
 check 'Git revision and clean tree' check_git
 check 'Pytest' uv run pytest -q

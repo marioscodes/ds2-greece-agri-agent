@@ -1,4 +1,4 @@
-# AgriSense DS2 · Hackathon submission
+# Greench · Hackathon submission
 
 Team Greench turns AgroNIT telemetry from the DS2 Greece pilot into irrigation guidance in English and Greek. On peach parcel O11.1, probe #24 stayed at its 200 kPa dry ceiling for 99.4% of 7,393 hourly readings since 1 April 2024, across 11 irrigations totalling 784.2 mm. It is the only soil probe for 18 fields in the feed. Deterministic Python and DuckDB QC changes O11.1's raw `WATER` verdict to `CHECK_SENSOR`.
 
@@ -21,7 +21,7 @@ Follow the [README quick start](../README.md#quick-start) to run with the bundle
 
 ## Deploy in the DS2 sandbox
 
-The `greenchagrisense` chart uses the official hackathon template and deploys image `greench-agrisense:0.1.0`. After the mentors deploy it, the expected [sandbox URL](https://greenchagrisensecomponent1.hackathon.ds2.icelab.cloud) serves the app. See the [Marketplace publishing steps](MARKETPLACE.md).
+The `greench` chart uses the official hackathon template and deploys image `greench:0.1.0`. After the mentors deploy it, the expected [sandbox URL](https://greenchcomponent1.hackathon.ds2.icelab.cloud) serves the app. See the [Marketplace publishing steps](MARKETPLACE.md).
 
 ## Running with keys
 

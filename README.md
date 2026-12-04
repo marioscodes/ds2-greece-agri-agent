@@ -10,7 +10,7 @@ A **preprocessing-first AI agent** built on the **DS2 (DataSpace, DataShare 2.0)
 - `services/preprocess/` builds the DuckDB `obs_long` data product, flags sensor faults, and produces verdicts and evidence for the deterministic tools.
 - `services/agent_api/` serves the snapshot and handles English and Greek questions with an optional Gemini planner.
 - `frontend/` provides the mobile field view at `/mobile` and the X-Ray evidence view at `/`.
-- `contracts/` defines the shared schemas. `Dockerfile` packages the app. `charts/hackathon/greenchagrisense/` targets the DS2 sandbox, and `charts/agrisense-ds2/` is the generic standalone Helm chart.
+- `contracts/` defines the shared schemas. `Dockerfile` packages the app. `charts/hackathon/greench/` targets the DS2 sandbox, and `charts/agrisense-ds2/` is the generic standalone Helm chart.
 
 ## Quick Start
 

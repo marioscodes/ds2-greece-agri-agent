@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "greenchagrisense.name" -}}
+{{- define "greench.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -10,7 +10,7 @@ Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.
 */}}
-{{- define "greenchagrisense.fullname" -}}
+{{- define "greench.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -26,16 +26,16 @@ If release name contains chart name it will be used as a full name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "greenchagrisense.chart" -}}
+{{- define "greench.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "greenchagrisense.labels" -}}
-helm.sh/chart: {{ include "greenchagrisense.chart" . }}
-{{ include "greenchagrisense.selectorLabels" . }}
+{{- define "greench.labels" -}}
+helm.sh/chart: {{ include "greench.chart" . }}
+{{ include "greench.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -45,17 +45,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "greenchagrisense.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "greenchagrisense.name" . }}
+{{- define "greench.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "greench.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "greenchagrisense.serviceAccountName" -}}
+{{- define "greench.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "greenchagrisense.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "greench.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
